@@ -64,9 +64,9 @@ function AirlockLogo() {
 }
 
 const NAV_LINKS = [
-  { href: '#workbench', label: 'Workbench' },
-  { href: '#validators', label: 'Validators' },
-  { href: '#airlock-lab', label: 'Airlock Lab' },
+  { href: '#workbench', label: 'Privacy Tool' },
+  { href: '#validators', label: 'What It Finds' },
+  { href: '#airlock-lab', label: 'Privacy Check' },
 ];
 
 export function Header({
@@ -100,11 +100,11 @@ export function Header({
                     : 'border-[#0284c7]/35 bg-[#0284c7]/10 text-[#0284c7]'
                 }`}
               >
-                {theme === 'dark' ? 'SOC_CONSOLE' : 'CYBER_LAB'}
+                100% OFFLINE
               </span>
             </div>
             <p className="hidden text-[11px] font-light text-[var(--text-muted)] sm:block">
-              Zero-Network Browser PII Sanitization
+              Hide personal info safely in your browser
             </p>
           </div>
         </a>
@@ -171,7 +171,9 @@ export function Header({
               </span>
               <WifiOff className="h-3.5 w-3.5 text-emerald-400" />
               <span className="font-mono">
-                {telemetry.bytesSentExternally}B Egress
+                {telemetry.bytesSentExternally === 0
+                  ? '100% Private (0B Sent)'
+                  : `${telemetry.bytesSentExternally}B Sent`}
               </span>
             </button>
 

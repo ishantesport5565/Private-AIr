@@ -55,9 +55,9 @@ export function AuditBar({
         <div className="flex flex-wrap items-center gap-2">
           <div className="mr-1 flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-terminal)] px-3.5 py-1.5">
             <CheckCircle2 className="h-4 w-4 text-[var(--accent-cyan)]" />
-            <span className="text-xs text-[var(--text-muted)]">Masked:</span>
+            <span className="text-xs text-[var(--text-muted)]">Hidden:</span>
             <span className="font-mono text-sm font-bold text-[var(--text-primary)]">
-              {maskedCount}
+              {maskedCount} {maskedCount === 1 ? 'item' : 'items'}
             </span>
           </div>
 
@@ -106,7 +106,7 @@ export function AuditBar({
           >
             <Filter className="h-3.5 w-3.5" />
             <span>
-              Skipped False Positives:{' '}
+              Kept Safe IDs:{' '}
               <strong className="font-mono">
                 {detection.rejectedCandidates.length}
               </strong>

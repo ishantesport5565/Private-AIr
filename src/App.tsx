@@ -220,61 +220,65 @@ export function App() {
           onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
         />
 
-        {/* Tech-Noir Hero Section */}
+        {/* Friendly, Clear Hero Section */}
         <section
           id="hero"
-          className="mx-auto flex min-h-[72vh] w-full max-w-7xl flex-col justify-center px-4 py-12 sm:px-8"
+          className="mx-auto flex w-full max-w-7xl flex-col justify-center px-4 pt-8 pb-6 sm:px-8"
         >
-          <div className="max-w-5xl">
+          <div className="max-w-4xl">
             <StatusPulseBadge />
 
             <h1
-              className={`font-display mt-6 bg-gradient-to-b bg-clip-text text-[clamp(2.85rem,9vw,7.25rem)] font-black uppercase leading-[0.94] tracking-tighter text-transparent ${
+              className={`font-display mt-4 bg-gradient-to-b bg-clip-text text-[clamp(2.2rem,5.5vw,4.25rem)] font-black leading-[1.02] tracking-tight text-transparent ${
                 theme === 'dark'
-                  ? 'from-white via-white/90 to-white/25'
+                  ? 'from-white via-white/95 to-white/45'
                   : 'from-slate-950 via-slate-800 to-slate-500'
               }`}
             >
-              Zero Exfiltration
+              Hide Sensitive Info Before You Share
             </h1>
 
-            <p className="mt-6 max-w-2xl text-base font-light leading-relaxed text-[var(--text-muted)] sm:text-xl">
-              Sanitize credit cards, Aadhaar, PAN, emails, phones, and IPs directly inside volatile browser memory —{' '}
+            <p className="mt-4 max-w-2xl text-base font-light leading-relaxed text-[var(--text-muted)] sm:text-lg">
+              Paste any text, chat, or spreadsheet below. We automatically hide{' '}
               <strong className="font-semibold text-[var(--text-primary)]">
-                0 bytes leave your tab
+                credit cards, emails, phone numbers, Aadhaar, and PAN
+              </strong>{' '}
+              right inside your browser —{' '}
+              <strong className="font-semibold text-emerald-400">
+                nothing is ever uploaded
               </strong>
               .
             </p>
 
             {/* Hero Pill CTAs + Live Status Pill */}
-            <div className="mt-8 flex flex-wrap items-center gap-4">
+            <div className="mt-6 flex flex-wrap items-center gap-3.5">
               <button
                 type="button"
                 onClick={handleLaunchSanitizer}
-                className={`pill-btn inline-flex items-center gap-2.5 px-7 py-3.5 text-sm font-bold ${
+                className={`pill-btn inline-flex items-center gap-2 px-6 py-3 text-sm font-bold ${
                   theme === 'dark'
-                    ? 'bg-white text-[#050505] hover:bg-[#00f3ff]'
+                    ? 'bg-[#00f3ff] text-[#050505] shadow-[0_0_18px_rgba(0,243,255,0.28)] hover:bg-[#47f6ff]'
                     : 'bg-[#0f172a] text-white hover:bg-[#0284c7]'
                 }`}
               >
-                <span>Launch Sanitizer</span>
+                <span>Start Hiding Info</span>
                 <ArrowDownRight className="h-4 w-4" />
               </button>
 
               <a
                 href="#airlock-lab"
-                className="pill-btn inline-flex items-center gap-2 border border-[var(--border-subtle)] bg-[var(--bg-card)] px-6 py-3.5 text-sm font-semibold text-[var(--text-primary)] backdrop-blur-md hover:border-[#00f3ff]/60 hover:text-[var(--accent-cyan)]"
+                className="pill-btn inline-flex items-center gap-2 border border-[var(--border-subtle)] bg-[var(--bg-card)] px-5 py-3 text-sm font-semibold text-[var(--text-primary)] backdrop-blur-md hover:border-[#00f3ff]/60 hover:text-[var(--accent-cyan)]"
               >
                 <ShieldCheck className="h-4 w-4 text-[var(--accent-cyan)]" />
-                <span>Inspect Airlock</span>
+                <span>How It Keeps Data Private</span>
               </a>
 
-              <div className="flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-card)] px-4 py-2.5 font-mono text-xs text-[var(--text-muted)] backdrop-blur-md">
-                <span className="text-[var(--accent-cyan)]">LIVE:</span>
-                <span>{activeDetection.totalDetected} PII masked</span>
+              <div className="flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-card)] px-4 py-2 font-mono text-xs text-[var(--text-muted)] backdrop-blur-md">
+                <span className="text-[var(--accent-cyan)]">READY:</span>
+                <span>{activeDetection.totalDetected} items hidden</span>
                 <span className="opacity-40">·</span>
                 <span className="text-emerald-400">
-                  {telemetry.bytesSentExternally}B egress
+                  {telemetry.bytesSentExternally}B uploaded
                 </span>
               </div>
             </div>
@@ -289,11 +293,11 @@ export function App() {
           <div id="workbench" className="scroll-mt-24 flex flex-col gap-4">
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
-                <span className="font-mono text-xs font-semibold uppercase tracking-[0.22em] text-[var(--accent-cyan)]">
-                  01 // LIVE SANITIZATION WORKBENCH
+                <span className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent-cyan)]">
+                  3 SIMPLE STEPS
                 </span>
-                <h2 className="font-display mt-1.5 text-2xl font-black tracking-tight text-[var(--text-primary)] sm:text-3xl">
-                  Interactive Redaction Console
+                <h2 className="font-display mt-1 text-2xl font-black tracking-tight text-[var(--text-primary)] sm:text-3xl">
+                  Paste, Hide, and Copy Safely
                 </h2>
               </div>
               <span className="font-mono text-xs text-[var(--text-muted)]">
@@ -301,57 +305,33 @@ export function App() {
               </span>
             </div>
 
-            {/* Distinct Dark SOC vs Light Cyber Blueprint UX Guide */}
-            {theme === 'dark' ? (
-              <div className="glass-card flex flex-wrap items-center justify-between gap-2 rounded-full px-5 py-2.5 text-xs text-[var(--text-muted)]">
-                <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-                  <span className="font-mono font-semibold text-[#00f3ff]">
-                    01_SOC_FLOW:
-                  </span>
-                  <span>
-                    <strong className="text-[var(--text-primary)]">1.</strong> Paste or drop data
-                  </span>
-                  <span className="opacity-50">→</span>
-                  <span>
-                    <strong className="text-[var(--text-primary)]">2.</strong> Toggle mode or PII chips
-                  </span>
-                  <span className="opacity-50">→</span>
-                  <span>
-                    <strong className="text-[var(--text-primary)]">3.</strong> Copy safe output
-                  </span>
-                </div>
-                <span className="font-mono text-[11px] text-[#00ff9c]">
-                  AIRLOCK: 100% OFFLINE
+            {/* Clear 3-Step Guide */}
+            <div className="grid gap-3 sm:grid-cols-3">
+              <div className="glass-card flex items-center gap-3 rounded-2xl px-4 py-2.5 text-xs">
+                <span className="rounded-full bg-[#00f3ff] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#050505]">
+                  1
+                </span>
+                <span className="font-medium text-[var(--text-primary)]">
+                  Paste text, pick an example, or upload a file
                 </span>
               </div>
-            ) : (
-              <div className="grid gap-3 sm:grid-cols-3">
-                <div className="glass-card flex items-center gap-3 rounded-2xl px-4 py-2.5 text-xs">
-                  <span className="rounded-full bg-[#0284c7] px-2 py-0.5 font-mono text-[10px] font-bold text-white">
-                    01
-                  </span>
-                  <span className="font-semibold text-[var(--text-primary)]">
-                    Paste text or upload CSV
-                  </span>
-                </div>
-                <div className="glass-card flex items-center gap-3 rounded-2xl px-4 py-2.5 text-xs">
-                  <span className="rounded-full bg-[#059669] px-2 py-0.5 font-mono text-[10px] font-bold text-white">
-                    02
-                  </span>
-                  <span className="font-semibold text-[var(--text-primary)]">
-                    Click chips to toggle PII
-                  </span>
-                </div>
-                <div className="glass-card flex items-center gap-3 rounded-2xl px-4 py-2.5 text-xs">
-                  <span className="rounded-full bg-[#0f172a] px-2 py-0.5 font-mono text-[10px] font-bold text-white">
-                    03
-                  </span>
-                  <span className="font-semibold text-[var(--text-primary)]">
-                    Copy or download safe output
-                  </span>
-                </div>
+              <div className="glass-card flex items-center gap-3 rounded-2xl px-4 py-2.5 text-xs">
+                <span className="rounded-full bg-[#00ff9c] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#050505]">
+                  2
+                </span>
+                <span className="font-medium text-[var(--text-primary)]">
+                  Pick how to hide info (or click tags to skip)
+                </span>
               </div>
-            )}
+              <div className="glass-card flex items-center gap-3 rounded-2xl px-4 py-2.5 text-xs">
+                <span className="rounded-full bg-white px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#050505]">
+                  3
+                </span>
+                <span className="font-medium text-[var(--text-primary)]">
+                  Click <strong>Copy Safe Text</strong> or download
+                </span>
+              </div>
+            </div>
 
             <ControlsBar
               mode={mode}

@@ -33,17 +33,17 @@ const MODE_OPTIONS: {
 }[] = [
   {
     id: 'full',
-    label: 'Full Mask',
+    label: 'Hide Completely',
     hint: '[REDACTED]',
   },
   {
     id: 'partial',
-    label: 'Partial Mask',
+    label: 'Keep Last 4 Digits',
     hint: 'XXXX-1234',
   },
   {
     id: 'pseudonymize',
-    label: 'Pseudonymize',
+    label: 'Use Fake Labels',
     hint: 'USER_01',
   },
 ];
@@ -84,8 +84,8 @@ export function ControlsBar({
         {/* Redaction Mode Selector */}
         <div className="flex flex-wrap items-end gap-3">
           <div>
-            <span className="mb-2 block font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--text-muted)]">
-              Masking Mode
+            <span className="mb-2 block font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
+              How should we hide your info?
             </span>
             <div className="inline-flex rounded-full border border-[var(--border-subtle)] bg-[var(--bg-terminal)] p-1">
               {MODE_OPTIONS.map((opt) => {
@@ -133,9 +133,9 @@ export function ControlsBar({
         <div className="flex flex-wrap items-end gap-2.5">
           {/* 1-Click Sample Pills */}
           <div>
-            <span className="mb-2 flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--text-muted)]">
+            <span className="mb-2 flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
               <Sparkles className="h-3 w-3 text-[var(--accent-cyan)]" />
-              Quick Samples
+              Try an Example
             </span>
             <div className="flex flex-wrap items-center gap-1.5">
               {SAMPLE_PRESETS.map((preset) => {
