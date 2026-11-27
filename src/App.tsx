@@ -218,7 +218,6 @@ export function App() {
         <Header
           telemetry={telemetry}
           onOpenHowToUse={() => setHowToUseOpen(true)}
-          onOpenPromptLog={() => setPromptLogOpen(true)}
           theme={theme}
           onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
         />

@@ -2,7 +2,6 @@ import { useState } from 'react';
 import {
   Activity,
   BookOpen,
-  FileText,
   Lock,
   Menu,
   Moon,
@@ -15,7 +14,6 @@ import type { AirlockTelemetry } from '../utils/airlockMonitor';
 interface HeaderProps {
   telemetry: AirlockTelemetry;
   onOpenHowToUse: () => void;
-  onOpenPromptLog: () => void;
   theme: 'dark' | 'light';
   onToggleTheme: () => void;
 }
@@ -74,7 +72,6 @@ const NAV_LINKS = [
 export function Header({
   telemetry,
   onOpenHowToUse,
-  onOpenPromptLog,
   theme,
   onToggleTheme,
 }: HeaderProps) {
@@ -126,21 +123,6 @@ export function Header({
               {item.label}
             </a>
           ))}
-          <button
-            type="button"
-            onClick={onOpenHowToUse}
-            className="relative flex items-center gap-1.5 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-[var(--accent-cyan)] transition-colors duration-300 hover:opacity-85 after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-0 after:bg-[#00f3ff] after:transition-all after:duration-300 hover:after:w-full"
-          >
-            <BookOpen className="h-3.5 w-3.5" />
-            <span>How to Use</span>
-          </button>
-          <button
-            type="button"
-            onClick={onOpenPromptLog}
-            className="relative py-1 text-xs font-semibold uppercase tracking-[0.2em] text-[var(--text-muted)] transition-colors duration-300 hover:text-[var(--text-primary)] after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-0 after:bg-[#00f3ff] after:transition-all after:duration-300 hover:after:w-full"
-          >
-            Prompt Log
-          </button>
         </nav>
 
         {/* Right: Theme Pill, Egress Proof Pill & Menu Pill */}
@@ -229,11 +211,11 @@ export function Header({
 
           <button
             type="button"
-            onClick={onOpenPromptLog}
-            className="pill-btn hidden items-center gap-1.5 border border-[var(--border-subtle)] bg-[var(--bg-card)] px-4 py-2 text-xs font-semibold text-[var(--text-primary)] backdrop-blur-md hover:border-[#00f3ff]/60 hover:text-[var(--accent-cyan)] lg:inline-flex"
+            onClick={onOpenHowToUse}
+            className="pill-btn hidden items-center gap-1.5 border border-[#00f3ff]/45 bg-[#00f3ff]/12 px-4 py-2 text-xs font-semibold text-[var(--accent-cyan)] backdrop-blur-md hover:border-[#00f3ff] hover:bg-[#00f3ff]/20 lg:inline-flex"
           >
-            <FileText className="h-3.5 w-3.5 text-[var(--accent-cyan)]" />
-            <span>Prompt Log</span>
+            <BookOpen className="h-3.5 w-3.5" />
+            <span>How to Use</span>
           </button>
 
           <button
@@ -277,17 +259,6 @@ export function Header({
                 {item.label}
               </a>
             ))}
-            <button
-              type="button"
-              onClick={() => {
-                setMobileMenuOpen(false);
-                onOpenPromptLog();
-              }}
-              className="flex items-center justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-terminal)] px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-[0.2em] text-[var(--accent-cyan)]"
-            >
-              <span>Prompt Log</span>
-              <FileText className="h-4 w-4" />
-            </button>
           </div>
         </div>
       )}
