@@ -163,40 +163,40 @@ export function DiffViewer({
   const activeViewMode = isCsvMode ? viewMode : 'diff';
 
   return (
-    <section className="overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)]">
+    <section className="glass-card overflow-hidden rounded-3xl">
       {/* Diff Toolbar & Span Inspector */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] px-5 py-3.5">
         <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-[var(--text-primary)]">
+          <div className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-primary)]">
             <ArrowLeftRight className="h-4 w-4 text-[var(--accent-cyan)]" />
             <span>Live Sanitization Diff</span>
           </div>
 
           {isCsvMode && (
-            <div className="inline-flex rounded-lg border border-slate-800 bg-slate-950 p-0.5 text-xs">
+            <div className="inline-flex rounded-full border border-[var(--border-subtle)] bg-[var(--bg-terminal)] p-0.5 text-xs">
               <button
                 type="button"
                 onClick={() => setViewMode('diff')}
-                className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 font-medium transition ${
+                className={`pill-btn flex items-center gap-1.5 px-3 py-1 font-medium ${
                   activeViewMode === 'diff'
-                    ? 'bg-cyan-500/20 text-cyan-200'
-                    : 'text-slate-400 hover:text-slate-200'
+                    ? 'bg-[#00f3ff]/15 text-[var(--accent-cyan)]'
+                    : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                 }`}
               >
                 <FileCode2 className="h-3.5 w-3.5" />
-                Raw Diff View
+                <span>Raw Diff View</span>
               </button>
               <button
                 type="button"
                 onClick={() => setViewMode('table')}
-                className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 font-medium transition ${
+                className={`pill-btn flex items-center gap-1.5 px-3 py-1 font-medium ${
                   activeViewMode === 'table'
-                    ? 'bg-emerald-500/20 text-emerald-200'
-                    : 'text-slate-400 hover:text-slate-200'
+                    ? 'bg-emerald-500/15 text-emerald-400'
+                    : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                 }`}
               >
                 <Table2 className="h-3.5 w-3.5" />
-                Sanitized CSV Table View
+                <span>CSV Table View</span>
               </button>
             </div>
           )}
@@ -206,9 +206,9 @@ export function DiffViewer({
         <div className="flex min-h-[28px] flex-wrap items-center gap-2 text-xs">
           {inspected ? (
             inspected.kind === 'match' ? (
-              <div className="flex flex-wrap items-center gap-2 rounded-lg border border-slate-700 bg-slate-950/90 px-2.5 py-1">
+              <div className="flex flex-wrap items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-terminal)] px-3 py-1">
                 <span
-                  className={`rounded border px-1.5 py-0.5 text-[10px] font-bold ${
+                  className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${
                     CATEGORY_THEME[inspected.category].chipBg
                   } ${CATEGORY_THEME[inspected.category].chipText} ${
                     CATEGORY_THEME[inspected.category].chipBorder
@@ -216,23 +216,23 @@ export function DiffViewer({
                 >
                   {CATEGORY_THEME[inspected.category].label}
                 </span>
-                <span className="text-slate-400">{inspected.note}</span>
-                <span className="font-mono text-slate-500">→</span>
-                <code className="font-mono font-semibold text-cyan-300">
+                <span className="text-[var(--text-muted)]">{inspected.note}</span>
+                <span className="font-mono text-[var(--text-muted)]">→</span>
+                <code className="font-mono font-semibold text-[var(--accent-cyan)]">
                   {inspected.replacement}
                 </code>
               </div>
             ) : (
-              <div className="flex flex-wrap items-center gap-2 rounded-lg border border-emerald-500/35 bg-emerald-950/40 px-2.5 py-1">
-                <span className="rounded bg-emerald-500/20 px-1.5 py-0.5 font-mono text-[10px] font-bold text-emerald-300">
+              <div className="flex flex-wrap items-center gap-2 rounded-full border border-emerald-500/35 bg-emerald-500/10 px-3 py-1">
+                <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 font-mono text-[10px] font-bold text-emerald-400">
                   {inspected.reason}
                 </span>
-                <span className="text-emerald-200">{inspected.note}</span>
+                <span className="text-emerald-400">{inspected.note}</span>
               </div>
             )
           ) : (
-            <span className="flex items-center gap-1.5 text-[11px] text-slate-400">
-              <Info className="h-3.5 w-3.5 text-cyan-400" />
+            <span className="flex items-center gap-1.5 text-[11px] text-[var(--text-muted)]">
+              <Info className="h-3.5 w-3.5 text-[var(--accent-cyan)]" />
               Hover or click any highlighted span to inspect checksum validation
             </span>
           )}
@@ -240,52 +240,58 @@ export function DiffViewer({
       </div>
 
       {activeViewMode === 'table' && csvResult ? (
-        <div className="p-4">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <div className="text-xs text-slate-400">
-              Parsed <strong className="text-slate-200">{csvResult.rows.length}</strong>{' '}
+        <div className="p-5">
+          <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
+            <div className="text-xs text-[var(--text-muted)]">
+              Parsed{' '}
+              <strong className="text-[var(--text-primary)]">
+                {csvResult.rows.length}
+              </strong>{' '}
               data rows ×{' '}
-              <strong className="text-slate-200">{csvResult.headers.length}</strong>{' '}
+              <strong className="text-[var(--text-primary)]">
+                {csvResult.headers.length}
+              </strong>{' '}
               columns via RFC-4180 client-side parser
             </div>
             <button
               type="button"
               onClick={() => setShowOriginalInTable((prev) => !prev)}
-              className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition ${
+              className={`pill-btn flex items-center gap-1.5 border px-3.5 py-1.5 text-xs font-medium ${
                 showOriginalInTable
-                  ? 'border-amber-500/40 bg-amber-500/15 text-amber-200'
-                  : 'border-slate-700 bg-slate-950 text-slate-300 hover:border-slate-600'
+                  ? 'border-amber-500/45 bg-amber-500/15 text-amber-400'
+                  : 'border-[var(--border-subtle)] bg-[var(--bg-terminal)] text-[var(--text-primary)] hover:border-[#00f3ff]/45'
               }`}
             >
               <Eye className="h-3.5 w-3.5" />
-              {showOriginalInTable ? 'Showing Original Cells' : 'Compare Original Cells'}
+              <span>
+                {showOriginalInTable
+                  ? 'Showing Original Cells'
+                  : 'Compare Original Cells'}
+              </span>
             </button>
           </div>
 
-          <div className="max-h-[440px] overflow-auto rounded-xl border border-slate-800 bg-slate-950/90">
+          <div className="max-h-[440px] overflow-auto rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-terminal)]">
             <table className="w-full border-collapse text-left text-xs">
-              <thead className="sticky top-0 z-10 bg-slate-900 text-[11px] uppercase tracking-wider text-slate-300">
+              <thead className="sticky top-0 z-10 bg-[var(--bg-card-solid)] text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
                 <tr>
-                  <th className="border-b border-r border-slate-800 px-3 py-2.5 text-slate-500">
+                  <th className="border-b border-r border-[var(--border-subtle)] px-3 py-2.5">
                     #
                   </th>
                   {csvResult.headers.map((header, idx) => (
                     <th
                       key={`${header}-${idx}`}
-                      className="border-b border-r border-slate-800 px-3 py-2.5 font-mono font-semibold whitespace-nowrap last:border-r-0"
+                      className="border-b border-r border-[var(--border-subtle)] px-3 py-2.5 font-mono font-semibold whitespace-nowrap last:border-r-0"
                     >
                       {header}
                     </th>
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/70">
+              <tbody className="divide-y divide-[var(--border-subtle)]">
                 {csvResult.rows.map((row, rowIdx) => (
-                  <tr
-                    key={rowIdx}
-                    className="transition hover:bg-slate-900/50"
-                  >
-                    <td className="border-r border-slate-800/70 px-3 py-2 font-mono text-slate-500">
+                  <tr key={rowIdx} className="transition hover:bg-[var(--bg-card)]">
+                    <td className="border-r border-[var(--border-subtle)] px-3 py-2 font-mono text-[var(--text-muted)]">
                       {rowIdx + 1}
                     </td>
                     {row.map((cell, cellIdx) => {
@@ -293,12 +299,14 @@ export function DiffViewer({
                       return (
                         <td
                           key={cellIdx}
-                          className="border-r border-slate-800/70 px-3 py-2 font-mono align-top last:border-r-0"
+                          className="border-r border-[var(--border-subtle)] px-3 py-2 font-mono align-top last:border-r-0"
                         >
                           {showOriginalInTable ? (
                             <span
                               className={
-                                hasPii ? 'text-amber-300' : 'text-slate-300'
+                                hasPii
+                                  ? 'text-amber-400'
+                                  : 'text-[var(--text-primary)]'
                               }
                             >
                               {cell.original}
@@ -317,7 +325,10 @@ export function DiffViewer({
                                     {seg.text}
                                   </span>
                                 ) : (
-                                  <span key={sIdx} className="text-slate-300">
+                                  <span
+                                    key={sIdx}
+                                    className="text-[var(--text-primary)]"
+                                  >
                                     {seg.text}
                                   </span>
                                 ),
@@ -337,33 +348,33 @@ export function DiffViewer({
         <div className="grid divide-y divide-[var(--border-subtle)] lg:grid-cols-2 lg:divide-x lg:divide-y-0">
           {/* Left Pane: Input (Edit or Inspect PII) */}
           <div className="flex flex-col bg-[var(--bg-terminal)]">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-card)] px-4 py-2 text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-              <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-card-solid)]/70 px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+              <div className="flex items-center gap-2.5">
                 <span>Your Input</span>
-                <div className="inline-flex rounded-md border border-[#1E293B] bg-[#05080F] p-0.5 text-[10px] normal-case">
+                <div className="inline-flex rounded-full border border-[var(--border-subtle)] bg-[var(--bg-terminal)] p-0.5 text-[10px] normal-case">
                   <button
                     type="button"
                     onClick={() => setLeftTab('edit')}
-                    className={`flex items-center gap-1 rounded px-2 py-0.5 font-medium transition ${
+                    className={`pill-btn flex items-center gap-1 px-2.5 py-0.5 font-medium ${
                       leftTab === 'edit'
-                        ? 'bg-[#00E5FF]/15 text-[#00E5FF]'
-                        : 'text-slate-400 hover:text-slate-200'
+                        ? 'bg-[#00f3ff]/15 text-[var(--accent-cyan)]'
+                        : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                     }`}
                   >
                     <Pencil className="h-3 w-3" />
-                    Edit
+                    <span>Edit</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => setLeftTab('inspect')}
-                    className={`flex items-center gap-1 rounded px-2 py-0.5 font-medium transition ${
+                    className={`pill-btn flex items-center gap-1 px-2.5 py-0.5 font-medium ${
                       leftTab === 'inspect'
                         ? 'bg-emerald-500/20 text-emerald-400'
-                        : 'text-slate-400 hover:text-slate-200'
+                        : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                     }`}
                   >
                     <Eye className="h-3 w-3" />
-                    Highlight PII ({detection.totalDetected})
+                    <span>Highlight PII ({detection.totalDetected})</span>
                   </button>
                 </div>
               </div>
@@ -372,17 +383,17 @@ export function DiffViewer({
                   <button
                     type="button"
                     onClick={onClear}
-                    className="rounded border border-[#1E293B] bg-[#05080F] px-2 py-0.5 text-[10px] font-medium normal-case text-slate-400 transition hover:border-[#F43F5E]/50 hover:text-[#F43F5E]"
+                    className="pill-btn border border-[var(--border-subtle)] bg-[var(--bg-terminal)] px-2.5 py-0.5 text-[10px] font-medium normal-case text-[var(--text-muted)] hover:border-[#ff00c1]/55 hover:text-[#ff00c1]"
                   >
                     Clear &amp; Paste
                   </button>
                 )}
-                <label className="flex cursor-pointer items-center gap-1.5 text-[11px] font-medium normal-case text-slate-400">
+                <label className="flex cursor-pointer items-center gap-1.5 text-[11px] font-medium normal-case text-[var(--text-muted)]">
                   <input
                     type="checkbox"
                     checked={isCsvMode}
                     onChange={(e) => onToggleCsvMode(e.target.checked)}
-                    className="h-3.5 w-3.5 rounded border-slate-700 bg-[#05080F] text-emerald-400"
+                    className="h-3.5 w-3.5 rounded border-[var(--border-subtle)] bg-[var(--bg-terminal)] text-emerald-400"
                   />
                   <span>CSV mode</span>
                 </label>
@@ -395,108 +406,108 @@ export function DiffViewer({
                 onChange={(e) => onRawTextChange(e.target.value)}
                 spellCheck={false}
                 placeholder="Paste raw logs, customer CSV, KYC records, or clinical notes here..."
-                className="h-[400px] w-full resize-none bg-[var(--bg-terminal)] p-4 font-mono text-[13px] leading-6 text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] focus:ring-1 focus:ring-inset focus:ring-[#00E5FF]/40"
+                className="h-[400px] w-full resize-none bg-[var(--bg-terminal)] p-4 font-mono text-[13px] leading-6 text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] focus:ring-1 focus:ring-inset focus:ring-[#00f3ff]/40"
               />
             ) : (
-            <div
-              ref={leftScrollRef}
-              onScroll={() => handleSyncScroll('left')}
-              className="h-[400px] overflow-auto p-4 font-mono text-[13px] leading-6 whitespace-pre-wrap break-words text-[var(--text-primary)]"
-            >
-              {rawText.length === 0 ? (
-                <span className="text-slate-500 italic">
-                  Paste logs, KYC text, clinical notes, or upload a .txt / .csv file above to inspect detected PII...
-                </span>
-              ) : (
-                originalTokens.map((token, idx) => {
-                  if (token.kind === 'plain') {
-                    return <span key={idx}>{token.text}</span>;
-                  }
-                  if (token.kind === 'rejected') {
-                    const rej = token.rejected;
+              <div
+                ref={leftScrollRef}
+                onScroll={() => handleSyncScroll('left')}
+                className="h-[400px] overflow-auto p-4 font-mono text-[13px] leading-6 whitespace-pre-wrap break-words text-[var(--text-primary)]"
+              >
+                {rawText.length === 0 ? (
+                  <span className="text-[var(--text-muted)] italic">
+                    Paste logs, KYC text, clinical notes, or upload a .txt / .csv file above to inspect detected PII...
+                  </span>
+                ) : (
+                  originalTokens.map((token, idx) => {
+                    if (token.kind === 'plain') {
+                      return <span key={idx}>{token.text}</span>;
+                    }
+                    if (token.kind === 'rejected') {
+                      const rej = token.rejected;
+                      return (
+                        <span
+                          key={rej.id}
+                          onMouseEnter={() =>
+                            setInspected({
+                              kind: 'rejected',
+                              raw: rej.raw,
+                              reason: rej.reason,
+                              note: rej.detail,
+                            })
+                          }
+                          onClick={() =>
+                            setInspected({
+                              kind: 'rejected',
+                              raw: rej.raw,
+                              reason: rej.reason,
+                              note: rej.detail,
+                            })
+                          }
+                          className="cursor-pointer rounded border-b-2 border-dashed border-emerald-400/70 bg-emerald-500/10 px-0.5 text-emerald-400 transition hover:bg-emerald-500/20"
+                          title={rej.detail}
+                        >
+                          {rej.raw}
+                        </span>
+                      );
+                    }
+                    const m = token.match;
+                    const theme = CATEGORY_THEME[m.category];
                     return (
-                      <span
-                        key={rej.id}
+                      <mark
+                        key={m.id}
                         onMouseEnter={() =>
                           setInspected({
-                            kind: 'rejected',
-                            raw: rej.raw,
-                            reason: rej.reason,
-                            note: rej.detail,
+                            kind: 'match',
+                            category: m.category,
+                            raw: m.raw,
+                            replacement: token.replacement,
+                            note: m.validationNote,
                           })
                         }
                         onClick={() =>
                           setInspected({
-                            kind: 'rejected',
-                            raw: rej.raw,
-                            reason: rej.reason,
-                            note: rej.detail,
+                            kind: 'match',
+                            category: m.category,
+                            raw: m.raw,
+                            replacement: token.replacement,
+                            note: m.validationNote,
                           })
                         }
-                        className="cursor-pointer rounded border-b-2 border-dashed border-emerald-400/70 bg-emerald-500/10 px-0.5 text-emerald-200 transition hover:bg-emerald-500/20"
-                        title={rej.detail}
+                        className={`cursor-pointer rounded border px-1 py-0.5 text-[var(--text-primary)] transition ${theme.highlightBg} ${theme.highlightBorder}`}
+                        title={`${theme.label}: ${m.validationNote}`}
                       >
-                        {rej.raw}
-                      </span>
+                        {m.raw}
+                      </mark>
                     );
-                  }
-                  const m = token.match;
-                  const theme = CATEGORY_THEME[m.category];
-                  return (
-                    <mark
-                      key={m.id}
-                      onMouseEnter={() =>
-                        setInspected({
-                          kind: 'match',
-                          category: m.category,
-                          raw: m.raw,
-                          replacement: token.replacement,
-                          note: m.validationNote,
-                        })
-                      }
-                      onClick={() =>
-                        setInspected({
-                          kind: 'match',
-                          category: m.category,
-                          raw: m.raw,
-                          replacement: token.replacement,
-                          note: m.validationNote,
-                        })
-                      }
-                      className={`cursor-pointer rounded border px-1 py-0.5 text-slate-100 transition ${theme.highlightBg} ${theme.highlightBorder}`}
-                      title={`${theme.label}: ${m.validationNote}`}
-                    >
-                      {m.raw}
-                    </mark>
-                  );
-                })
-              )}
-            </div>
+                  })
+                )}
+              </div>
             )}
           </div>
 
           {/* Right Pane: Sanitized Output */}
           <div className="flex flex-col bg-[var(--bg-terminal)]">
-            <div className="flex items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--bg-card)] px-4 py-2 text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-cyan)]">
+            <div className="flex items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--bg-card-solid)]/70 px-4 py-2 text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-cyan)]">
               <span className="flex items-center gap-1.5">
                 <ShieldCheck className="h-3.5 w-3.5" />
-                Safe Output · Ready to Share
+                <span>Safe Output · Ready to Share</span>
               </span>
               <button
                 type="button"
                 disabled={!hasOutput}
                 onClick={onCopyOutput}
-                className="flex items-center gap-1 rounded-md bg-[#00E5FF] px-2.5 py-1 text-[10px] font-bold normal-case text-[#090D16] shadow-[0_0_10px_rgba(0,229,255,0.3)] transition hover:bg-[#33ECFF] disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
+                className="pill-btn flex items-center gap-1 bg-[#00f3ff] px-3 py-1 text-[10px] font-bold normal-case text-[#050505] shadow-[0_0_12px_rgba(0,243,255,0.28)] hover:bg-[#47f6ff] disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
               >
                 {copied ? (
                   <>
                     <Check className="h-3 w-3" />
-                    Copied!
+                    <span>Copied!</span>
                   </>
                 ) : (
                   <>
                     <Copy className="h-3 w-3" />
-                    Copy
+                    <span>Copy</span>
                   </>
                 )}
               </button>
@@ -507,7 +518,7 @@ export function DiffViewer({
               className="h-[400px] overflow-auto p-4 font-mono text-[13px] leading-6 whitespace-pre-wrap break-words text-[var(--text-primary)]"
             >
               {rawText.length === 0 ? (
-                <span className="text-slate-500 italic">
+                <span className="text-[var(--text-muted)] italic">
                   Sanitized output will appear here in real time...
                 </span>
               ) : (

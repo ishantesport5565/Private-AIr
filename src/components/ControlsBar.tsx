@@ -79,15 +79,15 @@ export function ControlsBar({
   };
 
   return (
-    <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4">
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+    <section className="glass-card rounded-3xl p-4 sm:p-5">
+      <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
         {/* Redaction Mode Selector */}
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-end gap-3">
           <div>
-            <span className="mb-1.5 block font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+            <span className="mb-2 block font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--text-muted)]">
               Masking Mode
             </span>
-            <div className="inline-flex rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-terminal)] p-1">
+            <div className="inline-flex rounded-full border border-[var(--border-subtle)] bg-[var(--bg-terminal)] p-1">
               {MODE_OPTIONS.map((opt) => {
                 const active = mode === opt.id;
                 return (
@@ -95,14 +95,14 @@ export function ControlsBar({
                     key={opt.id}
                     type="button"
                     onClick={() => onModeChange(opt.id)}
-                    className={`rounded-lg px-3 py-1.5 text-left transition ${
+                    className={`pill-btn px-4 py-1.5 text-left ${
                       active
-                        ? 'bg-[#00E5FF]/15 text-[var(--accent-cyan)] ring-1 ring-[#00E5FF]/50'
-                        : 'text-[var(--text-muted)] hover:bg-[var(--bg-card)] hover:text-[var(--text-primary)]'
+                        ? 'bg-[#00f3ff]/15 text-[var(--accent-cyan)] ring-1 ring-[#00f3ff]/55'
+                        : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                     }`}
                   >
                     <div className="text-xs font-semibold">{opt.label}</div>
-                    <div className="font-mono text-[10px] opacity-75">
+                    <div className="font-mono text-[10px] opacity-80">
                       {opt.hint}
                     </div>
                   </button>
@@ -112,16 +112,18 @@ export function ControlsBar({
           </div>
 
           {mode === 'full' && (
-            <label className="mt-4 flex cursor-pointer items-center gap-2 rounded-lg border border-slate-800 bg-slate-950/70 px-3 py-2 text-xs text-slate-300 transition hover:border-slate-700">
+            <label className="pill-btn flex cursor-pointer items-center gap-2 border border-[var(--border-subtle)] bg-[var(--bg-terminal)] px-3.5 py-2 text-xs text-[var(--text-primary)] hover:border-[#00f3ff]/45">
               <input
                 type="checkbox"
                 checked={useTypedBlocks}
                 onChange={onToggleTypedBlocks}
-                className="h-3.5 w-3.5 rounded border-slate-700 bg-slate-900 text-cyan-400 focus:ring-cyan-500/40"
+                className="h-3.5 w-3.5 rounded border-[var(--border-subtle)] bg-[var(--bg-card-solid)] text-[#00f3ff] focus:ring-[#00f3ff]/40"
               />
               <span>
                 Typed blocks{' '}
-                <code className="text-[11px] text-cyan-300">[REDACTED_CARD]</code>
+                <code className="text-[11px] text-[var(--accent-cyan)]">
+                  [REDACTED_CARD]
+                </code>
               </span>
             </label>
           )}
@@ -131,9 +133,9 @@ export function ControlsBar({
         <div className="flex flex-wrap items-end gap-2.5">
           {/* 1-Click Sample Pills */}
           <div>
-            <span className="mb-1.5 flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-              <Sparkles className="h-3 w-3 text-[#00E5FF]" />
-              Try an Example
+            <span className="mb-2 flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--text-muted)]">
+              <Sparkles className="h-3 w-3 text-[var(--accent-cyan)]" />
+              Quick Samples
             </span>
             <div className="flex flex-wrap items-center gap-1.5">
               {SAMPLE_PRESETS.map((preset) => {
@@ -147,10 +149,10 @@ export function ControlsBar({
                     key={preset.id}
                     type="button"
                     onClick={() => onSelectPreset(preset)}
-                    className={`h-9 rounded-lg border px-2.5 text-xs font-medium transition ${
+                    className={`pill-btn h-9 border px-3.5 text-xs font-medium ${
                       active
-                        ? 'border-[#00E5FF]/60 bg-[#00E5FF]/15 text-[var(--accent-cyan)]'
-                        : 'border-[var(--border-subtle)] bg-[var(--bg-terminal)] text-[var(--text-primary)] hover:border-[#00E5FF]/40'
+                        ? 'border-[#00f3ff]/60 bg-[#00f3ff]/15 text-[var(--accent-cyan)]'
+                        : 'border-[var(--border-subtle)] bg-[var(--bg-terminal)] text-[var(--text-primary)] hover:border-[#00f3ff]/45'
                     }`}
                   >
                     {shortName}
@@ -186,34 +188,34 @@ export function ControlsBar({
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className={`flex h-9 items-center gap-1.5 rounded-lg border border-dashed px-3 text-xs font-medium transition ${
+              className={`pill-btn flex h-9 items-center gap-1.5 border border-dashed px-4 text-xs font-medium ${
                 isDragging
-                  ? 'border-cyan-400 bg-cyan-500/20 text-cyan-200'
-                  : 'border-slate-700 bg-slate-950/70 text-slate-300 hover:border-cyan-500/50 hover:text-cyan-200'
+                  ? 'border-[#00f3ff] bg-[#00f3ff]/20 text-[var(--accent-cyan)]'
+                  : 'border-[var(--border-subtle)] bg-[var(--bg-terminal)] text-[var(--text-primary)] hover:border-[#00f3ff]/60 hover:text-[var(--accent-cyan)]'
               }`}
               title="Upload or drag-and-drop a .txt or .csv file (stays 100% in browser memory)"
             >
-              <Upload className="h-3.5 w-3.5 text-[#00E5FF]" />
+              <Upload className="h-3.5 w-3.5 text-[var(--accent-cyan)]" />
               <span>Upload File</span>
             </button>
           </div>
 
-          {/* Copy Safe Text (AAA contrast: #090D16 on #00E5FF) */}
+          {/* Copy Safe Text */}
           <button
             type="button"
             disabled={!hasOutput}
             onClick={onCopyOutput}
-            className="flex h-9 items-center gap-1.5 rounded-lg bg-[#00E5FF] px-3.5 text-xs font-bold text-[#090D16] shadow-[0_0_14px_rgba(0,229,255,0.3)] transition hover:bg-[#33ECFF] hover:shadow-[0_0_20px_rgba(0,229,255,0.45)] disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
+            className="pill-btn flex h-9 items-center gap-1.5 bg-[#00f3ff] px-4 text-xs font-bold text-[#050505] shadow-[0_0_16px_rgba(0,243,255,0.28)] hover:bg-[#47f6ff] disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
           >
             {copied ? (
               <>
-                <Check className="h-3.5 w-3.5 text-[#090D16]" />
-                Copied!
+                <Check className="h-3.5 w-3.5 text-[#050505]" />
+                <span>Copied!</span>
               </>
             ) : (
               <>
                 <Copy className="h-3.5 w-3.5" />
-                Copy Safe Text
+                <span>Copy Safe Text</span>
               </>
             )}
           </button>
@@ -223,17 +225,18 @@ export function ControlsBar({
             type="button"
             disabled={!hasOutput}
             onClick={onDownloadOutput}
-            className="flex h-9 items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-3 text-xs font-semibold text-emerald-200 transition hover:bg-emerald-500/25 disabled:cursor-not-allowed disabled:opacity-40"
+            className="pill-btn flex h-9 items-center gap-1.5 border border-emerald-500/45 bg-emerald-500/15 px-4 text-xs font-semibold text-emerald-400 hover:bg-emerald-500/25 disabled:cursor-not-allowed disabled:opacity-40"
           >
             <Download className="h-3.5 w-3.5" />
-            Download {isCsvMode ? '.csv' : '.txt'}
+            <span>Download {isCsvMode ? '.csv' : '.txt'}</span>
           </button>
 
           <button
             type="button"
             onClick={onClear}
-            className="flex h-9 items-center gap-1 rounded-lg border border-slate-800 bg-slate-950 px-2.5 text-xs text-slate-400 transition hover:border-rose-500/40 hover:text-rose-300"
+            className="pill-btn flex h-9 w-9 items-center justify-center border border-[var(--border-subtle)] bg-[var(--bg-terminal)] text-[var(--text-muted)] hover:border-[#ff00c1]/55 hover:text-[#ff00c1]"
             title="Clear input"
+            aria-label="Clear input"
           >
             <Trash2 className="h-3.5 w-3.5" />
           </button>

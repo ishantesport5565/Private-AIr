@@ -2,6 +2,7 @@ import { detectPii } from './detector';
 import {
   computeRiskSummary,
   createPseudonymizerState,
+  filterDetectionByCategories,
   redactWithDetection,
   type RedactionOptions,
 } from './redactor';
@@ -178,7 +179,10 @@ export function sanitizeCsv(
 
   const analyzedRows: CsvCellAnalysis[][] = dataRows.map((row) =>
     row.map((cell) => {
-      const detection = detectPii(cell);
+      const detection = filterDetectionByCategories(
+        detectPii(cell),
+        options.disabledCategories,
+      );
       const redaction = redactWithDetection(
         cell,
         detection,

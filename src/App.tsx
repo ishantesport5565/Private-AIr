@@ -1,14 +1,22 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Lock } from 'lucide-react';
+import { ArrowDownRight, Lock, ShieldCheck } from 'lucide-react';
+import { AirlockLabSection } from './components/AirlockLabSection';
 import { AuditBar } from './components/AuditBar';
 import { ControlsBar } from './components/ControlsBar';
 import { DiffViewer } from './components/DiffViewer';
 import { Header } from './components/Header';
+import { MarqueeBanner } from './components/MarqueeBanner';
+import { ParticleField } from './components/ParticleField';
 import { PromptLogModal } from './components/PromptLogModal';
 import { PseudonymTable } from './components/PseudonymTable';
+import { StatusPulseBadge } from './components/StatusPulseBadge';
+import { ValidatorGrid } from './components/ValidatorGrid';
 import { sanitizeCsv } from './engine/csvHandler';
 import { detectPii } from './engine/detector';
-import { redactWithDetection } from './engine/redactor';
+import {
+  filterDetectionByCategories,
+  redactWithDetection,
+} from './engine/redactor';
 import { SAMPLE_PRESETS, type SamplePreset } from './engine/samples';
 import type { DetectionResult, PiiCategory, RedactionMode } from './engine/types';
 import {
@@ -93,24 +101,11 @@ export function App() {
     });
   };
 
-  // Raw text detection + redaction (respecting interactive category toggles)
   const rawDetection = useMemo(() => detectPii(rawText), [rawText]);
-  const filteredRawDetection = useMemo<DetectionResult>(() => {
-    if (disabledCategories.size === 0) return rawDetection;
-    const matches = rawDetection.matches.filter(
-      (m) => !disabledCategories.has(m.category),
-    );
-    const counts = { ...rawDetection.counts };
-    for (const cat of disabledCategories) {
-      counts[cat] = 0;
-    }
-    return {
-      ...rawDetection,
-      matches,
-      counts,
-      totalDetected: matches.length,
-    };
-  }, [rawDetection, disabledCategories]);
+  const filteredRawDetection = useMemo<DetectionResult>(
+    () => filterDetectionByCategories(rawDetection, disabledCategories),
+    [rawDetection, disabledCategories],
+  );
 
   const rawRedaction = useMemo(
     () =>
@@ -121,11 +116,10 @@ export function App() {
     [rawText, filteredRawDetection, mode, useTypedBlocks],
   );
 
-  // RFC-4180 CSV sanitization (when .csv preset or upload is active)
   const csvResult = useMemo(() => {
     if (!isCsvMode) return null;
-    return sanitizeCsv(rawText, { mode, useTypedBlocks });
-  }, [isCsvMode, rawText, mode, useTypedBlocks]);
+    return sanitizeCsv(rawText, { mode, useTypedBlocks, disabledCategories });
+  }, [isCsvMode, rawText, mode, useTypedBlocks, disabledCategories]);
 
   const activeDetection = csvResult
     ? csvResult.aggregatedDetection
@@ -170,7 +164,6 @@ export function App() {
       setCopied(true);
       setTimeout(() => setCopied(false), 1800);
     } catch {
-      // Clipboard fallback
       const area = document.createElement('textarea');
       area.value = activeOutputText;
       document.body.appendChild(area);
@@ -206,95 +199,289 @@ export function App() {
     );
   };
 
+  const handleLaunchSanitizer = () => {
+    const workbench = document.getElementById('workbench');
+    workbench?.scrollIntoView({ behavior: 'smooth' });
+    setTimeout(() => {
+      document.getElementById('raw-input-textarea')?.focus();
+    }, 350);
+  };
+
   return (
-    <div className="cyber-grid min-h-screen bg-[var(--bg-app)] text-[var(--text-primary)]">
-      <Header
-        telemetry={telemetry}
-        onOpenPromptLog={() => setPromptLogOpen(true)}
-        theme={theme}
-        onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
-      />
+    <div className="cyber-grid relative min-h-screen bg-[var(--bg-app)] text-[var(--text-primary)]">
+      {/* 3500-Point Interactive WebGL Particle Field */}
+      <ParticleField theme={theme} />
 
-      <main className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-5 sm:px-6">
-        {/* Simple 3-step guide */}
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-4 py-2 text-xs text-[var(--text-muted)]">
-          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-            <span className="font-mono font-semibold text-[#00E5FF]">01_START:</span>
-            <span>
-              <strong className="text-[var(--text-primary)]">1.</strong> Paste text or upload a file
-            </span>
-            <span className="opacity-50">→</span>
-            <span>
-              <strong className="text-[var(--text-primary)]">2.</strong> Pick a masking mode
-            </span>
-            <span className="opacity-50">→</span>
-            <span>
-              <strong className="text-[var(--text-primary)]">3.</strong> Copy or download safe output
-            </span>
+      <div className="relative z-10 flex min-h-screen flex-col">
+        <Header
+          telemetry={telemetry}
+          onOpenPromptLog={() => setPromptLogOpen(true)}
+          theme={theme}
+          onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+        />
+
+        {/* Tech-Noir Hero Section */}
+        <section
+          id="hero"
+          className="mx-auto flex min-h-[72vh] w-full max-w-7xl flex-col justify-center px-4 py-12 sm:px-8"
+        >
+          <div className="max-w-5xl">
+            <StatusPulseBadge />
+
+            <h1
+              className={`font-display mt-6 bg-gradient-to-b bg-clip-text text-[clamp(2.85rem,9vw,7.25rem)] font-black uppercase leading-[0.94] tracking-tighter text-transparent ${
+                theme === 'dark'
+                  ? 'from-white via-white/90 to-white/25'
+                  : 'from-slate-950 via-slate-800 to-slate-500'
+              }`}
+            >
+              Zero Exfiltration
+            </h1>
+
+            <p className="mt-6 max-w-2xl text-base font-light leading-relaxed text-[var(--text-muted)] sm:text-xl">
+              Sanitize credit cards, Aadhaar, PAN, emails, phones, and IPs directly inside volatile browser memory —{' '}
+              <strong className="font-semibold text-[var(--text-primary)]">
+                0 bytes leave your tab
+              </strong>
+              .
+            </p>
+
+            {/* Hero Pill CTAs + Live Status Pill */}
+            <div className="mt-8 flex flex-wrap items-center gap-4">
+              <button
+                type="button"
+                onClick={handleLaunchSanitizer}
+                className={`pill-btn inline-flex items-center gap-2.5 px-7 py-3.5 text-sm font-bold ${
+                  theme === 'dark'
+                    ? 'bg-white text-[#050505] hover:bg-[#00f3ff]'
+                    : 'bg-[#0f172a] text-white hover:bg-[#0284c7]'
+                }`}
+              >
+                <span>Launch Sanitizer</span>
+                <ArrowDownRight className="h-4 w-4" />
+              </button>
+
+              <a
+                href="#airlock-lab"
+                className="pill-btn inline-flex items-center gap-2 border border-[var(--border-subtle)] bg-[var(--bg-card)] px-6 py-3.5 text-sm font-semibold text-[var(--text-primary)] backdrop-blur-md hover:border-[#00f3ff]/60 hover:text-[var(--accent-cyan)]"
+              >
+                <ShieldCheck className="h-4 w-4 text-[var(--accent-cyan)]" />
+                <span>Inspect Airlock</span>
+              </a>
+
+              <div className="flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-card)] px-4 py-2.5 font-mono text-xs text-[var(--text-muted)] backdrop-blur-md">
+                <span className="text-[var(--accent-cyan)]">LIVE:</span>
+                <span>{activeDetection.totalDetected} PII masked</span>
+                <span className="opacity-40">·</span>
+                <span className="text-emerald-400">
+                  {telemetry.bytesSentExternally}B egress
+                </span>
+              </div>
+            </div>
           </div>
-          <span className="font-mono text-[11px] text-emerald-500">
-            100% offline in your browser
-          </span>
-        </div>
+        </section>
 
-        <ControlsBar
-          mode={mode}
-          onModeChange={setMode}
-          useTypedBlocks={useTypedBlocks}
-          onToggleTypedBlocks={() => setUseTypedBlocks((p) => !p)}
-          selectedPresetId={selectedPresetId}
-          onSelectPreset={handleSelectPreset}
-          onFileLoaded={handleFileLoaded}
-          onClear={handleClear}
-          onCopyOutput={handleCopyOutput}
-          copied={copied}
-          onDownloadOutput={handleDownloadOutput}
-          isCsvMode={isCsvMode}
-          hasOutput={activeOutputText.length > 0}
-        />
+        {/* Infinite Capability Marquee */}
+        <MarqueeBanner />
 
-        <AuditBar
-          detection={rawDetection}
-          maskedCount={activeDetection.totalDetected}
-          risk={activeRisk}
-          disabledCategories={disabledCategories}
-          onToggleCategory={handleToggleCategory}
-        />
+        {/* Primary Interactive Sanitization Workbench */}
+        <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-5 px-4 py-10 sm:px-8">
+          <div id="workbench" className="scroll-mt-24 flex flex-col gap-4">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <span className="font-mono text-xs font-semibold uppercase tracking-[0.22em] text-[var(--accent-cyan)]">
+                  01 // LIVE SANITIZATION WORKBENCH
+                </span>
+                <h2 className="font-display mt-1.5 text-2xl font-black tracking-tight text-[var(--text-primary)] sm:text-3xl">
+                  Interactive Redaction Console
+                </h2>
+              </div>
+              <span className="font-mono text-xs text-[var(--text-muted)]">
+                Active file: <strong className="text-[var(--text-primary)]">{activeFilename}</strong>
+              </span>
+            </div>
 
-        <DiffViewer
-          rawText={rawText}
-          onRawTextChange={(next) => {
-            setRawText(next);
-            if (selectedPresetId) setSelectedPresetId('');
-          }}
-          onClear={handleClear}
-          isCsvMode={isCsvMode}
-          onToggleCsvMode={setIsCsvMode}
-          detection={filteredRawDetection}
-          segments={rawRedaction.segments}
-          csvResult={csvResult}
-          onCopyOutput={handleCopyOutput}
-          copied={copied}
-          hasOutput={activeOutputText.length > 0}
-        />
+            {/* Distinct Dark SOC vs Light Cyber Blueprint UX Guide */}
+            {theme === 'dark' ? (
+              <div className="glass-card flex flex-wrap items-center justify-between gap-2 rounded-full px-5 py-2.5 text-xs text-[var(--text-muted)]">
+                <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+                  <span className="font-mono font-semibold text-[#00f3ff]">
+                    01_SOC_FLOW:
+                  </span>
+                  <span>
+                    <strong className="text-[var(--text-primary)]">1.</strong> Paste or drop data
+                  </span>
+                  <span className="opacity-50">→</span>
+                  <span>
+                    <strong className="text-[var(--text-primary)]">2.</strong> Toggle mode or PII chips
+                  </span>
+                  <span className="opacity-50">→</span>
+                  <span>
+                    <strong className="text-[var(--text-primary)]">3.</strong> Copy safe output
+                  </span>
+                </div>
+                <span className="font-mono text-[11px] text-[#00ff9c]">
+                  AIRLOCK: 100% OFFLINE
+                </span>
+              </div>
+            ) : (
+              <div className="grid gap-3 sm:grid-cols-3">
+                <div className="glass-card flex items-center gap-3 rounded-2xl px-4 py-2.5 text-xs">
+                  <span className="rounded-full bg-[#0284c7] px-2 py-0.5 font-mono text-[10px] font-bold text-white">
+                    01
+                  </span>
+                  <span className="font-semibold text-[var(--text-primary)]">
+                    Paste text or upload CSV
+                  </span>
+                </div>
+                <div className="glass-card flex items-center gap-3 rounded-2xl px-4 py-2.5 text-xs">
+                  <span className="rounded-full bg-[#059669] px-2 py-0.5 font-mono text-[10px] font-bold text-white">
+                    02
+                  </span>
+                  <span className="font-semibold text-[var(--text-primary)]">
+                    Click chips to toggle PII
+                  </span>
+                </div>
+                <div className="glass-card flex items-center gap-3 rounded-2xl px-4 py-2.5 text-xs">
+                  <span className="rounded-full bg-[#0f172a] px-2 py-0.5 font-mono text-[10px] font-bold text-white">
+                    03
+                  </span>
+                  <span className="font-semibold text-[var(--text-primary)]">
+                    Copy or download safe output
+                  </span>
+                </div>
+              </div>
+            )}
 
-        {mode === 'pseudonymize' && (
-          <PseudonymTable
-            entries={activePseudonymMap}
-            onDownloadMap={handleDownloadPseudonymMap}
-          />
-        )}
+            <ControlsBar
+              mode={mode}
+              onModeChange={setMode}
+              useTypedBlocks={useTypedBlocks}
+              onToggleTypedBlocks={() => setUseTypedBlocks((p) => !p)}
+              selectedPresetId={selectedPresetId}
+              onSelectPreset={handleSelectPreset}
+              onFileLoaded={handleFileLoaded}
+              onClear={handleClear}
+              onCopyOutput={handleCopyOutput}
+              copied={copied}
+              onDownloadOutput={handleDownloadOutput}
+              isCsvMode={isCsvMode}
+              hasOutput={activeOutputText.length > 0}
+            />
 
-        <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/70 pt-3 text-[11px] text-slate-500">
-          <span className="flex items-center gap-1.5">
-            <Lock className="h-3 w-3 text-emerald-400" />
-            AirlockPII processes 100% of data in volatile browser memory — zero telemetry, zero API calls, zero server persistence.
-          </span>
-          <span className="font-mono">
-            Luhn Mod-10 · UIDAI Verhoeff · PAN Structure · RFC-4180 CSV
-          </span>
+            <AuditBar
+              detection={rawDetection}
+              maskedCount={activeDetection.totalDetected}
+              risk={activeRisk}
+              disabledCategories={disabledCategories}
+              onToggleCategory={handleToggleCategory}
+            />
+
+            <DiffViewer
+              rawText={rawText}
+              onRawTextChange={(next) => {
+                setRawText(next);
+                if (selectedPresetId) setSelectedPresetId('');
+              }}
+              onClear={handleClear}
+              isCsvMode={isCsvMode}
+              onToggleCsvMode={setIsCsvMode}
+              detection={filteredRawDetection}
+              segments={rawRedaction.segments}
+              csvResult={csvResult}
+              onCopyOutput={handleCopyOutput}
+              copied={copied}
+              hasOutput={activeOutputText.length > 0}
+            />
+
+            {mode === 'pseudonymize' && (
+              <PseudonymTable
+                entries={activePseudonymMap}
+                onDownloadMap={handleDownloadPseudonymMap}
+              />
+            )}
+          </div>
+
+          {/* 3-Column 40px-Radius Engine Showcase Grid */}
+          <ValidatorGrid onLoadPreset={handleSelectPreset} />
+
+          {/* Concentric Orbital Runtime Airlock Lab */}
+          <AirlockLabSection telemetry={telemetry} />
+        </main>
+
+        {/* 4-Column Tech-Noir Footer */}
+        <footer className="mt-12 border-t border-[var(--border-subtle)] bg-[var(--bg-card)] backdrop-blur-md">
+          <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:grid-cols-2 sm:px-8 lg:grid-cols-4">
+            <div>
+              <div className="font-display text-lg font-black tracking-tight text-[var(--text-primary)]">
+                AIRLOCK<span className="text-[var(--accent-cyan)]">_PII</span>
+              </div>
+              <p className="mt-3 text-xs font-light leading-relaxed text-[var(--text-muted)]">
+                100% client-side data sanitization workbench running in volatile browser memory — zero API calls, zero telemetry, zero server persistence.
+              </p>
+              <div className="mt-4 inline-flex items-center gap-1.5 font-mono text-[11px] text-emerald-400">
+                <Lock className="h-3.5 w-3.5" />
+                <span>AIRLOCK: {telemetry.bytesSentExternally}B EGRESS</span>
+              </div>
+            </div>
+
+            <div>
+              <h3 className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[var(--text-primary)]">
+                Validators
+              </h3>
+              <ul className="mt-3 space-y-2 text-xs text-[var(--text-muted)]">
+                <li>Luhn Mod-10 (13–19 digits)</li>
+                <li>UIDAI Verhoeff Checksum</li>
+                <li>PAN 4th-Char Entity Map</li>
+                <li>RFC-4180 CSV &amp; IPv4/IPv6</li>
+              </ul>
+            </div>
+
+            <div>
+              <h3 className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[var(--text-primary)]">
+                Compliance
+              </h3>
+              <ul className="mt-3 space-y-2 text-xs text-[var(--text-muted)]">
+                <li>PCI-DSS Payment Spans</li>
+                <li>India DPDP Act Identifiers</li>
+                <li>GDPR Contact &amp; Network IPs</li>
+                <li>Deterministic Pseudonyms</li>
+              </ul>
+            </div>
+
+            <div>
+              <h3 className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[var(--text-primary)]">
+                Controls
+              </h3>
+              <div className="mt-3 flex flex-col items-start gap-2.5 text-xs">
+                <a
+                  href="#workbench"
+                  className="text-[var(--text-muted)] transition hover:text-[var(--accent-cyan)]"
+                >
+                  Jump to Workbench
+                </a>
+                <a
+                  href="#airlock-lab"
+                  className="text-[var(--text-muted)] transition hover:text-[var(--accent-cyan)]"
+                >
+                  Inspect Runtime Guard Lab
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setPromptLogOpen(true)}
+                  className="text-left text-[var(--text-muted)] transition hover:text-[var(--accent-cyan)]"
+                >
+                  Open Build Prompt Log
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div className="border-t border-[var(--border-subtle)] px-4 py-4 text-center font-mono text-[11px] text-[var(--text-muted)] sm:px-8">
+            AirlockPII v1.0 · Local Deterministic Engine · No External Requests Permitted
+          </div>
         </footer>
-      </main>
+      </div>
 
       <PromptLogModal
         open={promptLogOpen}

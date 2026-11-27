@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { parseCsv, sanitizeCsv, serializeCsv } from '../src/engine/csvHandler';
 import { detectPii } from '../src/engine/detector';
-import { redactText } from '../src/engine/redactor';
+import {
+  filterDetectionByCategories,
+  redactText,
+  redactWithDetection,
+} from '../src/engine/redactor';
 import { SAMPLE_PRESETS } from '../src/engine/samples';
 import {
   classifyPanType,
@@ -215,5 +219,22 @@ describe('CSV Handler & Sample Presets', () => {
       const result = redactText(preset.content, { mode: 'partial' });
       expect(result.detection.totalDetected).toBeGreaterThan(0);
     }
+  });
+
+  it('respects disabledCategories across both raw redaction and CSV sanitization', () => {
+    const disabled = new Set<'EMAIL'>(['EMAIL']);
+    const sample = 'User alice@example.com from 192.168.1.10';
+    const filtered = filterDetectionByCategories(detectPii(sample), disabled);
+    const rawRes = redactWithDetection(sample, filtered, { mode: 'full' });
+    expect(rawRes.sanitizedText).toContain('alice@example.com');
+    expect(rawRes.sanitizedText).toContain('[REDACTED]');
+
+    const csvPreset = SAMPLE_PRESETS.find((p) => p.format === 'csv')!;
+    const csvRes = sanitizeCsv(csvPreset.content, {
+      mode: 'pseudonymize',
+      disabledCategories: disabled,
+    });
+    expect(csvRes.rows[0][2].sanitized).toBe('aarav.sharma@indipay.in');
+    expect(csvRes.aggregatedDetection.counts.EMAIL).toBe(0);
   });
 });

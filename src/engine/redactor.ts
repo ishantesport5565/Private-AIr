@@ -15,6 +15,32 @@ import type {
 export interface RedactionOptions {
   mode: RedactionMode;
   useTypedBlocks?: boolean;
+  disabledCategories?: ReadonlySet<PiiCategory>;
+}
+
+/**
+ * Filters a DetectionResult by excluding any categories in `disabledCategories`.
+ */
+export function filterDetectionByCategories(
+  detection: DetectionResult,
+  disabledCategories?: ReadonlySet<PiiCategory>,
+): DetectionResult {
+  if (!disabledCategories || disabledCategories.size === 0) {
+    return detection;
+  }
+  const matches = detection.matches.filter(
+    (m) => !disabledCategories.has(m.category),
+  );
+  const counts = { ...detection.counts };
+  for (const cat of disabledCategories) {
+    counts[cat] = 0;
+  }
+  return {
+    ...detection,
+    matches,
+    counts,
+    totalDetected: matches.length,
+  };
 }
 
 const TYPED_BLOCK_LABELS: Record<PiiCategory, string> = {
