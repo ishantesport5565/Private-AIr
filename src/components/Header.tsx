@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import {
   Activity,
+  BookOpen,
   FileText,
   Lock,
   Menu,
@@ -13,6 +14,7 @@ import type { AirlockTelemetry } from '../utils/airlockMonitor';
 
 interface HeaderProps {
   telemetry: AirlockTelemetry;
+  onOpenHowToUse: () => void;
   onOpenPromptLog: () => void;
   theme: 'dark' | 'light';
   onToggleTheme: () => void;
@@ -71,6 +73,7 @@ const NAV_LINKS = [
 
 export function Header({
   telemetry,
+  onOpenHowToUse,
   onOpenPromptLog,
   theme,
   onToggleTheme,
@@ -123,6 +126,14 @@ export function Header({
               {item.label}
             </a>
           ))}
+          <button
+            type="button"
+            onClick={onOpenHowToUse}
+            className="relative flex items-center gap-1.5 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-[var(--accent-cyan)] transition-colors duration-300 hover:opacity-85 after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-0 after:bg-[#00f3ff] after:transition-all after:duration-300 hover:after:w-full"
+          >
+            <BookOpen className="h-3.5 w-3.5" />
+            <span>How to Use</span>
+          </button>
           <button
             type="button"
             onClick={onOpenPromptLog}
@@ -246,6 +257,16 @@ export function Header({
       {mobileMenuOpen && (
         <div className="border-t border-[var(--border-subtle)] bg-[var(--bg-card-solid)]/95 px-4 py-4 backdrop-blur-xl lg:hidden">
           <div className="flex flex-col gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                onOpenHowToUse();
+              }}
+              className="rounded-2xl border border-[#00f3ff]/35 bg-[#00f3ff]/10 px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-widest text-[var(--accent-cyan)]"
+            >
+              How to Use (Guide)
+            </button>
             {NAV_LINKS.map((item) => (
               <a
                 key={item.href}

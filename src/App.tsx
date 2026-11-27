@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowDownRight, Lock, ShieldCheck } from 'lucide-react';
+import { ArrowDownRight, BookOpen, Lock, ShieldCheck } from 'lucide-react';
 import { AirlockLabSection } from './components/AirlockLabSection';
 import { AuditBar } from './components/AuditBar';
 import { ControlsBar } from './components/ControlsBar';
 import { DiffViewer } from './components/DiffViewer';
 import { Header } from './components/Header';
+import { HowToUseModal } from './components/HowToUseModal';
 import { MarqueeBanner } from './components/MarqueeBanner';
 import { ParticleField } from './components/ParticleField';
 import { PromptLogModal } from './components/PromptLogModal';
@@ -54,6 +55,7 @@ export function App() {
     initialPreset.filename,
   );
   const [copied, setCopied] = useState<boolean>(false);
+  const [howToUseOpen, setHowToUseOpen] = useState<boolean>(false);
   const [promptLogOpen, setPromptLogOpen] = useState<boolean>(false);
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
     try {
@@ -215,6 +217,7 @@ export function App() {
       <div className="relative z-10 flex min-h-screen flex-col">
         <Header
           telemetry={telemetry}
+          onOpenHowToUse={() => setHowToUseOpen(true)}
           onOpenPromptLog={() => setPromptLogOpen(true)}
           theme={theme}
           onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
@@ -263,6 +266,15 @@ export function App() {
               >
                 <span>Start Hiding Info</span>
                 <ArrowDownRight className="h-4 w-4" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setHowToUseOpen(true)}
+                className="pill-btn inline-flex items-center gap-2 border border-[var(--border-subtle)] bg-[var(--bg-card)] px-5 py-3 text-sm font-semibold text-[var(--text-primary)] backdrop-blur-md hover:border-[#00f3ff]/60 hover:text-[var(--accent-cyan)]"
+              >
+                <BookOpen className="h-4 w-4 text-[var(--accent-cyan)]" />
+                <span>How to Use (30s Guide)</span>
               </button>
 
               <a
@@ -462,6 +474,12 @@ export function App() {
           </div>
         </footer>
       </div>
+
+      <HowToUseModal
+        open={howToUseOpen}
+        onClose={() => setHowToUseOpen(false)}
+        onStartUsing={handleLaunchSanitizer}
+      />
 
       <PromptLogModal
         open={promptLogOpen}
