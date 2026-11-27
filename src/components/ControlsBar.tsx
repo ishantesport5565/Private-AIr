@@ -68,6 +68,20 @@ export function ControlsBar({
 }: ControlsBarProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [isDragging, setIsDragging] = useState(false);
+  const [downloaded, setDownloaded] = useState(false);
+  const [auditExported, setAuditExported] = useState(false);
+
+  const handleDownloadClick = () => {
+    onDownloadOutput();
+    setDownloaded(true);
+    setTimeout(() => setDownloaded(false), 1800);
+  };
+
+  const handleAuditClick = () => {
+    onDownloadAuditReport();
+    setAuditExported(true);
+    setTimeout(() => setAuditExported(false), 1800);
+  };
 
   const handleFiles = (files: FileList | null) => {
     const file = files?.[0];
@@ -227,23 +241,41 @@ export function ControlsBar({
           <button
             type="button"
             disabled={!hasOutput}
-            onClick={onDownloadOutput}
-            className="pill-btn flex h-9 items-center gap-1.5 border border-emerald-500/45 bg-emerald-500/15 px-4 text-xs font-semibold text-emerald-400 hover:bg-emerald-500/25 disabled:cursor-not-allowed disabled:opacity-40"
+            onClick={handleDownloadClick}
+            className="group pill-btn flex h-9 items-center gap-1.5 border border-emerald-500/45 bg-emerald-500/15 px-4 text-xs font-semibold text-emerald-400 hover:bg-emerald-500/25 disabled:cursor-not-allowed disabled:opacity-40"
           >
-            <Download className="h-3.5 w-3.5" />
-            <span>Download {isCsvMode ? '.csv' : '.txt'}</span>
+            {downloaded ? (
+              <>
+                <Check className="h-3.5 w-3.5 text-emerald-300" />
+                <span>Downloaded!</span>
+              </>
+            ) : (
+              <>
+                <Download className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-y-0.5" />
+                <span>Download {isCsvMode ? '.csv' : '.txt'}</span>
+              </>
+            )}
           </button>
 
           {/* Export PII-Free Compliance Audit Report */}
           <button
             type="button"
             disabled={!hasOutput}
-            onClick={onDownloadAuditReport}
-            className="pill-btn flex h-9 items-center gap-1.5 border border-[#8b5cf6]/45 bg-[#8b5cf6]/15 px-3.5 text-xs font-semibold text-[#a78bfa] hover:bg-[#8b5cf6]/25 disabled:cursor-not-allowed disabled:opacity-40"
+            onClick={handleAuditClick}
+            className="group pill-btn flex h-9 items-center gap-1.5 border border-[#8b5cf6]/45 bg-[#8b5cf6]/15 px-3.5 text-xs font-semibold text-[#a78bfa] hover:bg-[#8b5cf6]/25 disabled:cursor-not-allowed disabled:opacity-40"
             title="Download a PII-free security & compliance audit summary (JSON)"
           >
-            <FileCheck2 className="h-3.5 w-3.5" />
-            <span>Audit Report</span>
+            {auditExported ? (
+              <>
+                <Check className="h-3.5 w-3.5 text-[#c4b5fd]" />
+                <span>Exported!</span>
+              </>
+            ) : (
+              <>
+                <FileCheck2 className="h-3.5 w-3.5 transition-transform duration-150 group-hover:scale-110" />
+                <span>Audit Report</span>
+              </>
+            )}
           </button>
 
           <button

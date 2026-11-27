@@ -91,23 +91,38 @@
   box-shadow: 0 12px 32px rgba(2, 132, 199, 0.12);
 }
 
-/* Pill Buttons (9999px) with Cyan Glow */
+/* Pill Buttons (9999px) with Tactile Spring & Cyan Glow */
 .pill-btn {
   border-radius: 9999px;
+  cursor: pointer;
+  user-select: none;
   transition:
-    background-color 500ms cubic-bezier(0.16, 1, 0.3, 1),
-    border-color 500ms cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 500ms cubic-bezier(0.16, 1, 0.3, 1),
-    color 300ms ease,
-    transform 250ms ease;
+    background-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 180ms ease,
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .pill-btn:hover:not(:disabled) {
-  box-shadow: 0 0 20px rgba(0, 243, 255, 0.22);
+  transform: translateY(-1.5px);
+  box-shadow:
+    0 6px 20px rgba(0, 243, 255, 0.24),
+    0 0 0 1px rgba(0, 243, 255, 0.22);
 }
 
 .pill-btn:active:not(:disabled) {
-  transform: scale(0.98);
+  transform: translateY(0) scale(0.95);
+  box-shadow: 0 2px 8px rgba(0, 243, 255, 0.16);
+}
+
+.pill-btn:focus-visible {
+  outline: 2px solid var(--accent-cyan);
+  outline-offset: 2px;
+}
+
+.pill-btn:disabled {
+  cursor: not-allowed;
 }
 
 /* Subtle 01 matrix & light blueprint grid overlay */
