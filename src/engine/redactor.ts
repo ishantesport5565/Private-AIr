@@ -1,0 +1,258 @@
+import { detectPii } from './detector';
+import { stripSeparators } from './validators';
+import type {
+  ComplianceFramework,
+  DetectionResult,
+  PiiCategory,
+  PiiMatch,
+  PseudonymEntry,
+  RedactedSegment,
+  RedactionMode,
+  RedactionResult,
+  RiskSummary,
+} from './types';
+
+export interface RedactionOptions {
+  mode: RedactionMode;
+  useTypedBlocks?: boolean;
+}
+
+const TYPED_BLOCK_LABELS: Record<PiiCategory, string> = {
+  CREDIT_CARD: '[REDACTED_CARD]',
+  AADHAAR: '[REDACTED_AADHAAR]',
+  PAN: '[REDACTED_PAN]',
+  EMAIL: '[REDACTED_EMAIL]',
+  IP: '[REDACTED_IP]',
+  PHONE: '[REDACTED_PHONE]',
+};
+
+const PSEUDONYM_PREFIX: Record<PiiCategory, string> = {
+  EMAIL: 'USER',
+  CREDIT_CARD: 'CARD',
+  PAN: 'PAN',
+  AADHAAR: 'AADHAAR',
+  PHONE: 'PHONE',
+  IP: 'IP',
+};
+
+export interface PseudonymizerState {
+  map: Map<string, PseudonymEntry>;
+  counters: Record<PiiCategory, number>;
+}
+
+export function createPseudonymizerState(): PseudonymizerState {
+  return {
+    map: new Map(),
+    counters: {
+      CREDIT_CARD: 0,
+      AADHAAR: 0,
+      PAN: 0,
+      EMAIL: 0,
+      IP: 0,
+      PHONE: 0,
+    },
+  };
+}
+
+export function getOrAssignPseudonym(
+  state: PseudonymizerState,
+  match: PiiMatch,
+): string {
+  const key = `${match.category}::${match.normalized}`;
+  const existing = state.map.get(key);
+  if (existing) {
+    existing.occurrences += 1;
+    return existing.token;
+  }
+
+  state.counters[match.category] += 1;
+  const num = String(state.counters[match.category]).padStart(2, '0');
+  const token = `${PSEUDONYM_PREFIX[match.category]}_${num}`;
+  state.map.set(key, {
+    token,
+    category: match.category,
+    normalized: match.normalized,
+    sampleOriginal: match.raw,
+    occurrences: 1,
+  });
+  return token;
+}
+
+function partialMaskValue(match: PiiMatch): string {
+  switch (match.category) {
+    case 'CREDIT_CARD': {
+      const digits = stripSeparators(match.raw);
+      const last4 = digits.slice(-4);
+      if (digits.length === 15) {
+        return `XXXX-XXXXXX-${last4}`;
+      }
+      if (digits.length <= 14) {
+        return `XXXX-XXXX-${last4}`;
+      }
+      return `XXXX-XXXX-XXXX-${last4}`;
+    }
+    case 'AADHAAR': {
+      const digits = stripSeparators(match.raw);
+      return `XXXX-XXXX-${digits.slice(-4)}`;
+    }
+    case 'PAN': {
+      const upper = match.raw.toUpperCase();
+      return `${upper.slice(0, 5)}****${upper.slice(9)}`;
+    }
+    case 'EMAIL': {
+      const atIdx = match.raw.indexOf('@');
+      if (atIdx <= 0) return '***@***';
+      const local = match.raw.slice(0, atIdx);
+      const domain = match.raw.slice(atIdx + 1);
+      const visible = local.length <= 2 ? local.slice(0, 1) : local.slice(0, 2);
+      return `${visible}***@${domain}`;
+    }
+    case 'PHONE': {
+      const digits = match.raw.replace(/\D/g, '');
+      const last4 = digits.slice(-4);
+      if (match.meta?.region === 'IN') {
+        return `+91-XXXXXX${last4}`;
+      }
+      const trimmed = match.raw.trim();
+      if (trimmed.startsWith('+')) {
+        const ccMatch = /^\+(\d{1,3})/.exec(trimmed);
+        const cc = ccMatch ? ccMatch[1] : '';
+        const maskedLen = Math.max(4, digits.length - cc.length - 4);
+        return `+${cc}-${'X'.repeat(maskedLen)}${last4}`;
+      }
+      const maskedLen = Math.max(4, digits.length - 4);
+      return `${'X'.repeat(maskedLen)}${last4}`;
+    }
+    case 'IP': {
+      if (match.meta?.version === 'IPv6' || match.raw.includes(':')) {
+        const parts = match.raw.split(':').filter(Boolean);
+        if (parts.length >= 2) {
+          return `${parts[0]}:${parts[1]}:XXXX::XXXX`;
+        }
+        return 'XXXX:XXXX::XXXX';
+      }
+      const octets = match.raw.split('.');
+      if (octets.length === 4) {
+        return `${octets[0]}.${octets[1]}.XXX.XXX`;
+      }
+      return 'XXX.XXX.XXX.XXX';
+    }
+  }
+}
+
+export function formatReplacement(
+  match: PiiMatch,
+  options: RedactionOptions,
+  pseudonymState: PseudonymizerState,
+): string {
+  switch (options.mode) {
+    case 'full':
+      return options.useTypedBlocks
+        ? TYPED_BLOCK_LABELS[match.category]
+        : '[REDACTED]';
+    case 'partial':
+      return partialMaskValue(match);
+    case 'pseudonymize':
+      return getOrAssignPseudonym(pseudonymState, match);
+  }
+}
+
+export function computeRiskSummary(counts: Record<PiiCategory, number>): RiskSummary {
+  const scoreCategory = (count: number, base: number, extra: number) =>
+    count > 0 ? base + Math.min(count - 1, 4) * extra : 0;
+
+  const rawScore =
+    scoreCategory(counts.CREDIT_CARD, 28, 7) +
+    scoreCategory(counts.AADHAAR, 26, 7) +
+    scoreCategory(counts.PAN, 20, 5) +
+    scoreCategory(counts.EMAIL, 12, 3) +
+    scoreCategory(counts.PHONE, 12, 3) +
+    scoreCategory(counts.IP, 8, 2);
+
+  const score = Math.min(100, rawScore);
+  let level: RiskSummary['level'] = 'LOW';
+  if (score >= 85) level = 'CRITICAL';
+  else if (score >= 60) level = 'HIGH';
+  else if (score >= 30) level = 'MODERATE';
+
+  const frameworks: ComplianceFramework[] = [];
+  if (counts.CREDIT_CARD > 0) {
+    frameworks.push('PCI-DSS');
+  }
+  if (
+    counts.AADHAAR > 0 ||
+    counts.PAN > 0 ||
+    counts.PHONE > 0 ||
+    counts.EMAIL > 0
+  ) {
+    frameworks.push('India DPDP Act');
+  }
+  if (
+    counts.EMAIL > 0 ||
+    counts.PHONE > 0 ||
+    counts.IP > 0 ||
+    counts.CREDIT_CARD > 0
+  ) {
+    frameworks.push('GDPR');
+  }
+
+  return { score, level, frameworks };
+}
+
+export function redactWithDetection(
+  text: string,
+  detection: DetectionResult,
+  options: RedactionOptions,
+  sharedPseudonymState?: PseudonymizerState,
+): RedactionResult {
+  const pseudonymState = sharedPseudonymState ?? createPseudonymizerState();
+  const segments: RedactedSegment[] = [];
+  let cursor = 0;
+
+  for (const match of detection.matches) {
+    if (match.start > cursor) {
+      segments.push({
+        text: text.slice(cursor, match.start),
+        isRedacted: false,
+      });
+    }
+    const replacement = formatReplacement(match, options, pseudonymState);
+    segments.push({
+      text: replacement,
+      isRedacted: true,
+      category: match.category,
+      original: match.raw,
+      validationNote: match.validationNote,
+      matchId: match.id,
+    });
+    cursor = match.end;
+  }
+
+  if (cursor < text.length) {
+    segments.push({
+      text: text.slice(cursor),
+      isRedacted: false,
+    });
+  }
+
+  const sanitizedText = segments.map((s) => s.text).join('');
+  const pseudonymMap = Array.from(pseudonymState.map.values());
+  const risk = computeRiskSummary(detection.counts);
+
+  return {
+    sanitizedText,
+    segments,
+    detection,
+    pseudonymMap,
+    risk,
+  };
+}
+
+export function redactText(
+  text: string,
+  options: RedactionOptions,
+  sharedPseudonymState?: PseudonymizerState,
+): RedactionResult {
+  const detection = detectPii(text);
+  return redactWithDetection(text, detection, options, sharedPseudonymState);
+}

@@ -1,0 +1,327 @@
+import {
+  classifyCardNetwork,
+  classifyPanType,
+  isValidIPv4,
+  isValidIPv6,
+  isValidLuhn,
+  isValidVerhoeff,
+  stripSeparators,
+} from './validators';
+import type {
+  DetectionResult,
+  PiiCategory,
+  PiiMatch,
+  RejectedCandidate,
+} from './types';
+
+export const CATEGORY_PRIORITY: Record<PiiCategory, number> = {
+  CREDIT_CARD: 6,
+  AADHAAR: 5,
+  PAN: 4,
+  EMAIL: 3,
+  IP: 2,
+  PHONE: 1,
+};
+
+const CARD_CANDIDATE_REGEX =
+  /(?<![+\w-])(?<!\d\.)\d(?:[ -]?\d){12,18}(?![\w-])(?!(?:\.\d))/g;
+
+const AADHAAR_CANDIDATE_REGEX =
+  /(?<![+\w-])(?<!\d\.)(?:\d{4}[ -]\d{4}[ -]\d{4}|\d{12})(?![\w-])(?!(?:\.\d))/g;
+
+const PAN_REGEX =
+  /(?<![A-Za-z0-9])[A-Z]{5}[0-9]{4}[A-Z](?![A-Za-z0-9])/g;
+
+const EMAIL_REGEX =
+  /(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}(?![A-Za-z0-9-])(?!(?:\.[A-Za-z0-9]))/g;
+
+const IPV4_REGEX =
+  /(?<![\d.])(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(?![\d])(?!(?:\.\d))/g;
+
+const IPV6_CANDIDATE_REGEX =
+  /(?<![A-Fa-f0-9:])(?:[A-Fa-f0-9]{0,4}:){2,7}[A-Fa-f0-9]{0,4}(?![A-Fa-f0-9:])/g;
+
+const INTL_PHONE_REGEX =
+  /(?<![\w+])(?:\+91[\s.-]?[6-9]\d{4}[\s.-]?\d{5}|\+[1-9]\d{0,2}[\s.-]?(?:\(\d{1,4}\)[\s.-]?)?(?:\d[\s.-]?){6,12}\d)(?![\w-])(?!(?:\.\d))/g;
+
+const LOCAL_PHONE_REGEX =
+  /(?<![+\w-])(?<!\d\.)(?:0?[6-9]\d{4}[\s-]?\d{5}|\(\d{3}\)[\s.-]?\d{3}[\s.-]?\d{4})(?![\w-])(?!(?:\.\d))/g;
+
+function normalizePhone(raw: string): string {
+  const digits = raw.replace(/\D/g, '');
+  if (digits.length === 10 && /^[6-9]/.test(digits)) {
+    return `+91${digits}`;
+  }
+  if (digits.length === 11 && /^0[6-9]/.test(digits)) {
+    return `+91${digits.slice(1)}`;
+  }
+  return raw.trim().startsWith('+') ? `+${digits}` : digits;
+}
+
+function spansOverlap(
+  aStart: number,
+  aEnd: number,
+  bStart: number,
+  bEnd: number,
+): boolean {
+  return aStart < bEnd && aEnd > bStart;
+}
+
+function emptyCounts(): Record<PiiCategory, number> {
+  return {
+    CREDIT_CARD: 0,
+    AADHAAR: 0,
+    PAN: 0,
+    EMAIL: 0,
+    IP: 0,
+    PHONE: 0,
+  };
+}
+
+export function detectPii(text: string): DetectionResult {
+  if (!text) {
+    return {
+      matches: [],
+      rejectedCandidates: [],
+      counts: emptyCounts(),
+      totalDetected: 0,
+      luhnSkippedCount: 0,
+      verhoeffSkippedCount: 0,
+    };
+  }
+
+  const candidates: PiiMatch[] = [];
+  const rejectedCandidates: RejectedCandidate[] = [];
+  let seq = 0;
+
+  // 1. Credit Cards (13-19 digits, Luhn validated)
+  for (const m of text.matchAll(CARD_CANDIDATE_REGEX)) {
+    const raw = m[0];
+    const start = m.index ?? 0;
+    const end = start + raw.length;
+    const digits = stripSeparators(raw);
+
+    if (isValidLuhn(digits)) {
+      const network = classifyCardNetwork(digits);
+      candidates.push({
+        id: `m_${++seq}`,
+        category: 'CREDIT_CARD',
+        start,
+        end,
+        raw,
+        normalized: digits,
+        validationNote: `Luhn verified · ${network} (${digits.length} digits)`,
+        meta: { network },
+      });
+    } else {
+      rejectedCandidates.push({
+        id: `r_${++seq}`,
+        intendedCategory: 'CREDIT_CARD',
+        start,
+        end,
+        raw,
+        reason: 'FAILED_LUHN',
+        detail: `Failed Luhn mod-10 checksum (${digits.length} digits) — preserved as non-card ID`,
+      });
+    }
+  }
+
+  // 2. Aadhaar (12 digits, UIDAI prefix + Verhoeff validated)
+  for (const m of text.matchAll(AADHAAR_CANDIDATE_REGEX)) {
+    const raw = m[0];
+    const start = m.index ?? 0;
+    const end = start + raw.length;
+    const digits = stripSeparators(raw);
+
+    if (digits[0] === '0' || digits[0] === '1') {
+      rejectedCandidates.push({
+        id: `r_${++seq}`,
+        intendedCategory: 'AADHAAR',
+        start,
+        end,
+        raw,
+        reason: 'INVALID_AADHAAR_PREFIX',
+        detail: `Starts with '${digits[0]}' (Aadhaar UIDs only begin with 2–9) — preserved`,
+      });
+    } else if (!isValidVerhoeff(digits)) {
+      rejectedCandidates.push({
+        id: `r_${++seq}`,
+        intendedCategory: 'AADHAAR',
+        start,
+        end,
+        raw,
+        reason: 'FAILED_VERHOEFF',
+        detail: 'Failed Verhoeff checksum — preserved as non-Aadhaar 12-digit ID',
+      });
+    } else {
+      candidates.push({
+        id: `m_${++seq}`,
+        category: 'AADHAAR',
+        start,
+        end,
+        raw,
+        normalized: digits,
+        validationNote: 'Verhoeff checksum verified (12-digit UIDAI Aadhaar)',
+      });
+    }
+  }
+
+  // 3. Indian PAN
+  for (const m of text.matchAll(PAN_REGEX)) {
+    const raw = m[0];
+    const start = m.index ?? 0;
+    const end = start + raw.length;
+    const panInfo = classifyPanType(raw);
+    candidates.push({
+      id: `m_${++seq}`,
+      category: 'PAN',
+      start,
+      end,
+      raw,
+      normalized: raw.toUpperCase(),
+      validationNote: `PAN structure verified · Type '${panInfo.code}': ${panInfo.label}`,
+      meta: { panTypeCode: panInfo.code, panTypeLabel: panInfo.label },
+    });
+  }
+
+  // 4. Emails
+  for (const m of text.matchAll(EMAIL_REGEX)) {
+    const raw = m[0];
+    if (raw.includes('..')) continue;
+    const start = m.index ?? 0;
+    const end = start + raw.length;
+    candidates.push({
+      id: `m_${++seq}`,
+      category: 'EMAIL',
+      start,
+      end,
+      raw,
+      normalized: raw.trim().toLowerCase(),
+      validationNote: 'RFC email syntax matched',
+    });
+  }
+
+  // 5. IPv4 & IPv6
+  for (const m of text.matchAll(IPV4_REGEX)) {
+    const raw = m[0];
+    if (!isValidIPv4(raw)) continue;
+    const start = m.index ?? 0;
+    const end = start + raw.length;
+    candidates.push({
+      id: `m_${++seq}`,
+      category: 'IP',
+      start,
+      end,
+      raw,
+      normalized: raw,
+      validationNote: 'Valid IPv4 address (4 octets in 0–255)',
+      meta: { version: 'IPv4' },
+    });
+  }
+
+  for (const m of text.matchAll(IPV6_CANDIDATE_REGEX)) {
+    const raw = m[0];
+    if (!isValidIPv6(raw)) continue;
+    const start = m.index ?? 0;
+    const end = start + raw.length;
+    candidates.push({
+      id: `m_${++seq}`,
+      category: 'IP',
+      start,
+      end,
+      raw,
+      normalized: raw.toLowerCase(),
+      validationNote: 'Valid IPv6 address',
+      meta: { version: 'IPv6' },
+    });
+  }
+
+  // 6. Phone numbers (Indian +91 / 10-digit [6-9]xxxxxxxxx and International)
+  const addPhoneCandidate = (raw: string, start: number) => {
+    const end = start + raw.length;
+    const digits = raw.replace(/\D/g, '');
+    if (digits.length < 10 || digits.length > 15) return;
+
+    // Never clip inside a rejected 12–19 digit numeric ID (e.g. failed Luhn/Verhoeff)
+    const insideRejected = rejectedCandidates.some((rej) =>
+      spansOverlap(start, end, rej.start, rej.end),
+    );
+    if (insideRejected) return;
+
+    const isIndian =
+      (digits.length === 10 && /^[6-9]/.test(digits)) ||
+      (digits.length === 11 && /^0[6-9]/.test(digits)) ||
+      (digits.length === 12 && /^91[6-9]/.test(digits));
+
+    candidates.push({
+      id: `m_${++seq}`,
+      category: 'PHONE',
+      start,
+      end,
+      raw,
+      normalized: normalizePhone(raw),
+      validationNote: isIndian
+        ? 'Indian mobile format verified (+91 / [6-9]xxxxxxxxx)'
+        : 'International E.164/regional phone format matched',
+      meta: { region: isIndian ? 'IN' : 'INTL' },
+    });
+  };
+
+  for (const m of text.matchAll(INTL_PHONE_REGEX)) {
+    addPhoneCandidate(m[0], m.index ?? 0);
+  }
+  for (const m of text.matchAll(LOCAL_PHONE_REGEX)) {
+    addPhoneCandidate(m[0], m.index ?? 0);
+  }
+
+  // Deterministic overlap resolution:
+  // Higher category priority first, then longer span, then earlier start.
+  const sortedForResolution = [...candidates].sort((a, b) => {
+    const priDiff = CATEGORY_PRIORITY[b.category] - CATEGORY_PRIORITY[a.category];
+    if (priDiff !== 0) return priDiff;
+    const lenDiff = b.end - b.start - (a.end - a.start);
+    if (lenDiff !== 0) return lenDiff;
+    return a.start - b.start;
+  });
+
+  const accepted: PiiMatch[] = [];
+  for (const cand of sortedForResolution) {
+    const overlaps = accepted.some((acc) =>
+      spansOverlap(cand.start, cand.end, acc.start, acc.end),
+    );
+    if (!overlaps) {
+      accepted.push(cand);
+    }
+  }
+
+  accepted.sort((a, b) => a.start - b.start);
+
+  // Filter out rejected candidates that overlap accepted matches (e.g. phone or card)
+  const filteredRejected = rejectedCandidates.filter(
+    (rej) =>
+      !accepted.some((acc) =>
+        spansOverlap(rej.start, rej.end, acc.start, acc.end),
+      ),
+  );
+
+  const counts = emptyCounts();
+  for (const match of accepted) {
+    counts[match.category] += 1;
+  }
+
+  const luhnSkippedCount = filteredRejected.filter(
+    (r) => r.intendedCategory === 'CREDIT_CARD',
+  ).length;
+  const verhoeffSkippedCount = filteredRejected.filter(
+    (r) => r.intendedCategory === 'AADHAAR',
+  ).length;
+
+  return {
+    matches: accepted,
+    rejectedCandidates: filteredRejected,
+    counts,
+    totalDetected: accepted.length,
+    luhnSkippedCount,
+    verhoeffSkippedCount,
+  };
+}

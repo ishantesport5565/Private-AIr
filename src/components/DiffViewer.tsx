@@ -1,0 +1,460 @@
+import { useMemo, useRef, useState } from 'react';
+import {
+  ArrowLeftRight,
+  CheckCircle2,
+  Eye,
+  FileCode2,
+  Info,
+  ShieldCheck,
+  Table2,
+} from 'lucide-react';
+import { CATEGORY_THEME } from './categoryTheme';
+import type { CsvSanitizationResult } from '../engine/csvHandler';
+import type {
+  DetectionResult,
+  PiiCategory,
+  PiiMatch,
+  RedactedSegment,
+  RejectedCandidate,
+} from '../engine/types';
+
+interface DiffViewerProps {
+  rawText: string;
+  detection: DetectionResult;
+  segments: RedactedSegment[];
+  isCsvMode: boolean;
+  csvResult: CsvSanitizationResult | null;
+}
+
+type InspectedItem =
+  | {
+      kind: 'match';
+      category: PiiCategory;
+      raw: string;
+      replacement: string;
+      note: string;
+    }
+  | {
+      kind: 'rejected';
+      raw: string;
+      reason: string;
+      note: string;
+    };
+
+type OriginalToken =
+  | { kind: 'plain'; text: string }
+  | { kind: 'match'; match: PiiMatch; replacement: string }
+  | { kind: 'rejected'; rejected: RejectedCandidate };
+
+function buildOriginalTokens(
+  text: string,
+  detection: DetectionResult,
+  segments: RedactedSegment[],
+): OriginalToken[] {
+  const replacementByMatchId = new Map<string, string>();
+  for (const seg of segments) {
+    if (seg.isRedacted && seg.matchId) {
+      replacementByMatchId.set(seg.matchId, seg.text);
+    }
+  }
+
+  type SpanEvent =
+    | { kind: 'match'; start: number; end: number; match: PiiMatch }
+    | { kind: 'rejected'; start: number; end: number; rejected: RejectedCandidate };
+
+  const events: SpanEvent[] = [
+    ...detection.matches.map((m) => ({
+      kind: 'match' as const,
+      start: m.start,
+      end: m.end,
+      match: m,
+    })),
+    ...detection.rejectedCandidates.map((r) => ({
+      kind: 'rejected' as const,
+      start: r.start,
+      end: r.end,
+      rejected: r,
+    })),
+  ].sort((a, b) => a.start - b.start);
+
+  const tokens: OriginalToken[] = [];
+  let cursor = 0;
+
+  for (const ev of events) {
+    if (ev.start < cursor) continue;
+    if (ev.start > cursor) {
+      tokens.push({ kind: 'plain', text: text.slice(cursor, ev.start) });
+    }
+    if (ev.kind === 'match') {
+      tokens.push({
+        kind: 'match',
+        match: ev.match,
+        replacement: replacementByMatchId.get(ev.match.id) ?? '[REDACTED]',
+      });
+    } else {
+      tokens.push({
+        kind: 'rejected',
+        rejected: ev.rejected,
+      });
+    }
+    cursor = ev.end;
+  }
+
+  if (cursor < text.length) {
+    tokens.push({ kind: 'plain', text: text.slice(cursor) });
+  }
+
+  return tokens;
+}
+
+export function DiffViewer({
+  rawText,
+  detection,
+  segments,
+  isCsvMode,
+  csvResult,
+}: DiffViewerProps) {
+  const [viewMode, setViewMode] = useState<'diff' | 'table'>('diff');
+  const [inspected, setInspected] = useState<InspectedItem | null>(null);
+  const [showOriginalInTable, setShowOriginalInTable] = useState(false);
+
+  const leftScrollRef = useRef<HTMLDivElement | null>(null);
+  const rightScrollRef = useRef<HTMLDivElement | null>(null);
+  const syncingRef = useRef<'left' | 'right' | null>(null);
+
+  const originalTokens = useMemo(
+    () => buildOriginalTokens(rawText, detection, segments),
+    [rawText, detection, segments],
+  );
+
+  const handleSyncScroll = (source: 'left' | 'right') => {
+    if (syncingRef.current && syncingRef.current !== source) {
+      return;
+    }
+    const fromEl =
+      source === 'left' ? leftScrollRef.current : rightScrollRef.current;
+    const toEl =
+      source === 'left' ? rightScrollRef.current : leftScrollRef.current;
+    if (!fromEl || !toEl) return;
+
+    syncingRef.current = source;
+    toEl.scrollTop = fromEl.scrollTop;
+    toEl.scrollLeft = fromEl.scrollLeft;
+    requestAnimationFrame(() => {
+      syncingRef.current = null;
+    });
+  };
+
+  const activeViewMode = isCsvMode ? viewMode : 'diff';
+
+  return (
+    <section className="rounded-2xl border border-slate-800/90 bg-slate-900/70 shadow-xl shadow-black/30">
+      {/* Diff Toolbar & Span Inspector */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 px-4 py-3">
+        <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-300">
+            <ArrowLeftRight className="h-4 w-4 text-cyan-400" />
+            <span>Live Sanitization Diff</span>
+          </div>
+
+          {isCsvMode && (
+            <div className="inline-flex rounded-lg border border-slate-800 bg-slate-950 p-0.5 text-xs">
+              <button
+                type="button"
+                onClick={() => setViewMode('diff')}
+                className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 font-medium transition ${
+                  activeViewMode === 'diff'
+                    ? 'bg-cyan-500/20 text-cyan-200'
+                    : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                <FileCode2 className="h-3.5 w-3.5" />
+                Raw Diff View
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode('table')}
+                className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 font-medium transition ${
+                  activeViewMode === 'table'
+                    ? 'bg-emerald-500/20 text-emerald-200'
+                    : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                <Table2 className="h-3.5 w-3.5" />
+                Sanitized CSV Table View
+              </button>
+            </div>
+          )}
+        </div>
+
+        {/* Interactive Span Inspector Strip */}
+        <div className="flex min-h-[28px] flex-wrap items-center gap-2 text-xs">
+          {inspected ? (
+            inspected.kind === 'match' ? (
+              <div className="flex flex-wrap items-center gap-2 rounded-lg border border-slate-700 bg-slate-950/90 px-2.5 py-1">
+                <span
+                  className={`rounded border px-1.5 py-0.5 text-[10px] font-bold ${
+                    CATEGORY_THEME[inspected.category].chipBg
+                  } ${CATEGORY_THEME[inspected.category].chipText} ${
+                    CATEGORY_THEME[inspected.category].chipBorder
+                  }`}
+                >
+                  {CATEGORY_THEME[inspected.category].label}
+                </span>
+                <span className="text-slate-400">{inspected.note}</span>
+                <span className="font-mono text-slate-500">→</span>
+                <code className="font-mono font-semibold text-cyan-300">
+                  {inspected.replacement}
+                </code>
+              </div>
+            ) : (
+              <div className="flex flex-wrap items-center gap-2 rounded-lg border border-emerald-500/35 bg-emerald-950/40 px-2.5 py-1">
+                <span className="rounded bg-emerald-500/20 px-1.5 py-0.5 font-mono text-[10px] font-bold text-emerald-300">
+                  {inspected.reason}
+                </span>
+                <span className="text-emerald-200">{inspected.note}</span>
+              </div>
+            )
+          ) : (
+            <span className="flex items-center gap-1.5 text-[11px] text-slate-400">
+              <Info className="h-3.5 w-3.5 text-cyan-400" />
+              Hover or click any highlighted span to inspect checksum validation
+            </span>
+          )}
+        </div>
+      </div>
+
+      {activeViewMode === 'table' && csvResult ? (
+        <div className="p-4">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <div className="text-xs text-slate-400">
+              Parsed <strong className="text-slate-200">{csvResult.rows.length}</strong>{' '}
+              data rows ×{' '}
+              <strong className="text-slate-200">{csvResult.headers.length}</strong>{' '}
+              columns via RFC-4180 client-side parser
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowOriginalInTable((prev) => !prev)}
+              className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition ${
+                showOriginalInTable
+                  ? 'border-amber-500/40 bg-amber-500/15 text-amber-200'
+                  : 'border-slate-700 bg-slate-950 text-slate-300 hover:border-slate-600'
+              }`}
+            >
+              <Eye className="h-3.5 w-3.5" />
+              {showOriginalInTable ? 'Showing Original Cells' : 'Compare Original Cells'}
+            </button>
+          </div>
+
+          <div className="max-h-[440px] overflow-auto rounded-xl border border-slate-800 bg-slate-950/90">
+            <table className="w-full border-collapse text-left text-xs">
+              <thead className="sticky top-0 z-10 bg-slate-900 text-[11px] uppercase tracking-wider text-slate-300">
+                <tr>
+                  <th className="border-b border-r border-slate-800 px-3 py-2.5 text-slate-500">
+                    #
+                  </th>
+                  {csvResult.headers.map((header, idx) => (
+                    <th
+                      key={`${header}-${idx}`}
+                      className="border-b border-r border-slate-800 px-3 py-2.5 font-mono font-semibold whitespace-nowrap last:border-r-0"
+                    >
+                      {header}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-800/70">
+                {csvResult.rows.map((row, rowIdx) => (
+                  <tr
+                    key={rowIdx}
+                    className="transition hover:bg-slate-900/50"
+                  >
+                    <td className="border-r border-slate-800/70 px-3 py-2 font-mono text-slate-500">
+                      {rowIdx + 1}
+                    </td>
+                    {row.map((cell, cellIdx) => {
+                      const hasPii = cell.detection.totalDetected > 0;
+                      return (
+                        <td
+                          key={cellIdx}
+                          className="border-r border-slate-800/70 px-3 py-2 font-mono align-top last:border-r-0"
+                        >
+                          {showOriginalInTable ? (
+                            <span
+                              className={
+                                hasPii ? 'text-amber-300' : 'text-slate-300'
+                              }
+                            >
+                              {cell.original}
+                            </span>
+                          ) : (
+                            <div className="flex flex-wrap items-center gap-0.5">
+                              {cell.segments.map((seg, sIdx) =>
+                                seg.isRedacted && seg.category ? (
+                                  <span
+                                    key={sIdx}
+                                    title={`${seg.category}: ${seg.validationNote ?? ''}`}
+                                    className={`inline-block rounded border px-1 py-0.5 text-[11px] font-semibold ${
+                                      CATEGORY_THEME[seg.category].redactedBg
+                                    }`}
+                                  >
+                                    {seg.text}
+                                  </span>
+                                ) : (
+                                  <span key={sIdx} className="text-slate-300">
+                                    {seg.text}
+                                  </span>
+                                ),
+                              )}
+                            </div>
+                          )}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      ) : (
+        <div className="grid divide-y divide-slate-800 lg:grid-cols-2 lg:divide-x lg:divide-y-0">
+          {/* Left Pane: Original with Highlighted PII */}
+          <div className="flex flex-col">
+            <div className="flex items-center justify-between border-b border-slate-800/80 bg-slate-950/60 px-4 py-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+              <span>Original Input · Detected PII</span>
+              <span className="font-mono text-slate-500">
+                {detection.totalDetected} PII · {detection.rejectedCandidates.length} Skipped
+              </span>
+            </div>
+            <div
+              ref={leftScrollRef}
+              onScroll={() => handleSyncScroll('left')}
+              className="h-[380px] overflow-auto p-4 font-mono text-[13px] leading-6 whitespace-pre-wrap break-words text-slate-300"
+            >
+              {rawText.length === 0 ? (
+                <span className="text-slate-500 italic">
+                  Paste logs, KYC text, clinical notes, or upload a .txt / .csv file above to inspect detected PII...
+                </span>
+              ) : (
+                originalTokens.map((token, idx) => {
+                  if (token.kind === 'plain') {
+                    return <span key={idx}>{token.text}</span>;
+                  }
+                  if (token.kind === 'rejected') {
+                    const rej = token.rejected;
+                    return (
+                      <span
+                        key={rej.id}
+                        onMouseEnter={() =>
+                          setInspected({
+                            kind: 'rejected',
+                            raw: rej.raw,
+                            reason: rej.reason,
+                            note: rej.detail,
+                          })
+                        }
+                        onClick={() =>
+                          setInspected({
+                            kind: 'rejected',
+                            raw: rej.raw,
+                            reason: rej.reason,
+                            note: rej.detail,
+                          })
+                        }
+                        className="cursor-pointer rounded border-b-2 border-dashed border-emerald-400/70 bg-emerald-500/10 px-0.5 text-emerald-200 transition hover:bg-emerald-500/20"
+                        title={rej.detail}
+                      >
+                        {rej.raw}
+                      </span>
+                    );
+                  }
+                  const m = token.match;
+                  const theme = CATEGORY_THEME[m.category];
+                  return (
+                    <mark
+                      key={m.id}
+                      onMouseEnter={() =>
+                        setInspected({
+                          kind: 'match',
+                          category: m.category,
+                          raw: m.raw,
+                          replacement: token.replacement,
+                          note: m.validationNote,
+                        })
+                      }
+                      onClick={() =>
+                        setInspected({
+                          kind: 'match',
+                          category: m.category,
+                          raw: m.raw,
+                          replacement: token.replacement,
+                          note: m.validationNote,
+                        })
+                      }
+                      className={`cursor-pointer rounded border px-1 py-0.5 text-slate-100 transition ${theme.highlightBg} ${theme.highlightBorder}`}
+                      title={`${theme.label}: ${m.validationNote}`}
+                    >
+                      {m.raw}
+                    </mark>
+                  );
+                })
+              )}
+            </div>
+          </div>
+
+          {/* Right Pane: Sanitized Output */}
+          <div className="flex flex-col">
+            <div className="flex items-center justify-between border-b border-slate-800/80 bg-slate-950/60 px-4 py-2 text-[11px] font-semibold uppercase tracking-wider text-emerald-400">
+              <span className="flex items-center gap-1.5">
+                <ShieldCheck className="h-3.5 w-3.5" />
+                Sanitized Output · AI-Safe
+              </span>
+              <span className="flex items-center gap-1 font-mono text-[10px] text-emerald-300/80">
+                <CheckCircle2 className="h-3 w-3" />
+                Synced Scroll
+              </span>
+            </div>
+            <div
+              ref={rightScrollRef}
+              onScroll={() => handleSyncScroll('right')}
+              className="h-[380px] overflow-auto p-4 font-mono text-[13px] leading-6 whitespace-pre-wrap break-words text-slate-200"
+            >
+              {rawText.length === 0 ? (
+                <span className="text-slate-500 italic">
+                  Sanitized output will appear here in real time...
+                </span>
+              ) : (
+                segments.map((seg, idx) => {
+                  if (!seg.isRedacted || !seg.category) {
+                    return <span key={idx}>{seg.text}</span>;
+                  }
+                  const theme = CATEGORY_THEME[seg.category];
+                  return (
+                    <span
+                      key={idx}
+                      onMouseEnter={() =>
+                        setInspected({
+                          kind: 'match',
+                          category: seg.category!,
+                          raw: seg.original ?? '',
+                          replacement: seg.text,
+                          note: seg.validationNote ?? '',
+                        })
+                      }
+                      className={`inline-block cursor-pointer rounded border px-1 py-0.5 font-semibold ${theme.redactedBg}`}
+                      title={`Original: ${seg.original ?? ''}`}
+                    >
+                      {seg.text}
+                    </span>
+                  );
+                })
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}

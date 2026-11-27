@@ -1,0 +1,190 @@
+import { useState } from 'react';
+import {
+  AlertTriangle,
+  CheckCircle2,
+  ChevronDown,
+  ChevronUp,
+  Filter,
+  ShieldAlert,
+} from 'lucide-react';
+import { CATEGORY_ORDER, CATEGORY_THEME } from './categoryTheme';
+import type { DetectionResult, RiskSummary } from '../engine/types';
+
+interface AuditBarProps {
+  detection: DetectionResult;
+  risk: RiskSummary;
+}
+
+const RISK_STYLES: Record<
+  RiskSummary['level'],
+  { bar: string; text: string; badge: string }
+> = {
+  LOW: {
+    bar: 'bg-emerald-400',
+    text: 'text-emerald-300',
+    badge: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300',
+  },
+  MODERATE: {
+    bar: 'bg-amber-400',
+    text: 'text-amber-300',
+    badge: 'border-amber-500/30 bg-amber-500/10 text-amber-300',
+  },
+  HIGH: {
+    bar: 'bg-orange-400',
+    text: 'text-orange-300',
+    badge: 'border-orange-500/30 bg-orange-500/10 text-orange-300',
+  },
+  CRITICAL: {
+    bar: 'bg-rose-500',
+    text: 'text-rose-300',
+    badge: 'border-rose-500/40 bg-rose-500/15 text-rose-300',
+  },
+};
+
+export function AuditBar({ detection, risk }: AuditBarProps) {
+  const [showSkippedList, setShowSkippedList] = useState(false);
+  const riskStyle = RISK_STYLES[risk.level];
+
+  return (
+    <section className="rounded-2xl border border-slate-800/90 bg-slate-900/70 p-4 shadow-xl shadow-black/30">
+      <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
+        {/* Category Counts */}
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="mr-1 flex items-center gap-2 rounded-xl border border-slate-700/80 bg-slate-950/80 px-3 py-1.5">
+            <CheckCircle2 className="h-4 w-4 text-cyan-400" />
+            <span className="text-xs text-slate-400">Total Masked:</span>
+            <span className="font-mono text-sm font-bold text-white">
+              {detection.totalDetected}
+            </span>
+          </div>
+
+          {CATEGORY_ORDER.map((cat) => {
+            const theme = CATEGORY_THEME[cat];
+            const count = detection.counts[cat];
+            return (
+              <div
+                key={cat}
+                className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs ${
+                  count > 0
+                    ? `${theme.chipBg} ${theme.chipText} ${theme.chipBorder}`
+                    : 'border-slate-800 bg-slate-950/50 text-slate-500'
+                }`}
+              >
+                <span
+                  className={`h-1.5 w-1.5 rounded-full ${
+                    count > 0 ? theme.dotColor : 'bg-slate-600'
+                  }`}
+                />
+                <span>{theme.shortLabel}</span>
+                <span className="font-mono font-bold">{count}</span>
+              </div>
+            );
+          })}
+
+          {/* Luhn / Verhoeff False Positives Skipped Badge */}
+          <button
+            type="button"
+            onClick={() => setShowSkippedList((prev) => !prev)}
+            className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition ${
+              detection.rejectedCandidates.length > 0
+                ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20'
+                : 'border-slate-800 bg-slate-950/50 text-slate-500'
+            }`}
+            title="Non-card 13–19 digit IDs rejected by Luhn & invalid 12-digit IDs rejected by Verhoeff"
+          >
+            <Filter className="h-3.5 w-3.5" />
+            <span>
+              Luhn False Positives Skipped:{' '}
+              <strong className="font-mono">{detection.luhnSkippedCount}</strong>
+            </span>
+            {detection.verhoeffSkippedCount > 0 && (
+              <span className="ml-1 rounded bg-emerald-500/15 px-1.5 py-0.5 font-mono text-[10px]">
+                +{detection.verhoeffSkippedCount} Verhoeff
+              </span>
+            )}
+            {detection.rejectedCandidates.length > 0 &&
+              (showSkippedList ? (
+                <ChevronUp className="h-3.5 w-3.5" />
+              ) : (
+                <ChevronDown className="h-3.5 w-3.5" />
+              ))}
+          </button>
+        </div>
+
+        {/* Privacy Risk Score & Compliance Frameworks */}
+        <div className="flex flex-wrap items-center gap-3 border-t border-slate-800/80 pt-3 xl:border-t-0 xl:pt-0">
+          <div className="flex items-center gap-2.5 rounded-xl border border-slate-800 bg-slate-950/80 px-3 py-1.5">
+            {risk.score >= 60 ? (
+              <ShieldAlert className={`h-4 w-4 ${riskStyle.text}`} />
+            ) : (
+              <AlertTriangle className={`h-4 w-4 ${riskStyle.text}`} />
+            )}
+            <div>
+              <div className="flex items-center gap-2 text-xs">
+                <span className="text-slate-400">Privacy Risk</span>
+                <span className={`font-mono font-bold ${riskStyle.text}`}>
+                  {risk.score}/100
+                </span>
+                <span
+                  className={`rounded border px-1.5 py-0.5 text-[10px] font-bold ${riskStyle.badge}`}
+                >
+                  {risk.level}
+                </span>
+              </div>
+              <div className="mt-1 h-1.5 w-36 overflow-hidden rounded-full bg-slate-800">
+                <div
+                  className={`h-full transition-all duration-300 ${riskStyle.bar}`}
+                  style={{ width: `${risk.score}%` }}
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5">
+            {risk.frameworks.length === 0 ? (
+              <span className="rounded-md border border-slate-800 bg-slate-950/60 px-2 py-1 text-[11px] text-slate-500">
+                No Regulated Exposure Detected
+              </span>
+            ) : (
+              risk.frameworks.map((fw) => (
+                <span
+                  key={fw}
+                  className="rounded-md border border-cyan-500/30 bg-cyan-500/10 px-2 py-1 text-[11px] font-semibold text-cyan-300"
+                >
+                  {fw}
+                </span>
+              ))
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Expandable False-Positive Audit Drawer */}
+      {showSkippedList && detection.rejectedCandidates.length > 0 && (
+        <div className="mt-3 rounded-xl border border-emerald-500/25 bg-slate-950/80 p-3">
+          <div className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-emerald-300">
+            Checksum Validation Proof — False Positives Preserved Unredacted
+          </div>
+          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            {detection.rejectedCandidates.map((rej) => (
+              <div
+                key={rej.id}
+                className="flex flex-col gap-1 rounded-lg border border-slate-800 bg-slate-900/90 px-3 py-2 text-xs"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <code className="font-mono font-semibold text-slate-200">
+                    {rej.raw}
+                  </code>
+                  <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 font-mono text-[10px] text-emerald-300">
+                    {rej.reason}
+                  </span>
+                </div>
+                <span className="text-[11px] text-slate-400">{rej.detail}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
