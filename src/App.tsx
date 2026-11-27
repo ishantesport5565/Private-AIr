@@ -47,12 +47,35 @@ export function App() {
   );
   const [copied, setCopied] = useState<boolean>(false);
   const [promptLogOpen, setPromptLogOpen] = useState<boolean>(false);
+  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
+    try {
+      return localStorage.getItem('airlock-theme') === 'light' ? 'light' : 'dark';
+    } catch {
+      return 'dark';
+    }
+  });
   const [disabledCategories, setDisabledCategories] = useState<Set<PiiCategory>>(
     () => new Set(),
   );
   const [telemetry, setTelemetry] = useState<AirlockTelemetry>(() =>
     getAirlockTelemetry(),
   );
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === 'light') {
+      root.classList.add('light');
+      root.classList.remove('dark');
+    } else {
+      root.classList.add('dark');
+      root.classList.remove('light');
+    }
+    try {
+      localStorage.setItem('airlock-theme', theme);
+    } catch {
+      // Ignore storage errors
+    }
+  }, [theme]);
 
   useEffect(() => {
     return subscribeAirlockTelemetry(setTelemetry);
@@ -184,30 +207,32 @@ export function App() {
   };
 
   return (
-    <div className="cyber-grid min-h-screen bg-[#090D16] text-[#E2E8F0]">
+    <div className="cyber-grid min-h-screen bg-[var(--bg-app)] text-[var(--text-primary)]">
       <Header
         telemetry={telemetry}
         onOpenPromptLog={() => setPromptLogOpen(true)}
+        theme={theme}
+        onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
       />
 
       <main className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-5 sm:px-6">
         {/* Simple 3-step guide */}
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#1E293B] bg-[#05080F]/90 px-4 py-2 text-xs text-slate-300">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-4 py-2 text-xs text-[var(--text-muted)]">
           <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-            <span className="font-semibold text-[#00E5FF]">Quick Start:</span>
+            <span className="font-mono font-semibold text-[#00E5FF]">01_START:</span>
             <span>
-              <strong className="text-[#E2E8F0]">1.</strong> Paste text or upload a file
+              <strong className="text-[var(--text-primary)]">1.</strong> Paste text or upload a file
             </span>
-            <span className="text-slate-600">→</span>
+            <span className="opacity-50">→</span>
             <span>
-              <strong className="text-[#E2E8F0]">2.</strong> Pick a masking mode
+              <strong className="text-[var(--text-primary)]">2.</strong> Pick a masking mode
             </span>
-            <span className="text-slate-600">→</span>
+            <span className="opacity-50">→</span>
             <span>
-              <strong className="text-[#E2E8F0]">3.</strong> Copy or download safe output
+              <strong className="text-[var(--text-primary)]">3.</strong> Copy or download safe output
             </span>
           </div>
-          <span className="text-[11px] text-emerald-400">
+          <span className="font-mono text-[11px] text-emerald-500">
             100% offline in your browser
           </span>
         </div>

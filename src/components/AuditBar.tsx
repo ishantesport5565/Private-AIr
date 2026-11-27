@@ -53,14 +53,14 @@ export function AuditBar({
   const riskStyle = RISK_STYLES[risk.level];
 
   return (
-    <section className="rounded-2xl border border-[#1E293B] bg-[#090D16] p-3.5">
+    <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-3.5">
       <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
         {/* Category Counts */}
         <div className="flex flex-wrap items-center gap-2">
-          <div className="mr-1 flex items-center gap-2 rounded-xl border border-[#1E293B] bg-[#05080F] px-3 py-1.5">
-            <CheckCircle2 className="h-4 w-4 text-[#00E5FF]" />
-            <span className="text-xs text-slate-400">Masked:</span>
-            <span className="font-mono text-sm font-bold text-white">
+          <div className="mr-1 flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-terminal)] px-3 py-1.5">
+            <CheckCircle2 className="h-4 w-4 text-[var(--accent-cyan)]" />
+            <span className="text-xs text-[var(--text-muted)]">Masked:</span>
+            <span className="font-mono text-sm font-bold text-[var(--text-primary)]">
               {maskedCount}
             </span>
           </div>
@@ -123,13 +123,13 @@ export function AuditBar({
         </div>
 
         {/* Privacy Risk Score (Glowing Progress Ring) & Compliance Frameworks */}
-        <div className="flex flex-wrap items-center gap-3 border-t border-[#1E293B] pt-3 xl:border-t-0 xl:pt-0">
-          <div className="flex items-center gap-2.5 rounded-xl border border-[#1E293B] bg-[#05080F] px-3 py-1.5">
+        <div className="flex flex-wrap items-center gap-3 border-t border-[var(--border-subtle)] pt-3 xl:border-t-0 xl:pt-0">
+          <div className="flex items-center gap-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-terminal)] px-3 py-1.5">
             <svg viewBox="0 0 36 36" className="h-8 w-8 shrink-0 -rotate-90 drop-shadow-[0_0_6px_rgba(0,229,255,0.35)]" aria-hidden="true">
               <defs>
                 <linearGradient id="risk-ring-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#00E5FF" />
-                  <stop offset="50%" stopColor="#8B5CF6" />
+                  <stop offset="0%" stopColor="#00FF9C" />
+                  <stop offset="50%" stopColor="#00E5FF" />
                   <stop offset="100%" stopColor="#F43F5E" />
                 </linearGradient>
               </defs>

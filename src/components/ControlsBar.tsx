@@ -79,15 +79,15 @@ export function ControlsBar({
   };
 
   return (
-    <section className="rounded-2xl border border-[#1E293B] bg-[#090D16] p-4">
+    <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         {/* Redaction Mode Selector */}
         <div className="flex flex-wrap items-center gap-3">
           <div>
-            <span className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+            <span className="mb-1.5 block font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
               Masking Mode
             </span>
-            <div className="inline-flex rounded-xl border border-slate-800 bg-[#05080F] p-1">
+            <div className="inline-flex rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-terminal)] p-1">
               {MODE_OPTIONS.map((opt) => {
                 const active = mode === opt.id;
                 return (
@@ -97,8 +97,8 @@ export function ControlsBar({
                     onClick={() => onModeChange(opt.id)}
                     className={`rounded-lg px-3 py-1.5 text-left transition ${
                       active
-                        ? 'bg-cyan-500/20 text-cyan-200 ring-1 ring-cyan-500/40'
-                        : 'text-slate-400 hover:bg-slate-800/70 hover:text-slate-200'
+                        ? 'bg-[#00E5FF]/15 text-[var(--accent-cyan)] ring-1 ring-[#00E5FF]/50'
+                        : 'text-[var(--text-muted)] hover:bg-[var(--bg-card)] hover:text-[var(--text-primary)]'
                     }`}
                   >
                     <div className="text-xs font-semibold">{opt.label}</div>
@@ -149,8 +149,8 @@ export function ControlsBar({
                     onClick={() => onSelectPreset(preset)}
                     className={`h-9 rounded-lg border px-2.5 text-xs font-medium transition ${
                       active
-                        ? 'border-[#00E5FF]/60 bg-[#00E5FF]/15 text-[#00E5FF]'
-                        : 'border-[#1E293B] bg-[#05080F] text-slate-300 hover:border-slate-600 hover:text-white'
+                        ? 'border-[#00E5FF]/60 bg-[#00E5FF]/15 text-[var(--accent-cyan)]'
+                        : 'border-[var(--border-subtle)] bg-[var(--bg-terminal)] text-[var(--text-primary)] hover:border-[#00E5FF]/40'
                     }`}
                   >
                     {shortName}

@@ -163,12 +163,12 @@ export function DiffViewer({
   const activeViewMode = isCsvMode ? viewMode : 'diff';
 
   return (
-    <section className="overflow-hidden rounded-2xl border border-[#1E293B] bg-[#090D16]">
+    <section className="overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)]">
       {/* Diff Toolbar & Span Inspector */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#1E293B] px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] px-4 py-3">
         <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-300">
-            <ArrowLeftRight className="h-4 w-4 text-cyan-400" />
+          <div className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-[var(--text-primary)]">
+            <ArrowLeftRight className="h-4 w-4 text-[var(--accent-cyan)]" />
             <span>Live Sanitization Diff</span>
           </div>
 
@@ -334,10 +334,10 @@ export function DiffViewer({
           </div>
         </div>
       ) : (
-        <div className="grid divide-y divide-[#1E293B] lg:grid-cols-2 lg:divide-x lg:divide-y-0">
+        <div className="grid divide-y divide-[var(--border-subtle)] lg:grid-cols-2 lg:divide-x lg:divide-y-0">
           {/* Left Pane: Input (Edit or Inspect PII) */}
-          <div className="flex flex-col bg-[#05080F]">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1E293B] bg-[#090D16] px-4 py-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+          <div className="flex flex-col bg-[var(--bg-terminal)]">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-card)] px-4 py-2 text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
               <div className="flex items-center gap-2">
                 <span>Your Input</span>
                 <div className="inline-flex rounded-md border border-[#1E293B] bg-[#05080F] p-0.5 text-[10px] normal-case">
@@ -358,7 +358,7 @@ export function DiffViewer({
                     onClick={() => setLeftTab('inspect')}
                     className={`flex items-center gap-1 rounded px-2 py-0.5 font-medium transition ${
                       leftTab === 'inspect'
-                        ? 'bg-[#8B5CF6]/20 text-violet-300'
+                        ? 'bg-emerald-500/20 text-emerald-400'
                         : 'text-slate-400 hover:text-slate-200'
                     }`}
                   >
@@ -395,13 +395,13 @@ export function DiffViewer({
                 onChange={(e) => onRawTextChange(e.target.value)}
                 spellCheck={false}
                 placeholder="Paste raw logs, customer CSV, KYC records, or clinical notes here..."
-                className="h-[400px] w-full resize-none bg-[#05080F] p-4 font-mono text-[13px] leading-6 text-[#E2E8F0] outline-none placeholder:text-slate-600 focus:ring-1 focus:ring-inset focus:ring-[#00E5FF]/40"
+                className="h-[400px] w-full resize-none bg-[var(--bg-terminal)] p-4 font-mono text-[13px] leading-6 text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] focus:ring-1 focus:ring-inset focus:ring-[#00E5FF]/40"
               />
             ) : (
             <div
               ref={leftScrollRef}
               onScroll={() => handleSyncScroll('left')}
-              className="h-[400px] overflow-auto p-4 font-mono text-[13px] leading-6 whitespace-pre-wrap break-words text-[#E2E8F0]"
+              className="h-[400px] overflow-auto p-4 font-mono text-[13px] leading-6 whitespace-pre-wrap break-words text-[var(--text-primary)]"
             >
               {rawText.length === 0 ? (
                 <span className="text-slate-500 italic">
@@ -476,8 +476,8 @@ export function DiffViewer({
           </div>
 
           {/* Right Pane: Sanitized Output */}
-          <div className="flex flex-col bg-[#05080F]">
-            <div className="flex items-center justify-between border-b border-[#1E293B] bg-[#090D16] px-4 py-2 text-[11px] font-semibold uppercase tracking-wider text-[#00E5FF]">
+          <div className="flex flex-col bg-[var(--bg-terminal)]">
+            <div className="flex items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--bg-card)] px-4 py-2 text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-cyan)]">
               <span className="flex items-center gap-1.5">
                 <ShieldCheck className="h-3.5 w-3.5" />
                 Safe Output · Ready to Share
@@ -504,7 +504,7 @@ export function DiffViewer({
             <div
               ref={rightScrollRef}
               onScroll={() => handleSyncScroll('right')}
-              className="h-[400px] overflow-auto p-4 font-mono text-[13px] leading-6 whitespace-pre-wrap break-words text-[#E2E8F0]"
+              className="h-[400px] overflow-auto p-4 font-mono text-[13px] leading-6 whitespace-pre-wrap break-words text-[var(--text-primary)]"
             >
               {rawText.length === 0 ? (
                 <span className="text-slate-500 italic">
