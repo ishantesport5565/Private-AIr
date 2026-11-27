@@ -10,7 +10,7 @@ import { sanitizeCsv } from './engine/csvHandler';
 import { detectPii } from './engine/detector';
 import { redactWithDetection } from './engine/redactor';
 import { SAMPLE_PRESETS, type SamplePreset } from './engine/samples';
-import type { RedactionMode } from './engine/types';
+import type { DetectionResult, PiiCategory, RedactionMode } from './engine/types';
 import {
   getAirlockTelemetry,
   subscribeAirlockTelemetry,
@@ -47,6 +47,9 @@ export function App() {
   );
   const [copied, setCopied] = useState<boolean>(false);
   const [promptLogOpen, setPromptLogOpen] = useState<boolean>(false);
+  const [disabledCategories, setDisabledCategories] = useState<Set<PiiCategory>>(
+    () => new Set(),
+  );
   const [telemetry, setTelemetry] = useState<AirlockTelemetry>(() =>
     getAirlockTelemetry(),
   );
@@ -55,15 +58,44 @@ export function App() {
     return subscribeAirlockTelemetry(setTelemetry);
   }, []);
 
-  // Raw text detection + redaction (used for txt & Raw Diff View)
+  const handleToggleCategory = (cat: PiiCategory) => {
+    setDisabledCategories((prev) => {
+      const next = new Set(prev);
+      if (next.has(cat)) {
+        next.delete(cat);
+      } else {
+        next.add(cat);
+      }
+      return next;
+    });
+  };
+
+  // Raw text detection + redaction (respecting interactive category toggles)
   const rawDetection = useMemo(() => detectPii(rawText), [rawText]);
+  const filteredRawDetection = useMemo<DetectionResult>(() => {
+    if (disabledCategories.size === 0) return rawDetection;
+    const matches = rawDetection.matches.filter(
+      (m) => !disabledCategories.has(m.category),
+    );
+    const counts = { ...rawDetection.counts };
+    for (const cat of disabledCategories) {
+      counts[cat] = 0;
+    }
+    return {
+      ...rawDetection,
+      matches,
+      counts,
+      totalDetected: matches.length,
+    };
+  }, [rawDetection, disabledCategories]);
+
   const rawRedaction = useMemo(
     () =>
-      redactWithDetection(rawText, rawDetection, {
+      redactWithDetection(rawText, filteredRawDetection, {
         mode,
         useTypedBlocks,
       }),
-    [rawText, rawDetection, mode, useTypedBlocks],
+    [rawText, filteredRawDetection, mode, useTypedBlocks],
   );
 
   // RFC-4180 CSV sanitization (when .csv preset or upload is active)
@@ -196,7 +228,13 @@ export function App() {
           hasOutput={activeOutputText.length > 0}
         />
 
-        <AuditBar detection={activeDetection} risk={activeRisk} />
+        <AuditBar
+          detection={rawDetection}
+          maskedCount={activeDetection.totalDetected}
+          risk={activeRisk}
+          disabledCategories={disabledCategories}
+          onToggleCategory={handleToggleCategory}
+        />
 
         <DiffViewer
           rawText={rawText}
@@ -204,9 +242,10 @@ export function App() {
             setRawText(next);
             if (selectedPresetId) setSelectedPresetId('');
           }}
+          onClear={handleClear}
           isCsvMode={isCsvMode}
           onToggleCsvMode={setIsCsvMode}
-          detection={rawDetection}
+          detection={filteredRawDetection}
           segments={rawRedaction.segments}
           csvResult={csvResult}
           onCopyOutput={handleCopyOutput}

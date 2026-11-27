@@ -6,11 +6,14 @@ import {
   Filter,
 } from 'lucide-react';
 import { CATEGORY_ORDER, CATEGORY_THEME } from './categoryTheme';
-import type { DetectionResult, RiskSummary } from '../engine/types';
+import type { DetectionResult, PiiCategory, RiskSummary } from '../engine/types';
 
 interface AuditBarProps {
   detection: DetectionResult;
+  maskedCount: number;
   risk: RiskSummary;
+  disabledCategories: ReadonlySet<PiiCategory>;
+  onToggleCategory: (cat: PiiCategory) => void;
 }
 
 const RISK_STYLES: Record<
@@ -39,7 +42,13 @@ const RISK_STYLES: Record<
   },
 };
 
-export function AuditBar({ detection, risk }: AuditBarProps) {
+export function AuditBar({
+  detection,
+  maskedCount,
+  risk,
+  disabledCategories,
+  onToggleCategory,
+}: AuditBarProps) {
   const [showSkippedList, setShowSkippedList] = useState(false);
   const riskStyle = RISK_STYLES[risk.level];
 
@@ -48,11 +57,11 @@ export function AuditBar({ detection, risk }: AuditBarProps) {
       <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
         {/* Category Counts */}
         <div className="flex flex-wrap items-center gap-2">
-          <div className="mr-1 flex items-center gap-2 rounded-xl border border-slate-700/80 bg-slate-950/80 px-3 py-1.5">
-            <CheckCircle2 className="h-4 w-4 text-cyan-400" />
-            <span className="text-xs text-slate-400">Total Masked:</span>
+          <div className="mr-1 flex items-center gap-2 rounded-xl border border-[#1E293B] bg-[#05080F] px-3 py-1.5">
+            <CheckCircle2 className="h-4 w-4 text-[#00E5FF]" />
+            <span className="text-xs text-slate-400">Masked:</span>
             <span className="font-mono text-sm font-bold text-white">
-              {detection.totalDetected}
+              {maskedCount}
             </span>
           </div>
 
@@ -60,15 +69,31 @@ export function AuditBar({ detection, risk }: AuditBarProps) {
             const theme = CATEGORY_THEME[cat];
             const count = detection.counts[cat];
             if (count === 0) return null;
+            const disabled = disabledCategories.has(cat);
             return (
-              <div
+              <button
                 key={cat}
-                className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs ${theme.chipBg} ${theme.chipText} ${theme.chipBorder}`}
+                type="button"
+                onClick={() => onToggleCategory(cat)}
+                title={
+                  disabled
+                    ? `Click to enable masking for ${theme.label}`
+                    : `Click to pause masking for ${theme.label}`
+                }
+                className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs transition ${
+                  disabled
+                    ? 'border-[#1E293B] bg-[#05080F] text-slate-500 line-through opacity-60 hover:opacity-90'
+                    : `${theme.chipBg} ${theme.chipText} ${theme.chipBorder} hover:brightness-110`
+                }`}
               >
-                <span className={`h-1.5 w-1.5 rounded-full ${theme.dotColor}`} />
+                <span
+                  className={`h-1.5 w-1.5 rounded-full ${
+                    disabled ? 'bg-slate-600' : theme.dotColor
+                  }`}
+                />
                 <span>{theme.shortLabel}</span>
                 <span className="font-mono font-bold">{count}</span>
-              </div>
+              </button>
             );
           })}
 

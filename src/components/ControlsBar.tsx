@@ -129,31 +129,35 @@ export function ControlsBar({
 
         {/* Sample Loader, Upload & Export Actions */}
         <div className="flex flex-wrap items-end gap-2.5">
-          {/* Sample Dropdown */}
+          {/* 1-Click Sample Pills */}
           <div>
-            <label
-              htmlFor="sample-preset-select"
-              className="mb-1.5 flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400"
-            >
+            <span className="mb-1.5 flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
               <Sparkles className="h-3 w-3 text-[#00E5FF]" />
-              Load Example
-            </label>
-            <select
-              id="sample-preset-select"
-              value={selectedPresetId}
-              onChange={(e) => {
-                const found = SAMPLE_PRESETS.find((p) => p.id === e.target.value);
-                if (found) onSelectPreset(found);
-              }}
-              className="h-9 rounded-lg border border-slate-700 bg-slate-950 px-3 text-xs font-medium text-slate-200 outline-none transition focus:border-cyan-500"
-            >
-              <option value="">-- Choose noisy sample --</option>
-              {SAMPLE_PRESETS.map((preset) => (
-                <option key={preset.id} value={preset.id}>
-                  {preset.label}
-                </option>
-              ))}
-            </select>
+              Try an Example
+            </span>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {SAMPLE_PRESETS.map((preset) => {
+                const active = selectedPresetId === preset.id;
+                const shortName = preset.label
+                  .replace(/^\d+\.\s*/, '')
+                  .replace(/\s*\(.*\)$/, '')
+                  .replace(/\s*\/.*$/, '');
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    onClick={() => onSelectPreset(preset)}
+                    className={`h-9 rounded-lg border px-2.5 text-xs font-medium transition ${
+                      active
+                        ? 'border-[#00E5FF]/60 bg-[#00E5FF]/15 text-[#00E5FF]'
+                        : 'border-[#1E293B] bg-[#05080F] text-slate-300 hover:border-slate-600 hover:text-white'
+                    }`}
+                  >
+                    {shortName}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           {/* Drag & Drop / File Uploader */}

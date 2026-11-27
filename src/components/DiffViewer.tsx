@@ -23,6 +23,7 @@ import type {
 interface DiffViewerProps {
   rawText: string;
   onRawTextChange: (next: string) => void;
+  onClear: () => void;
   detection: DetectionResult;
   segments: RedactedSegment[];
   isCsvMode: boolean;
@@ -117,6 +118,7 @@ function buildOriginalTokens(
 export function DiffViewer({
   rawText,
   onRawTextChange,
+  onClear,
   detection,
   segments,
   isCsvMode,
@@ -365,15 +367,26 @@ export function DiffViewer({
                   </button>
                 </div>
               </div>
-              <label className="flex cursor-pointer items-center gap-1.5 text-[11px] font-medium normal-case text-slate-400">
-                <input
-                  type="checkbox"
-                  checked={isCsvMode}
-                  onChange={(e) => onToggleCsvMode(e.target.checked)}
-                  className="h-3.5 w-3.5 rounded border-slate-700 bg-[#05080F] text-emerald-400"
-                />
-                <span>CSV mode</span>
-              </label>
+              <div className="flex items-center gap-3">
+                {rawText.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={onClear}
+                    className="rounded border border-[#1E293B] bg-[#05080F] px-2 py-0.5 text-[10px] font-medium normal-case text-slate-400 transition hover:border-[#F43F5E]/50 hover:text-[#F43F5E]"
+                  >
+                    Clear &amp; Paste
+                  </button>
+                )}
+                <label className="flex cursor-pointer items-center gap-1.5 text-[11px] font-medium normal-case text-slate-400">
+                  <input
+                    type="checkbox"
+                    checked={isCsvMode}
+                    onChange={(e) => onToggleCsvMode(e.target.checked)}
+                    className="h-3.5 w-3.5 rounded border-slate-700 bg-[#05080F] text-emerald-400"
+                  />
+                  <span>CSV mode</span>
+                </label>
+              </div>
             </div>
             {leftTab === 'edit' ? (
               <textarea
