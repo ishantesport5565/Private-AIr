@@ -10,6 +10,7 @@ export interface CategoryTheme {
   highlightBorder: string;
   redactedBg: string;
   dotColor: string;
+  barHex: string;
 }
 
 export const CATEGORY_ORDER: PiiCategory[] = [
@@ -26,14 +27,15 @@ export const CATEGORY_THEME: Record<PiiCategory, CategoryTheme> = {
   SECRET: {
     label: 'API Key / Secret',
     shortLabel: 'Secret',
-    chipBg: 'bg-[#8b5cf6]/15',
-    chipText: 'text-[#a78bfa]',
-    chipBorder: 'border-[#8b5cf6]/45',
-    highlightBg: 'bg-[#8b5cf6]/20 hover:bg-[#8b5cf6]/30',
-    highlightBorder: 'border-[#8b5cf6]/65',
+    chipBg: 'bg-[#ff00c1]/12',
+    chipText: 'text-[#ff00c1]',
+    chipBorder: 'border-[#ff00c1]/45',
+    highlightBg: 'bg-[#ff00c1]/18 hover:bg-[#ff00c1]/28',
+    highlightBorder: 'border-[#ff00c1]/65',
     redactedBg:
-      'bg-[var(--bg-card-solid)] text-[#a78bfa] border-[#8b5cf6]/55',
-    dotColor: 'bg-[#8b5cf6]',
+      'bg-[var(--bg-card-solid)] text-[#ff00c1] border-[#ff00c1]/55',
+    dotColor: 'bg-[#ff00c1]',
+    barHex: '#ff00c1',
   },
   CREDIT_CARD: {
     label: 'Credit Card',
@@ -44,7 +46,8 @@ export const CATEGORY_THEME: Record<PiiCategory, CategoryTheme> = {
     highlightBg: 'bg-[#f43f5e]/18 hover:bg-[#f43f5e]/28',
     highlightBorder: 'border-[#f43f5e]/60',
     redactedBg: 'bg-[var(--bg-card-solid)] text-[#f43f5e] border-[#f43f5e]/55',
-    dotColor: 'bg-[#ff00c1]',
+    dotColor: 'bg-[#f43f5e]',
+    barHex: '#f43f5e',
   },
   AADHAAR: {
     label: 'Aadhaar',
@@ -57,17 +60,20 @@ export const CATEGORY_THEME: Record<PiiCategory, CategoryTheme> = {
     redactedBg:
       'bg-[var(--bg-card-solid)] text-emerald-400 border-emerald-500/55',
     dotColor: 'bg-[#00ff9c]',
+    barHex: '#00ff9c',
   },
   PAN: {
     label: 'Indian PAN',
     shortLabel: 'PAN',
     chipBg: 'bg-amber-500/12',
-    chipText: 'text-amber-400',
+    chipText: 'text-[var(--accent-amber)]',
     chipBorder: 'border-amber-500/40',
     highlightBg: 'bg-amber-500/18 hover:bg-amber-500/28',
     highlightBorder: 'border-amber-500/60',
-    redactedBg: 'bg-[var(--bg-card-solid)] text-amber-400 border-amber-500/55',
+    redactedBg:
+      'bg-[var(--bg-card-solid)] text-[var(--accent-amber)] border-amber-500/55',
     dotColor: 'bg-amber-400',
+    barHex: '#fbbf24',
   },
   EMAIL: {
     label: 'Email',
@@ -80,6 +86,7 @@ export const CATEGORY_THEME: Record<PiiCategory, CategoryTheme> = {
     redactedBg:
       'bg-[var(--bg-card-solid)] text-[var(--accent-cyan)] border-[#00f3ff]/55',
     dotColor: 'bg-[#00f3ff]',
+    barHex: '#00f3ff',
   },
   IP: {
     label: 'IP Address',
@@ -91,6 +98,7 @@ export const CATEGORY_THEME: Record<PiiCategory, CategoryTheme> = {
     highlightBorder: 'border-sky-400/60',
     redactedBg: 'bg-[var(--bg-card-solid)] text-sky-400 border-sky-500/55',
     dotColor: 'bg-sky-400',
+    barHex: '#38bdf8',
   },
   PHONE: {
     label: 'Phone',
@@ -102,5 +110,6 @@ export const CATEGORY_THEME: Record<PiiCategory, CategoryTheme> = {
     highlightBorder: 'border-teal-400/60',
     redactedBg: 'bg-[var(--bg-card-solid)] text-teal-400 border-teal-500/55',
     dotColor: 'bg-teal-400',
+    barHex: '#2dd4bf',
   },
 };

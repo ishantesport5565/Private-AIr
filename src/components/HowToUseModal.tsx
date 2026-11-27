@@ -40,7 +40,7 @@ export function HowToUseModal({
       onClick={onClose}
       role="dialog"
       aria-modal="true"
-      aria-label="How to Use AirlockPII"
+      aria-label="How to Use PrivateAir"
     >
       <div
         className="glass-card flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl bg-[var(--bg-card-solid)]/95 shadow-2xl shadow-black"
@@ -54,7 +54,7 @@ export function HowToUseModal({
             </div>
             <div>
               <h2 className="font-display text-base font-bold text-[var(--text-primary)]">
-                How to Use AirlockPII (30-Second Guide)
+                How to Use PrivateAir (30-Second Guide)
               </h2>
               <p className="text-xs text-[var(--text-muted)]">
                 No technical background needed — just paste, hide, and copy.
@@ -80,10 +80,11 @@ export function HowToUseModal({
               <div className="text-sm leading-relaxed text-[var(--text-primary)]">
                 <strong>What does this tool do?</strong> Before you paste
                 messages, emails, or spreadsheets into ChatGPT or share them
-                with someone, AirlockPII automatically hides private details
-                (credit cards, phone numbers, emails, Aadhaar, PAN, and IP
-                addresses) <strong>100% inside your browser</strong> — nothing
-                is ever uploaded.
+                with someone, PrivateAir automatically hides private details
+                (credit cards, phone numbers, emails, Aadhaar, PAN, API secrets,
+                and IP addresses) <strong>100% inside your browser</strong> —
+                nothing is ever uploaded. You can switch between Side-by-Side
+                Diff, Graph View, Audit Table, and Category Cards at any time.
               </div>
             </div>
           </div>
@@ -208,7 +209,7 @@ export function HowToUseModal({
                   Why weren&apos;t my order numbers hidden?
                 </div>
                 <p className="mt-1 leading-relaxed text-[var(--text-muted)]">
-                  AirlockPII uses official math checks (Luhn &amp; Verhoeff) to
+                  PrivateAir uses official math checks (Luhn &amp; Verhoeff) to
                   tell real credit cards and Aadhaar numbers apart from normal
                   order or tracking IDs — so your useful reference numbers stay
                   readable!

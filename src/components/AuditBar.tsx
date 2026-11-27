@@ -4,16 +4,28 @@ import {
   ChevronDown,
   ChevronUp,
   Filter,
+  Lock,
+  ShieldAlert,
+  ShieldCheck,
 } from 'lucide-react';
 import { CATEGORY_ORDER, CATEGORY_THEME } from './categoryTheme';
-import type { DetectionResult, PiiCategory, RiskSummary } from '../engine/types';
+import type {
+  DetectionResult,
+  PiiCategory,
+  RedactionMode,
+  RiskSummary,
+} from '../engine/types';
 
 interface AuditBarProps {
   detection: DetectionResult;
   maskedCount: number;
   risk: RiskSummary;
+  mode: RedactionMode;
+  useTypedBlocks: boolean;
   disabledCategories: ReadonlySet<PiiCategory>;
   onToggleCategory: (cat: PiiCategory) => void;
+  onEnableAllCategories: () => void;
+  onApplyStrictPrivacy: () => void;
 }
 
 const RISK_STYLES: Record<
@@ -21,12 +33,12 @@ const RISK_STYLES: Record<
   { text: string; badge: string }
 > = {
   LOW: {
-    text: 'text-emerald-400',
-    badge: 'border-emerald-500/35 bg-emerald-500/10 text-emerald-400',
+    text: 'text-emerald-500',
+    badge: 'border-emerald-500/35 bg-emerald-500/10 text-emerald-500',
   },
   MODERATE: {
-    text: 'text-amber-400',
-    badge: 'border-amber-500/35 bg-amber-500/10 text-amber-400',
+    text: 'text-[var(--accent-amber)]',
+    badge: 'border-amber-500/35 bg-amber-500/10 text-[var(--accent-amber)]',
   },
   HIGH: {
     text: 'text-orange-400',
@@ -42,11 +54,22 @@ export function AuditBar({
   detection,
   maskedCount,
   risk,
+  mode,
+  useTypedBlocks,
   disabledCategories,
   onToggleCategory,
+  onEnableAllCategories,
+  onApplyStrictPrivacy,
 }: AuditBarProps) {
   const [showSkippedList, setShowSkippedList] = useState(false);
   const riskStyle = RISK_STYLES[risk.level];
+
+  const hasDisabledWithMatches = Array.from(disabledCategories).some(
+    (cat) => detection.counts[cat] > 0,
+  );
+  const showLowRiskAdvisory = risk.level === 'LOW' || hasDisabledWithMatches;
+  const isStrictMode =
+    mode === 'full' && !useTypedBlocks && disabledCategories.size === 0;
 
   return (
     <section className="glass-card rounded-3xl p-4">
@@ -99,7 +122,7 @@ export function AuditBar({
             onClick={() => setShowSkippedList((prev) => !prev)}
             className={`pill-btn flex items-center gap-1.5 border px-3 py-1 text-xs font-medium ${
               detection.rejectedCandidates.length > 0
-                ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20'
+                ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-500 hover:bg-emerald-500/20'
                 : 'border-[var(--border-subtle)] bg-[var(--bg-terminal)] text-[var(--text-muted)]'
             }`}
             title="Non-card 13–19 digit IDs rejected by Luhn & invalid 12-digit IDs rejected by Verhoeff"
@@ -195,10 +218,85 @@ export function AuditBar({
         </div>
       </div>
 
+      {/* Low Privacy Risk -> High-Privacy Guidance & 1-Click Hardening */}
+      {showLowRiskAdvisory && (
+        <div
+          className={`mt-3 rounded-2xl border p-3.5 text-xs ${
+            hasDisabledWithMatches
+              ? 'border-[#ff00c1]/40 bg-[#ff00c1]/10'
+              : 'border-[#00f3ff]/35 bg-[#00f3ff]/[0.07]'
+          }`}
+        >
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex items-start gap-2.5">
+              {hasDisabledWithMatches ? (
+                <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#ff00c1]" />
+              ) : (
+                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-cyan)]" />
+              )}
+              <div>
+                <div className="font-bold text-[var(--text-primary)]">
+                  {hasDisabledWithMatches
+                    ? 'Filters Paused — Risk Appears Low Because Some Info Is Still Visible'
+                    : 'Privacy Risk Is Low — Steps to Maintain High Personal Privacy'}
+                </div>
+                <p className="mt-1 leading-relaxed text-[var(--text-muted)]">
+                  {hasDisabledWithMatches
+                    ? 'You turned off hiding for at least one category tag above, so those values remain unmasked in Safe Output.'
+                    : 'Even when automated checks show Low Risk, unstructured personal details (names, street addresses, birth dates, or internal IDs) can still identify you.'}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              {disabledCategories.size > 0 && (
+                <button
+                  type="button"
+                  onClick={onEnableAllCategories}
+                  className="pill-btn border border-[#ff00c1]/50 bg-[#ff00c1]/15 px-3.5 py-1.5 font-semibold text-[var(--text-primary)] hover:bg-[#ff00c1]/25"
+                >
+                  Re-enable All Filters
+                </button>
+              )}
+              {!isStrictMode && (
+                <button
+                  type="button"
+                  onClick={onApplyStrictPrivacy}
+                  className="pill-btn inline-flex items-center gap-1.5 bg-[#00f3ff] px-3.5 py-1.5 font-bold text-[#050505] shadow-[0_0_14px_rgba(0,243,255,0.25)] hover:bg-[#47f6ff]"
+                >
+                  <Lock className="h-3.5 w-3.5" />
+                  <span>Apply Strict [REDACTED] Mode</span>
+                </button>
+              )}
+            </div>
+          </div>
+
+          <ul className="mt-3 grid gap-2 border-t border-[var(--border-subtle)] pt-3 text-[11px] text-[var(--text-muted)] sm:grid-cols-2 lg:grid-cols-4">
+            <li className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-terminal)] px-3 py-2">
+              <strong className="text-[var(--text-primary)]">1. Mask manually:</strong>{' '}
+              Remove full names, home addresses, and birthdays — pattern scanners do not guess names.
+            </li>
+            <li className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-terminal)] px-3 py-2">
+              <strong className="text-[var(--text-primary)]">2. Use [REDACTED]:</strong>{' '}
+              Switch from &ldquo;Keep Last 4 Digits&rdquo; to strict{' '}
+              <code>Hide Completely</code> so zero trailing digits leak.
+            </li>
+            <li className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-terminal)] px-3 py-2">
+              <strong className="text-[var(--text-primary)]">3. Scrub Kept Safe IDs:</strong>{' '}
+              Order/tracking numbers stay visible by default; delete them if you don&apos;t want correlation.
+            </li>
+            <li className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-terminal)] px-3 py-2">
+              <strong className="text-[var(--text-primary)]">4. Keep key maps offline:</strong>{' '}
+              Never share <code>pseudonym-map.json</code> alongside prompts when using Fake Labels.
+            </li>
+          </ul>
+        </div>
+      )}
+
       {/* Expandable False-Positive Audit Drawer */}
       {showSkippedList && detection.rejectedCandidates.length > 0 && (
         <div className="mt-3 rounded-2xl border border-emerald-500/30 bg-[var(--bg-terminal)] p-3.5">
-          <div className="mb-2.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-emerald-400">
+          <div className="mb-2.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-emerald-500">
             Checksum Validation Proof — False Positives Preserved Unredacted
           </div>
           <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
@@ -211,7 +309,7 @@ export function AuditBar({
                   <code className="font-mono font-semibold text-[var(--text-primary)]">
                     {rej.raw}
                   </code>
-                  <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 font-mono text-[10px] text-emerald-400">
+                  <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 font-mono text-[10px] text-emerald-500">
                     {rej.reason}
                   </span>
                 </div>

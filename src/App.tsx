@@ -228,6 +228,24 @@ export function App() {
     );
   };
 
+  const handleDownloadSample = (preset: SamplePreset) => {
+    const mime =
+      preset.format === 'csv'
+        ? 'text/csv;charset=utf-8'
+        : 'text/plain;charset=utf-8';
+    downloadClientBlob(preset.content, preset.filename, mime);
+  };
+
+  const handleEnableAllCategories = () => {
+    setDisabledCategories(new Set());
+  };
+
+  const handleApplyStrictPrivacy = () => {
+    setDisabledCategories(new Set());
+    setMode('full');
+    setUseTypedBlocks(false);
+  };
+
   const handleLaunchSanitizer = () => {
     const workbench = document.getElementById('workbench');
     workbench?.scrollIntoView({ behavior: 'smooth' });
@@ -402,6 +420,7 @@ export function App() {
               onToggleTypedBlocks={() => setUseTypedBlocks((p) => !p)}
               selectedPresetId={selectedPresetId}
               onSelectPreset={handleSelectPreset}
+              onDownloadSample={handleDownloadSample}
               onFileLoaded={handleFileLoaded}
               onClear={handleClear}
               onCopyOutput={handleCopyOutput}
@@ -416,8 +435,12 @@ export function App() {
               detection={rawDetection}
               maskedCount={activeDetection.totalDetected}
               risk={activeRisk}
+              mode={mode}
+              useTypedBlocks={useTypedBlocks}
               disabledCategories={disabledCategories}
               onToggleCategory={handleToggleCategory}
+              onEnableAllCategories={handleEnableAllCategories}
+              onApplyStrictPrivacy={handleApplyStrictPrivacy}
             />
 
             <DiffViewer
@@ -427,10 +450,14 @@ export function App() {
                 if (selectedPresetId) setSelectedPresetId('');
               }}
               onClear={handleClear}
+              rawDetection={rawDetection}
               isCsvMode={isCsvMode}
               onToggleCsvMode={setIsCsvMode}
               detection={filteredRawDetection}
               segments={rawRedaction.segments}
+              risk={activeRisk}
+              disabledCategories={disabledCategories}
+              onToggleCategory={handleToggleCategory}
               csvResult={csvResult}
               onCopyOutput={handleCopyOutput}
               copied={copied}
