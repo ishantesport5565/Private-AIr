@@ -161,7 +161,7 @@ export function DiffViewer({
   const activeViewMode = isCsvMode ? viewMode : 'diff';
 
   return (
-    <section className="rounded-2xl border border-[#1E293B] bg-[#05080F] shadow-xl shadow-black/40">
+    <section className="overflow-hidden rounded-2xl border border-[#1E293B] bg-[#090D16]">
       {/* Diff Toolbar & Span Inspector */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#1E293B] px-4 py-3">
         <div className="flex items-center gap-3">

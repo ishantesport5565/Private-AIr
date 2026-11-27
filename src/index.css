@@ -20,13 +20,9 @@
   }
 }
 
-/* Subtle flat-clean cybersecurity grid backdrop on #090D16 */
+/* Flat, clean #090D16 backdrop so readers stay focused */
 .cyber-grid {
   background-color: #090d16;
-  background-image:
-    linear-gradient(to right, rgba(30, 41, 59, 0.28) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(30, 41, 59, 0.28) 1px, transparent 1px);
-  background-size: 28px 28px;
 }
 
 /* Recessed code/terminal/diff surface */

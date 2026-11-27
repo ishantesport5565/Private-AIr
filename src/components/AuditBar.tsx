@@ -1,11 +1,9 @@
 import { useState } from 'react';
 import {
-  AlertTriangle,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
   Filter,
-  ShieldAlert,
 } from 'lucide-react';
 import { CATEGORY_ORDER, CATEGORY_THEME } from './categoryTheme';
 import type { DetectionResult, RiskSummary } from '../engine/types';
@@ -46,7 +44,7 @@ export function AuditBar({ detection, risk }: AuditBarProps) {
   const riskStyle = RISK_STYLES[risk.level];
 
   return (
-    <section className="rounded-2xl border border-[#1E293B] bg-[#05080F] p-3.5 shadow-xl shadow-black/40">
+    <section className="rounded-2xl border border-[#1E293B] bg-[#090D16] p-3.5">
       <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
         {/* Category Counts */}
         <div className="flex flex-wrap items-center gap-2">
@@ -99,14 +97,30 @@ export function AuditBar({ detection, risk }: AuditBarProps) {
           </button>
         </div>
 
-        {/* Privacy Risk Score & Compliance Frameworks */}
-        <div className="flex flex-wrap items-center gap-3 border-t border-slate-800/80 pt-3 xl:border-t-0 xl:pt-0">
-          <div className="flex items-center gap-2.5 rounded-xl border border-slate-800 bg-slate-950/80 px-3 py-1.5">
-            {risk.score >= 60 ? (
-              <ShieldAlert className={`h-4 w-4 ${riskStyle.text}`} />
-            ) : (
-              <AlertTriangle className={`h-4 w-4 ${riskStyle.text}`} />
-            )}
+        {/* Privacy Risk Score (Glowing Progress Ring) & Compliance Frameworks */}
+        <div className="flex flex-wrap items-center gap-3 border-t border-[#1E293B] pt-3 xl:border-t-0 xl:pt-0">
+          <div className="flex items-center gap-2.5 rounded-xl border border-[#1E293B] bg-[#05080F] px-3 py-1.5">
+            <svg viewBox="0 0 36 36" className="h-8 w-8 shrink-0 -rotate-90 drop-shadow-[0_0_6px_rgba(0,229,255,0.35)]" aria-hidden="true">
+              <defs>
+                <linearGradient id="risk-ring-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#00E5FF" />
+                  <stop offset="50%" stopColor="#8B5CF6" />
+                  <stop offset="100%" stopColor="#F43F5E" />
+                </linearGradient>
+              </defs>
+              <circle cx="18" cy="18" r="14" fill="none" stroke="#1E293B" strokeWidth="3.5" />
+              <circle
+                cx="18"
+                cy="18"
+                r="14"
+                fill="none"
+                stroke="url(#risk-ring-grad)"
+                strokeWidth="3.5"
+                strokeLinecap="round"
+                strokeDasharray="87.96"
+                strokeDashoffset={87.96 - (87.96 * Math.min(100, Math.max(0, risk.score))) / 100}
+              />
+            </svg>
             <div>
               <div className="flex items-center gap-2 text-xs">
                 <span className="text-slate-400">Privacy Risk</span>
@@ -118,12 +132,6 @@ export function AuditBar({ detection, risk }: AuditBarProps) {
                 >
                   {risk.level}
                 </span>
-              </div>
-              <div className="mt-1 h-1.5 w-36 overflow-hidden rounded-full bg-slate-800">
-                <div
-                  className={`h-full transition-all duration-300 ${riskStyle.bar}`}
-                  style={{ width: `${risk.score}%` }}
-                />
               </div>
             </div>
           </div>

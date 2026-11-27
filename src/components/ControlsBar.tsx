@@ -79,7 +79,7 @@ export function ControlsBar({
   };
 
   return (
-    <section className="rounded-2xl border border-[#1E293B] bg-[#05080F] p-4 shadow-xl shadow-black/40">
+    <section className="rounded-2xl border border-[#1E293B] bg-[#090D16] p-4">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         {/* Redaction Mode Selector */}
         <div className="flex flex-wrap items-center gap-3">
