@@ -68,7 +68,7 @@ export function installAirlockNetworkMonitor(): void {
       telemetry.bytesSentExternally += estimatePayloadBytes(init?.body);
       telemetry.lastEvent = `Blocked/observed fetch attempt to ${url}`;
       notify();
-      throw new Error(`AirlockPII Zero-Network Policy blocked fetch(${url})`);
+      throw new Error(`PrivateAir Zero-Network Policy blocked fetch(${url})`);
     }
     return originalFetch(input, init);
   };
@@ -106,7 +106,7 @@ export function installAirlockNetworkMonitor(): void {
       telemetry.lastEvent = `Blocked/observed XHR send to ${targetUrl}`;
       notify();
       throw new Error(
-        `AirlockPII Zero-Network Policy blocked XHR(${targetUrl})`,
+        `PrivateAir Zero-Network Policy blocked XHR(${targetUrl})`,
       );
     }
     return origSend.call(this, body);

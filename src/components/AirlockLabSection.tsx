@@ -11,11 +11,11 @@ export function AirlockLabSection({ telemetry }: AirlockLabSectionProps) {
 
   const handleRunGuardProbe = async () => {
     try {
-      await window.fetch('https://egress-probe.invalid/airlock-self-test');
+      await window.fetch('https://egress-probe.invalid/privateair-self-test');
       setProbeStatus('Unexpected: network call was not intercepted.');
     } catch (err) {
       setProbeStatus(
-        err instanceof Error ? err.message : 'Blocked by AirlockPII guard.',
+        err instanceof Error ? err.message : 'Blocked by PrivateAir guard.',
       );
     }
   };
@@ -91,7 +91,7 @@ export function AirlockLabSection({ telemetry }: AirlockLabSectionProps) {
             Zero-Network Isolation Proof
           </h2>
           <p className="mt-3 text-sm font-light leading-relaxed text-[var(--text-muted)]">
-            Before React mounts, AirlockPII monkey-patches{' '}
+            Before React mounts, PrivateAir monkey-patches{' '}
             <code className="text-[var(--accent-cyan)]">window.fetch</code>,{' '}
             <code className="text-[var(--accent-cyan)]">XMLHttpRequest</code>, and{' '}
             <code className="text-[var(--accent-cyan)]">navigator.sendBeacon</code>{' '}

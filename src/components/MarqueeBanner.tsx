@@ -29,7 +29,7 @@ export function MarqueeBanner() {
               className={`font-display text-3xl font-black uppercase tracking-tighter sm:text-5xl ${
                 idx % 2 === 0
                   ? 'text-[var(--text-primary)] opacity-[0.09]'
-                  : 'text-transparent [-webkit-text-stroke:1px_rgba(0,243,255,0.22)]'
+                  : 'text-transparent [-webkit-text-stroke:1px_var(--marquee-stroke)]'
               }`}
             >
               {phrase}

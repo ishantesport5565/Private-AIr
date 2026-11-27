@@ -18,46 +18,60 @@ interface HeaderProps {
   onToggleTheme: () => void;
 }
 
-function AirlockLogo() {
+/**
+ * Custom PrivateAir emblem: stealth cyber shield housing an aerodynamic
+ * delta air-wing vector, twin airflow streams, and an isolated lock core.
+ */
+function PrivateAirLogo() {
   return (
-    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#00f3ff]/35 bg-[#00f3ff]/10 shadow-[0_0_16px_rgba(0,243,255,0.18)] backdrop-blur-md">
+    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#00f3ff]/35 bg-[#00f3ff]/10 shadow-[0_0_16px_rgba(0,243,255,0.2)] backdrop-blur-md">
       <svg
         viewBox="0 0 64 64"
         className="h-7 w-7"
         aria-hidden="true"
       >
+        {/* Outer Stealth Shield */}
         <path
-          d="M32 4 54 12v18c0 14.5-9.4 25.4-22 30C19.4 55.4 10 44.5 10 30V12L32 4Z"
+          d="M32 5 54 14.5V31.5C54 45.2 44.5 55.2 32 59C19.5 55.2 10 45.2 10 31.5V14.5L32 5Z"
           fill="#050505"
           stroke="#00f3ff"
-          strokeWidth="2.8"
+          strokeWidth="2.5"
           strokeLinejoin="round"
         />
+        {/* Airflow speed lines */}
         <path
-          d="M25 30v-4.5a7 7 0 0 1 14 0V30"
-          fill="none"
+          d="M16 21h9M15 44h11"
           stroke="#00ff9c"
-          strokeWidth="2.6"
+          strokeWidth="2"
           strokeLinecap="round"
+          opacity="0.78"
         />
-        <rect
-          x="21"
-          y="30"
-          width="22"
-          height="15"
-          rx="3"
+        {/* Aerodynamic Delta Air-Wing */}
+        <path
+          d="M17 34 46 18 35 46 29.5 34.5 Z"
           fill="#00f3ff"
-          fillOpacity="0.18"
+          fillOpacity="0.2"
           stroke="#00f3ff"
-          strokeWidth="2.2"
+          strokeWidth="2.3"
+          strokeLinejoin="round"
         />
-        <circle cx="32" cy="36" r="2.2" fill="#00ff9c" />
+        {/* Wing Spine Vector */}
         <path
-          d="M32 38v3.2"
+          d="M29.5 34.5 46 18"
           stroke="#00ff9c"
-          strokeWidth="2.2"
+          strokeWidth="1.9"
           strokeLinecap="round"
         />
+        {/* Isolated Privacy Lock Node */}
+        <circle
+          cx="32"
+          cy="31.5"
+          r="4.2"
+          fill="#050505"
+          stroke="#00ff9c"
+          strokeWidth="2.2"
+        />
+        <circle cx="32" cy="31.5" r="1.5" fill="#00ff9c" />
       </svg>
     </div>
   );
@@ -85,13 +99,13 @@ export function Header({
       }`}
     >
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-8">
-        {/* Left: Shield-Lock Glass Logo & Wordmark */}
+        {/* Left: PrivateAir Wing-Shield Logo & Wordmark */}
         <a href="#hero" className="flex items-center gap-3">
-          <AirlockLogo />
+          <PrivateAirLogo />
           <div>
             <div className="flex items-center gap-2">
               <span className="font-display text-lg font-black tracking-tight text-[var(--text-primary)] sm:text-xl">
-                AIRLOCK<span className="text-[var(--accent-cyan)]">_PII</span>
+                Private<span className="text-[var(--accent-cyan)]">Air</span>
               </span>
               <span
                 className={`hidden rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-widest sm:inline-flex ${
@@ -109,7 +123,7 @@ export function Header({
           </div>
         </a>
 
-        {/* Center: Uppercase Nav Links with #00f3ff Underline Hover */}
+        {/* Center: Uppercase Section Links with #00f3ff Underline Hover */}
         <nav
           aria-label="Primary sections"
           className="hidden items-center gap-7 lg:flex"
@@ -125,7 +139,7 @@ export function Header({
           ))}
         </nav>
 
-        {/* Right: Theme Pill, Egress Proof Pill & Menu Pill */}
+        {/* Right: Theme Pill, Egress Proof Pill & Prompt Log / Menu Pill */}
         <div className="flex items-center gap-2">
           <button
             type="button"
@@ -150,19 +164,19 @@ export function Header({
             )}
           </button>
 
-          {/* Zero-Network Airlock Proof Badge */}
+          {/* Zero-Network PrivateAir Proof Badge */}
           <div className="relative">
             <button
               type="button"
               onClick={() => setShowProofDetails((prev) => !prev)}
-              className="pill-btn flex items-center gap-2 border border-emerald-500/40 bg-emerald-500/10 px-3.5 py-2 text-xs font-semibold text-emerald-400 backdrop-blur-md hover:border-emerald-400/70"
-              title="Click to inspect runtime Zero-Network Airlock proof"
+              className="pill-btn flex items-center gap-2 border border-emerald-500/40 bg-emerald-500/10 px-3.5 py-2 text-xs font-semibold text-emerald-500 backdrop-blur-md hover:border-emerald-400/70"
+              title="Click to inspect runtime Zero-Network PrivateAir proof"
             >
               <span className="relative flex h-2 w-2" aria-hidden="true">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
               </span>
-              <WifiOff className="h-3.5 w-3.5 text-emerald-400" />
+              <WifiOff className="h-3.5 w-3.5 text-emerald-500" />
               <span className="font-mono">
                 {telemetry.bytesSentExternally === 0
                   ? '100% Private (0B Sent)'
@@ -173,24 +187,24 @@ export function Header({
             {showProofDetails && (
               <div className="glass-card absolute right-0 mt-3 w-80 rounded-3xl bg-[var(--bg-card-solid)]/95 p-4 text-xs shadow-2xl shadow-black/60">
                 <div className="mb-2.5 flex items-center justify-between border-b border-[var(--border-subtle)] pb-2">
-                  <span className="flex items-center gap-1.5 font-semibold text-emerald-400">
+                  <span className="flex items-center gap-1.5 font-semibold text-emerald-500">
                     <Lock className="h-3.5 w-3.5" />
-                    Zero-Network Airlock Proof
+                    PrivateAir Zero-Network Proof
                   </span>
-                  <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 font-mono text-[10px] text-emerald-400">
+                  <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 font-mono text-[10px] text-emerald-500">
                     {telemetry.active ? 'HOOKS ARMED' : 'OFFLINE'}
                   </span>
                 </div>
                 <dl className="space-y-1.5 text-[var(--text-primary)]">
                   <div className="flex justify-between">
                     <dt className="text-[var(--text-muted)]">Blocked Probes:</dt>
-                    <dd className="font-mono text-emerald-400">
+                    <dd className="font-mono text-emerald-500">
                       {telemetry.externalRequestsBlockedOrAttempted}
                     </dd>
                   </div>
                   <div className="flex justify-between">
                     <dt className="text-[var(--text-muted)]">Bytes Transmitted:</dt>
-                    <dd className="font-mono text-emerald-400">
+                    <dd className="font-mono text-emerald-500">
                       {telemetry.bytesSentExternally} B
                     </dd>
                   </div>

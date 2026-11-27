@@ -3,7 +3,7 @@ interface StatusPulseBadgeProps {
 }
 
 export function StatusPulseBadge({
-  label = 'ZERO-EGRESS PROTOCOL · V1.0 LOCAL ENGINE',
+  label = 'PRIVATEAIR PROTOCOL · V1.0 ZERO-EGRESS',
 }: StatusPulseBadgeProps) {
   return (
     <div className="inline-flex items-center gap-2.5 rounded-full border border-[#00f3ff]/30 bg-[#00f3ff]/10 px-4 py-1.5 backdrop-blur-md">

@@ -191,7 +191,7 @@ export function App() {
     const payload = {
       generatedAt: new Date().toISOString(),
       sourceFile: activeFilename,
-      note: 'AirlockPII local-only pseudonymization key. Never upload to external LLMs.',
+      note: 'PrivateAir local-only pseudonymization key. Never upload to external LLMs.',
       entries: activePseudonymMap,
     };
     downloadClientBlob(
@@ -204,7 +204,7 @@ export function App() {
   const handleDownloadAuditReport = () => {
     const base = activeFilename.replace(/\.(txt|csv|log)$/i, '') || 'sanitized';
     const report = {
-      tool: 'AirlockPII v1.0 (100% Client-Side)',
+      tool: 'PrivateAir v1.0 (100% Client-Side)',
       generatedAt: new Date().toISOString(),
       sourceFile: activeFilename,
       redactionMode: mode,
@@ -343,33 +343,57 @@ export function App() {
               </span>
             </div>
 
-            {/* Clear 3-Step Guide */}
-            <div className="grid gap-3 sm:grid-cols-3">
-              <div className="glass-card flex items-center gap-3 rounded-2xl px-4 py-2.5 text-xs">
-                <span className="rounded-full bg-[#00f3ff] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#050505]">
-                  1
-                </span>
-                <span className="font-medium text-[var(--text-primary)]">
-                  Paste text, pick an example, or upload a file
-                </span>
-              </div>
-              <div className="glass-card flex items-center gap-3 rounded-2xl px-4 py-2.5 text-xs">
-                <span className="rounded-full bg-[#00ff9c] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#050505]">
-                  2
-                </span>
-                <span className="font-medium text-[var(--text-primary)]">
-                  Pick how to hide info (or click tags to skip)
-                </span>
-              </div>
-              <div className="glass-card flex items-center gap-3 rounded-2xl px-4 py-2.5 text-xs">
-                <span className="rounded-full bg-white px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#050505]">
-                  3
-                </span>
-                <span className="font-medium text-[var(--text-primary)]">
-                  Click <strong>Copy Safe Text</strong> or download
+            {/* Distinct Dark SOC vs Light Cyber Blueprint UX Guide */}
+            {theme === 'dark' ? (
+              <div className="glass-card flex flex-wrap items-center justify-between gap-2 rounded-full px-5 py-2.5 text-xs text-[var(--text-muted)]">
+                <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+                  <span className="font-mono font-semibold text-[#00f3ff]">
+                    01_SOC_FLOW:
+                  </span>
+                  <span>
+                    <strong className="text-[var(--text-primary)]">1.</strong> Paste text, pick an example, or upload a file
+                  </span>
+                  <span className="opacity-50">→</span>
+                  <span>
+                    <strong className="text-[var(--text-primary)]">2.</strong> Pick how to hide info (or click tags to skip)
+                  </span>
+                  <span className="opacity-50">→</span>
+                  <span>
+                    <strong className="text-[var(--text-primary)]">3.</strong> Click Copy Safe Text or download
+                  </span>
+                </div>
+                <span className="font-mono text-[11px] text-[#00ff9c]">
+                  PRIVATEAIR: 100% OFFLINE
                 </span>
               </div>
-            </div>
+            ) : (
+              <div className="grid gap-3 sm:grid-cols-3">
+                <div className="glass-card flex items-center gap-3 rounded-2xl px-4 py-2.5 text-xs">
+                  <span className="rounded-full bg-[#0284c7] px-2.5 py-0.5 font-mono text-[11px] font-bold text-white">
+                    1
+                  </span>
+                  <span className="font-medium text-[var(--text-primary)]">
+                    Paste text, pick an example, or upload a file
+                  </span>
+                </div>
+                <div className="glass-card flex items-center gap-3 rounded-2xl px-4 py-2.5 text-xs">
+                  <span className="rounded-full bg-[#059669] px-2.5 py-0.5 font-mono text-[11px] font-bold text-white">
+                    2
+                  </span>
+                  <span className="font-medium text-[var(--text-primary)]">
+                    Pick how to hide info (or click tags to skip)
+                  </span>
+                </div>
+                <div className="glass-card flex items-center gap-3 rounded-2xl px-4 py-2.5 text-xs">
+                  <span className="rounded-full bg-[#0f172a] px-2.5 py-0.5 font-mono text-[11px] font-bold text-white">
+                    3
+                  </span>
+                  <span className="font-medium text-[var(--text-primary)]">
+                    Click <strong>Copy Safe Text</strong> or download
+                  </span>
+                </div>
+              </div>
+            )}
 
             <ControlsBar
               mode={mode}
@@ -433,14 +457,14 @@ export function App() {
           <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:grid-cols-2 sm:px-8 lg:grid-cols-4">
             <div>
               <div className="font-display text-lg font-black tracking-tight text-[var(--text-primary)]">
-                AIRLOCK<span className="text-[var(--accent-cyan)]">_PII</span>
+                Private<span className="text-[var(--accent-cyan)]">Air</span>
               </div>
               <p className="mt-3 text-xs font-light leading-relaxed text-[var(--text-muted)]">
                 100% client-side data sanitization workbench running in volatile browser memory — zero API calls, zero telemetry, zero server persistence.
               </p>
-              <div className="mt-4 inline-flex items-center gap-1.5 font-mono text-[11px] text-emerald-400">
+              <div className="mt-4 inline-flex items-center gap-1.5 font-mono text-[11px] text-emerald-500">
                 <Lock className="h-3.5 w-3.5" />
-                <span>AIRLOCK: {telemetry.bytesSentExternally}B EGRESS</span>
+                <span>PRIVATEAIR: {telemetry.bytesSentExternally}B EGRESS</span>
               </div>
             </div>
 
@@ -497,7 +521,7 @@ export function App() {
           </div>
 
           <div className="border-t border-[var(--border-subtle)] px-4 py-4 text-center font-mono text-[11px] text-[var(--text-muted)] sm:px-8">
-            AirlockPII v1.0 · Local Deterministic Engine · No External Requests Permitted
+            PrivateAir v1.0 · Local Deterministic Engine · No External Requests Permitted
           </div>
         </footer>
       </div>

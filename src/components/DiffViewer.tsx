@@ -258,7 +258,7 @@ export function DiffViewer({
               onClick={() => setShowOriginalInTable((prev) => !prev)}
               className={`pill-btn flex items-center gap-1.5 border px-3.5 py-1.5 text-xs font-medium ${
                 showOriginalInTable
-                  ? 'border-amber-500/45 bg-amber-500/15 text-amber-400'
+                  ? 'border-amber-500/45 bg-amber-500/15 text-[var(--accent-amber)]'
                   : 'border-[var(--border-subtle)] bg-[var(--bg-terminal)] text-[var(--text-primary)] hover:border-[#00f3ff]/45'
               }`}
             >
@@ -305,7 +305,7 @@ export function DiffViewer({
                             <span
                               className={
                                 hasPii
-                                  ? 'text-amber-400'
+                                  ? 'text-[var(--accent-amber)]'
                                   : 'text-[var(--text-primary)]'
                               }
                             >
