@@ -8,7 +8,7 @@
   body {
     font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
       "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    background-color: #020617;
+    background-color: #090d16;
     color: #e2e8f0;
   }
 
@@ -20,12 +20,19 @@
   }
 }
 
-/* Subtle cybersecurity grid backdrop */
+/* Subtle flat-clean cybersecurity grid backdrop on #090D16 */
 .cyber-grid {
+  background-color: #090d16;
   background-image:
-    linear-gradient(to right, rgba(30, 41, 59, 0.35) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(30, 41, 59, 0.35) 1px, transparent 1px);
+    linear-gradient(to right, rgba(30, 41, 59, 0.28) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(30, 41, 59, 0.28) 1px, transparent 1px);
   background-size: 28px 28px;
+}
+
+/* Recessed code/terminal/diff surface */
+.recessed-surface {
+  background-color: #05080f;
+  border: 1px solid #1e293b;
 }
 
 /* Custom thin dark scrollbars */
@@ -35,14 +42,14 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: rgba(15, 23, 42, 0.7);
+  background: #05080f;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(51, 65, 85, 0.9);
+  background: #1e293b;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(71, 85, 105, 1);
+  background: #334155;
 }

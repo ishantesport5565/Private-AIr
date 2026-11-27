@@ -319,10 +319,10 @@ export function DiffViewer({
           </div>
         </div>
       ) : (
-        <div className="grid divide-y divide-slate-800 lg:grid-cols-2 lg:divide-x lg:divide-y-0">
+        <div className="grid divide-y divide-[#1E293B] lg:grid-cols-2 lg:divide-x lg:divide-y-0">
           {/* Left Pane: Original with Highlighted PII */}
-          <div className="flex flex-col">
-            <div className="flex items-center justify-between border-b border-slate-800/80 bg-slate-950/60 px-4 py-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+          <div className="flex flex-col bg-[#05080F]">
+            <div className="flex items-center justify-between border-b border-[#1E293B] bg-[#090D16]/80 px-4 py-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
               <span>Original Input · Detected PII</span>
               <span className="font-mono text-slate-500">
                 {detection.totalDetected} PII · {detection.rejectedCandidates.length} Skipped
@@ -405,8 +405,8 @@ export function DiffViewer({
           </div>
 
           {/* Right Pane: Sanitized Output */}
-          <div className="flex flex-col">
-            <div className="flex items-center justify-between border-b border-slate-800/80 bg-slate-950/60 px-4 py-2 text-[11px] font-semibold uppercase tracking-wider text-emerald-400">
+          <div className="flex flex-col bg-[#05080F]">
+            <div className="flex items-center justify-between border-b border-[#1E293B] bg-[#090D16]/80 px-4 py-2 text-[11px] font-semibold uppercase tracking-wider text-emerald-400">
               <span className="flex items-center gap-1.5">
                 <ShieldCheck className="h-3.5 w-3.5" />
                 Sanitized Output · AI-Safe

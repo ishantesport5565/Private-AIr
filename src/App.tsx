@@ -152,7 +152,7 @@ export function App() {
   };
 
   return (
-    <div className="cyber-grid min-h-screen bg-slate-950 text-slate-100">
+    <div className="cyber-grid min-h-screen bg-[#090D16] text-[#E2E8F0]">
       <Header
         telemetry={telemetry}
         onOpenPromptLog={() => setPromptLogOpen(true)}
@@ -213,7 +213,7 @@ export function App() {
             rows={5}
             spellCheck={false}
             placeholder="Paste raw production logs, customer CSV, KYC records, or clinical notes here..."
-            className="w-full resize-y rounded-xl border border-slate-800 bg-slate-950/90 p-3 font-mono text-xs leading-5 text-slate-200 outline-none transition placeholder:text-slate-600 focus:border-cyan-500/60"
+            className="w-full resize-y rounded-xl border border-[#1E293B] bg-[#05080F] p-3 font-mono text-xs leading-5 text-[#E2E8F0] outline-none transition placeholder:text-slate-600 focus:border-[#00E5FF]/60"
           />
         </section>
 

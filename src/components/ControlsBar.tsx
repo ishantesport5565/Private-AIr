@@ -210,16 +210,16 @@ export function ControlsBar({
             </span>
           </div>
 
-          {/* Copy AI-Safe Text */}
+          {/* Copy AI-Safe Text (AAA contrast: #090D16 on #00E5FF) */}
           <button
             type="button"
             disabled={!hasOutput}
             onClick={onCopyOutput}
-            className="flex h-9 items-center gap-1.5 rounded-lg border border-cyan-500/40 bg-cyan-500/15 px-3 text-xs font-semibold text-cyan-200 transition hover:bg-cyan-500/25 disabled:cursor-not-allowed disabled:opacity-40"
+            className="flex h-9 items-center gap-1.5 rounded-lg bg-[#00E5FF] px-3.5 text-xs font-bold text-[#090D16] shadow-[0_0_14px_rgba(0,229,255,0.3)] transition hover:bg-[#33ECFF] hover:shadow-[0_0_20px_rgba(0,229,255,0.45)] disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
           >
             {copied ? (
               <>
-                <Check className="h-3.5 w-3.5 text-emerald-400" />
+                <Check className="h-3.5 w-3.5 text-[#090D16]" />
                 Copied AI-Safe!
               </>
             ) : (
