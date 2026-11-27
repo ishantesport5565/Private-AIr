@@ -46,7 +46,7 @@ export function AuditBar({ detection, risk }: AuditBarProps) {
   const riskStyle = RISK_STYLES[risk.level];
 
   return (
-    <section className="rounded-2xl border border-slate-800/90 bg-slate-900/70 p-4 shadow-xl shadow-black/30">
+    <section className="rounded-2xl border border-[#1E293B] bg-[#05080F] p-3.5 shadow-xl shadow-black/40">
       <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
         {/* Category Counts */}
         <div className="flex flex-wrap items-center gap-2">
@@ -61,20 +61,13 @@ export function AuditBar({ detection, risk }: AuditBarProps) {
           {CATEGORY_ORDER.map((cat) => {
             const theme = CATEGORY_THEME[cat];
             const count = detection.counts[cat];
+            if (count === 0) return null;
             return (
               <div
                 key={cat}
-                className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs ${
-                  count > 0
-                    ? `${theme.chipBg} ${theme.chipText} ${theme.chipBorder}`
-                    : 'border-slate-800 bg-slate-950/50 text-slate-500'
-                }`}
+                className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs ${theme.chipBg} ${theme.chipText} ${theme.chipBorder}`}
               >
-                <span
-                  className={`h-1.5 w-1.5 rounded-full ${
-                    count > 0 ? theme.dotColor : 'bg-slate-600'
-                  }`}
-                />
+                <span className={`h-1.5 w-1.5 rounded-full ${theme.dotColor}`} />
                 <span>{theme.shortLabel}</span>
                 <span className="font-mono font-bold">{count}</span>
               </div>
@@ -94,14 +87,9 @@ export function AuditBar({ detection, risk }: AuditBarProps) {
           >
             <Filter className="h-3.5 w-3.5" />
             <span>
-              Luhn False Positives Skipped:{' '}
-              <strong className="font-mono">{detection.luhnSkippedCount}</strong>
+              Skipped False Positives:{' '}
+              <strong className="font-mono">{detection.rejectedCandidates.length}</strong>
             </span>
-            {detection.verhoeffSkippedCount > 0 && (
-              <span className="ml-1 rounded bg-emerald-500/15 px-1.5 py-0.5 font-mono text-[10px]">
-                +{detection.verhoeffSkippedCount} Verhoeff
-              </span>
-            )}
             {detection.rejectedCandidates.length > 0 &&
               (showSkippedList ? (
                 <ChevronUp className="h-3.5 w-3.5" />

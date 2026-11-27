@@ -1,10 +1,12 @@
 import { useMemo, useRef, useState } from 'react';
 import {
   ArrowLeftRight,
-  CheckCircle2,
+  Check,
+  Copy,
   Eye,
   FileCode2,
   Info,
+  Pencil,
   ShieldCheck,
   Table2,
 } from 'lucide-react';
@@ -20,10 +22,15 @@ import type {
 
 interface DiffViewerProps {
   rawText: string;
+  onRawTextChange: (next: string) => void;
   detection: DetectionResult;
   segments: RedactedSegment[];
   isCsvMode: boolean;
+  onToggleCsvMode: (next: boolean) => void;
   csvResult: CsvSanitizationResult | null;
+  onCopyOutput: () => void;
+  copied: boolean;
+  hasOutput: boolean;
 }
 
 type InspectedItem =
@@ -109,12 +116,18 @@ function buildOriginalTokens(
 
 export function DiffViewer({
   rawText,
+  onRawTextChange,
   detection,
   segments,
   isCsvMode,
+  onToggleCsvMode,
   csvResult,
+  onCopyOutput,
+  copied,
+  hasOutput,
 }: DiffViewerProps) {
   const [viewMode, setViewMode] = useState<'diff' | 'table'>('diff');
+  const [leftTab, setLeftTab] = useState<'edit' | 'inspect'>('edit');
   const [inspected, setInspected] = useState<InspectedItem | null>(null);
   const [showOriginalInTable, setShowOriginalInTable] = useState(false);
 
@@ -148,9 +161,9 @@ export function DiffViewer({
   const activeViewMode = isCsvMode ? viewMode : 'diff';
 
   return (
-    <section className="rounded-2xl border border-slate-800/90 bg-slate-900/70 shadow-xl shadow-black/30">
+    <section className="rounded-2xl border border-[#1E293B] bg-[#05080F] shadow-xl shadow-black/40">
       {/* Diff Toolbar & Span Inspector */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#1E293B] px-4 py-3">
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-300">
             <ArrowLeftRight className="h-4 w-4 text-cyan-400" />
@@ -320,18 +333,62 @@ export function DiffViewer({
         </div>
       ) : (
         <div className="grid divide-y divide-[#1E293B] lg:grid-cols-2 lg:divide-x lg:divide-y-0">
-          {/* Left Pane: Original with Highlighted PII */}
+          {/* Left Pane: Input (Edit or Inspect PII) */}
           <div className="flex flex-col bg-[#05080F]">
-            <div className="flex items-center justify-between border-b border-[#1E293B] bg-[#090D16]/80 px-4 py-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-              <span>Original Input · Detected PII</span>
-              <span className="font-mono text-slate-500">
-                {detection.totalDetected} PII · {detection.rejectedCandidates.length} Skipped
-              </span>
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1E293B] bg-[#090D16] px-4 py-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+              <div className="flex items-center gap-2">
+                <span>Your Input</span>
+                <div className="inline-flex rounded-md border border-[#1E293B] bg-[#05080F] p-0.5 text-[10px] normal-case">
+                  <button
+                    type="button"
+                    onClick={() => setLeftTab('edit')}
+                    className={`flex items-center gap-1 rounded px-2 py-0.5 font-medium transition ${
+                      leftTab === 'edit'
+                        ? 'bg-[#00E5FF]/15 text-[#00E5FF]'
+                        : 'text-slate-400 hover:text-slate-200'
+                    }`}
+                  >
+                    <Pencil className="h-3 w-3" />
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setLeftTab('inspect')}
+                    className={`flex items-center gap-1 rounded px-2 py-0.5 font-medium transition ${
+                      leftTab === 'inspect'
+                        ? 'bg-[#8B5CF6]/20 text-violet-300'
+                        : 'text-slate-400 hover:text-slate-200'
+                    }`}
+                  >
+                    <Eye className="h-3 w-3" />
+                    Highlight PII ({detection.totalDetected})
+                  </button>
+                </div>
+              </div>
+              <label className="flex cursor-pointer items-center gap-1.5 text-[11px] font-medium normal-case text-slate-400">
+                <input
+                  type="checkbox"
+                  checked={isCsvMode}
+                  onChange={(e) => onToggleCsvMode(e.target.checked)}
+                  className="h-3.5 w-3.5 rounded border-slate-700 bg-[#05080F] text-emerald-400"
+                />
+                <span>CSV mode</span>
+              </label>
             </div>
+            {leftTab === 'edit' ? (
+              <textarea
+                id="raw-input-textarea"
+                value={rawText}
+                onChange={(e) => onRawTextChange(e.target.value)}
+                spellCheck={false}
+                placeholder="Paste raw logs, customer CSV, KYC records, or clinical notes here..."
+                className="h-[400px] w-full resize-none bg-[#05080F] p-4 font-mono text-[13px] leading-6 text-[#E2E8F0] outline-none placeholder:text-slate-600 focus:ring-1 focus:ring-inset focus:ring-[#00E5FF]/40"
+              />
+            ) : (
             <div
               ref={leftScrollRef}
               onScroll={() => handleSyncScroll('left')}
-              className="h-[380px] overflow-auto p-4 font-mono text-[13px] leading-6 whitespace-pre-wrap break-words text-slate-300"
+              className="h-[400px] overflow-auto p-4 font-mono text-[13px] leading-6 whitespace-pre-wrap break-words text-[#E2E8F0]"
             >
               {rawText.length === 0 ? (
                 <span className="text-slate-500 italic">
@@ -402,24 +459,39 @@ export function DiffViewer({
                 })
               )}
             </div>
+            )}
           </div>
 
           {/* Right Pane: Sanitized Output */}
           <div className="flex flex-col bg-[#05080F]">
-            <div className="flex items-center justify-between border-b border-[#1E293B] bg-[#090D16]/80 px-4 py-2 text-[11px] font-semibold uppercase tracking-wider text-emerald-400">
+            <div className="flex items-center justify-between border-b border-[#1E293B] bg-[#090D16] px-4 py-2 text-[11px] font-semibold uppercase tracking-wider text-[#00E5FF]">
               <span className="flex items-center gap-1.5">
                 <ShieldCheck className="h-3.5 w-3.5" />
-                Sanitized Output · AI-Safe
+                Safe Output · Ready to Share
               </span>
-              <span className="flex items-center gap-1 font-mono text-[10px] text-emerald-300/80">
-                <CheckCircle2 className="h-3 w-3" />
-                Synced Scroll
-              </span>
+              <button
+                type="button"
+                disabled={!hasOutput}
+                onClick={onCopyOutput}
+                className="flex items-center gap-1 rounded-md bg-[#00E5FF] px-2.5 py-1 text-[10px] font-bold normal-case text-[#090D16] shadow-[0_0_10px_rgba(0,229,255,0.3)] transition hover:bg-[#33ECFF] disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
+              >
+                {copied ? (
+                  <>
+                    <Check className="h-3 w-3" />
+                    Copied!
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-3 w-3" />
+                    Copy
+                  </>
+                )}
+              </button>
             </div>
             <div
               ref={rightScrollRef}
               onScroll={() => handleSyncScroll('right')}
-              className="h-[380px] overflow-auto p-4 font-mono text-[13px] leading-6 whitespace-pre-wrap break-words text-slate-200"
+              className="h-[400px] overflow-auto p-4 font-mono text-[13px] leading-6 whitespace-pre-wrap break-words text-[#E2E8F0]"
             >
               {rawText.length === 0 ? (
                 <span className="text-slate-500 italic">

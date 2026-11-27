@@ -3,8 +3,6 @@ import {
   Check,
   Copy,
   Download,
-  FileSpreadsheet,
-  FileText,
   Sparkles,
   Trash2,
   Upload,
@@ -25,7 +23,6 @@ interface ControlsBarProps {
   copied: boolean;
   onDownloadOutput: () => void;
   isCsvMode: boolean;
-  activeFilename: string;
   hasOutput: boolean;
 }
 
@@ -64,7 +61,6 @@ export function ControlsBar({
   copied,
   onDownloadOutput,
   isCsvMode,
-  activeFilename,
   hasOutput,
 }: ControlsBarProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -83,15 +79,15 @@ export function ControlsBar({
   };
 
   return (
-    <section className="rounded-2xl border border-slate-800/90 bg-slate-900/70 p-4 shadow-xl shadow-black/30">
+    <section className="rounded-2xl border border-[#1E293B] bg-[#05080F] p-4 shadow-xl shadow-black/40">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         {/* Redaction Mode Selector */}
         <div className="flex flex-wrap items-center gap-3">
           <div>
             <span className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-              Redaction Strategy
+              Masking Mode
             </span>
-            <div className="inline-flex rounded-xl border border-slate-800 bg-slate-950/80 p-1">
+            <div className="inline-flex rounded-xl border border-slate-800 bg-[#05080F] p-1">
               {MODE_OPTIONS.map((opt) => {
                 const active = mode === opt.id;
                 return (
@@ -139,8 +135,8 @@ export function ControlsBar({
               htmlFor="sample-preset-select"
               className="mb-1.5 flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400"
             >
-              <Sparkles className="h-3 w-3 text-cyan-400" />
-              1-Click Sample Loader
+              <Sparkles className="h-3 w-3 text-[#00E5FF]" />
+              Load Example
             </label>
             <select
               id="sample-preset-select"
@@ -193,24 +189,12 @@ export function ControlsBar({
               }`}
               title="Upload or drag-and-drop a .txt or .csv file (stays 100% in browser memory)"
             >
-              <Upload className="h-3.5 w-3.5 text-cyan-400" />
-              <span>Upload / Drop .txt .csv</span>
+              <Upload className="h-3.5 w-3.5 text-[#00E5FF]" />
+              <span>Upload File</span>
             </button>
           </div>
 
-          {/* Active Format Pill */}
-          <div className="flex h-9 items-center gap-1.5 rounded-lg border border-slate-800 bg-slate-950/60 px-2.5 text-xs text-slate-400">
-            {isCsvMode ? (
-              <FileSpreadsheet className="h-3.5 w-3.5 text-emerald-400" />
-            ) : (
-              <FileText className="h-3.5 w-3.5 text-cyan-400" />
-            )}
-            <span className="max-w-[130px] truncate font-mono text-[11px] text-slate-300">
-              {activeFilename}
-            </span>
-          </div>
-
-          {/* Copy AI-Safe Text (AAA contrast: #090D16 on #00E5FF) */}
+          {/* Copy Safe Text (AAA contrast: #090D16 on #00E5FF) */}
           <button
             type="button"
             disabled={!hasOutput}
@@ -220,12 +204,12 @@ export function ControlsBar({
             {copied ? (
               <>
                 <Check className="h-3.5 w-3.5 text-[#090D16]" />
-                Copied AI-Safe!
+                Copied!
               </>
             ) : (
               <>
                 <Copy className="h-3.5 w-3.5" />
-                Copy AI-Safe Text
+                Copy Safe Text
               </>
             )}
           </button>

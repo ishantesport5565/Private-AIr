@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Lock, Terminal } from 'lucide-react';
+import { Lock } from 'lucide-react';
 import { AuditBar } from './components/AuditBar';
 import { ControlsBar } from './components/ControlsBar';
 import { DiffViewer } from './components/DiffViewer';
@@ -159,6 +159,27 @@ export function App() {
       />
 
       <main className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-5 sm:px-6">
+        {/* Simple 3-step guide */}
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#1E293B] bg-[#05080F]/90 px-4 py-2 text-xs text-slate-300">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+            <span className="font-semibold text-[#00E5FF]">Quick Start:</span>
+            <span>
+              <strong className="text-[#E2E8F0]">1.</strong> Paste text or upload a file
+            </span>
+            <span className="text-slate-600">→</span>
+            <span>
+              <strong className="text-[#E2E8F0]">2.</strong> Pick a masking mode
+            </span>
+            <span className="text-slate-600">→</span>
+            <span>
+              <strong className="text-[#E2E8F0]">3.</strong> Copy or download safe output
+            </span>
+          </div>
+          <span className="text-[11px] text-emerald-400">
+            100% offline in your browser
+          </span>
+        </div>
+
         <ControlsBar
           mode={mode}
           onModeChange={setMode}
@@ -172,59 +193,25 @@ export function App() {
           copied={copied}
           onDownloadOutput={handleDownloadOutput}
           isCsvMode={isCsvMode}
-          activeFilename={activeFilename}
           hasOutput={activeOutputText.length > 0}
         />
-
-        {/* Raw Input Paste Box */}
-        <section className="rounded-2xl border border-slate-800/90 bg-slate-900/70 p-3.5 shadow-xl shadow-black/30">
-          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-            <label
-              htmlFor="raw-input-textarea"
-              className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-300"
-            >
-              <Terminal className="h-3.5 w-3.5 text-cyan-400" />
-              Raw Sensitive Input (Paste Logs, KYC Docs, or CSV)
-            </label>
-            <div className="flex items-center gap-3 text-[11px] text-slate-400">
-              <label className="flex cursor-pointer items-center gap-1.5">
-                <input
-                  type="checkbox"
-                  checked={isCsvMode}
-                  onChange={(e) => setIsCsvMode(e.target.checked)}
-                  className="h-3.5 w-3.5 rounded border-slate-700 bg-slate-950 text-emerald-400"
-                />
-                <span>Parse as RFC-4180 CSV</span>
-              </label>
-              <span className="font-mono text-slate-500">
-                {rawText.length.toLocaleString()} chars ·{' '}
-                {rawText ? rawText.split(/\r?\n/).length : 0} lines
-              </span>
-            </div>
-          </div>
-
-          <textarea
-            id="raw-input-textarea"
-            value={rawText}
-            onChange={(e) => {
-              setRawText(e.target.value);
-              if (selectedPresetId) setSelectedPresetId('');
-            }}
-            rows={5}
-            spellCheck={false}
-            placeholder="Paste raw production logs, customer CSV, KYC records, or clinical notes here..."
-            className="w-full resize-y rounded-xl border border-[#1E293B] bg-[#05080F] p-3 font-mono text-xs leading-5 text-[#E2E8F0] outline-none transition placeholder:text-slate-600 focus:border-[#00E5FF]/60"
-          />
-        </section>
 
         <AuditBar detection={activeDetection} risk={activeRisk} />
 
         <DiffViewer
           rawText={rawText}
+          onRawTextChange={(next) => {
+            setRawText(next);
+            if (selectedPresetId) setSelectedPresetId('');
+          }}
+          isCsvMode={isCsvMode}
+          onToggleCsvMode={setIsCsvMode}
           detection={rawDetection}
           segments={rawRedaction.segments}
-          isCsvMode={isCsvMode}
           csvResult={csvResult}
+          onCopyOutput={handleCopyOutput}
+          copied={copied}
+          hasOutput={activeOutputText.length > 0}
         />
 
         {mode === 'pseudonymize' && (
