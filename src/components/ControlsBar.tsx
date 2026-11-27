@@ -3,6 +3,7 @@ import {
   Check,
   Copy,
   Download,
+  FileCheck2,
   Sparkles,
   Trash2,
   Upload,
@@ -22,6 +23,7 @@ interface ControlsBarProps {
   onCopyOutput: () => void;
   copied: boolean;
   onDownloadOutput: () => void;
+  onDownloadAuditReport: () => void;
   isCsvMode: boolean;
   hasOutput: boolean;
 }
@@ -60,6 +62,7 @@ export function ControlsBar({
   onCopyOutput,
   copied,
   onDownloadOutput,
+  onDownloadAuditReport,
   isCsvMode,
   hasOutput,
 }: ControlsBarProps) {
@@ -229,6 +232,18 @@ export function ControlsBar({
           >
             <Download className="h-3.5 w-3.5" />
             <span>Download {isCsvMode ? '.csv' : '.txt'}</span>
+          </button>
+
+          {/* Export PII-Free Compliance Audit Report */}
+          <button
+            type="button"
+            disabled={!hasOutput}
+            onClick={onDownloadAuditReport}
+            className="pill-btn flex h-9 items-center gap-1.5 border border-[#8b5cf6]/45 bg-[#8b5cf6]/15 px-3.5 text-xs font-semibold text-[#a78bfa] hover:bg-[#8b5cf6]/25 disabled:cursor-not-allowed disabled:opacity-40"
+            title="Download a PII-free security & compliance audit summary (JSON)"
+          >
+            <FileCheck2 className="h-3.5 w-3.5" />
+            <span>Audit Report</span>
           </button>
 
           <button

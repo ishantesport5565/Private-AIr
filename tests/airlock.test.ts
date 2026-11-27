@@ -237,4 +237,25 @@ describe('CSV Handler & Sample Presets', () => {
     expect(csvRes.rows[0][2].sanitized).toBe('aarav.sharma@indipay.in');
     expect(csvRes.aggregatedDetection.counts.EMAIL).toBe(0);
   });
+
+  it('detects and masks real-world cybersecurity secrets, JWTs, and DB credentials', () => {
+    const ghToken = 'ghp_' + 'a1B2c3D4e5F6'.repeat(3);
+    const awsKey = 'AKIA' + 'IOSFODNN7EXAMPLE';
+    const jwt =
+      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.dozjgNryP4J3jVmNHl0w5N_XgL0n3I9PlFUP0THsR8U';
+    const dbUri = 'postgres://admin:S3cr3tP@ss@db.internal:5432/prod';
+    const text = `Token=${ghToken}\nAWS=${awsKey}\nAuthorization: Bearer ${jwt}\nDB=${dbUri}`;
+
+    const res = redactText(text, { mode: 'partial' });
+    expect(res.detection.counts.SECRET).toBe(4);
+    expect(res.detection.counts.EMAIL).toBe(0);
+    expect(res.risk.frameworks).toContain('SOC 2 / ISO 27001');
+    expect(res.sanitizedText).toContain('postgres://***:***@db.internal:5432/prod');
+    expect(res.sanitizedText).not.toContain('S3cr3tP@ss');
+    expect(res.sanitizedText).not.toContain(ghToken);
+
+    const pseudo = redactText(text, { mode: 'pseudonymize' });
+    expect(pseudo.sanitizedText).toContain('SECRET_01');
+    expect(pseudo.sanitizedText).toContain('SECRET_04');
+  });
 });

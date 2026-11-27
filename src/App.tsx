@@ -201,6 +201,33 @@ export function App() {
     );
   };
 
+  const handleDownloadAuditReport = () => {
+    const base = activeFilename.replace(/\.(txt|csv|log)$/i, '') || 'sanitized';
+    const report = {
+      tool: 'AirlockPII v1.0 (100% Client-Side)',
+      generatedAt: new Date().toISOString(),
+      sourceFile: activeFilename,
+      redactionMode: mode,
+      totalItemsMasked: activeDetection.totalDetected,
+      countsByCategory: activeDetection.counts,
+      falsePositivesPreserved: {
+        luhnSkippedCount: activeDetection.luhnSkippedCount,
+        verhoeffSkippedCount: activeDetection.verhoeffSkippedCount,
+      },
+      privacyRisk: activeRisk,
+      zeroNetworkAirlock: {
+        externalRequestsAttempted: telemetry.externalRequestsBlockedOrAttempted,
+        bytesSentExternally: telemetry.bytesSentExternally,
+      },
+      note: 'This audit report contains zero raw PII or secret values.',
+    };
+    downloadClientBlob(
+      JSON.stringify(report, null, 2),
+      `${base}.audit-report.json`,
+      'application/json;charset=utf-8',
+    );
+  };
+
   const handleLaunchSanitizer = () => {
     const workbench = document.getElementById('workbench');
     workbench?.scrollIntoView({ behavior: 'smooth' });
@@ -356,6 +383,7 @@ export function App() {
               onCopyOutput={handleCopyOutput}
               copied={copied}
               onDownloadOutput={handleDownloadOutput}
+              onDownloadAuditReport={handleDownloadAuditReport}
               isCsvMode={isCsvMode}
               hasOutput={activeOutputText.length > 0}
             />

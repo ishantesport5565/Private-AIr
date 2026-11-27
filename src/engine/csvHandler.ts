@@ -146,6 +146,7 @@ export function sanitizeCsv(
         matches: [],
         rejectedCandidates: [],
         counts: {
+          SECRET: 0,
           CREDIT_CARD: 0,
           AADHAAR: 0,
           PAN: 0,
@@ -167,6 +168,7 @@ export function sanitizeCsv(
   const pseudonymState = createPseudonymizerState();
 
   const counts: Record<PiiCategory, number> = {
+    SECRET: 0,
     CREDIT_CARD: 0,
     AADHAAR: 0,
     PAN: 0,

@@ -15,6 +15,7 @@ import type {
 } from './types';
 
 export const CATEGORY_PRIORITY: Record<PiiCategory, number> = {
+  SECRET: 7,
   CREDIT_CARD: 6,
   AADHAAR: 5,
   PAN: 4,
@@ -22,6 +23,42 @@ export const CATEGORY_PRIORITY: Record<PiiCategory, number> = {
   IP: 2,
   PHONE: 1,
 };
+
+const SECRET_PATTERNS: { regex: RegExp; label: string }[] = [
+  {
+    regex:
+      /-----BEGIN (?:RSA |EC |DSA |OPENSSH |PGP )?PRIVATE KEY-----[\s\S]*?-----END (?:RSA |EC |DSA |OPENSSH |PGP )?PRIVATE KEY-----/g,
+    label: 'Private key PEM block',
+  },
+  {
+    regex:
+      /(?<![A-Za-z0-9_-])eyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}(?![A-Za-z0-9_-])/g,
+    label: 'JWT authentication token',
+  },
+  {
+    regex: /\b(?:postgres(?:ql)?|mysql|mongodb(?:\+srv)?|redis|amqp):\/\/[^\s:@]+:[^\s@]+@[^\s"']+/gi,
+    label: 'Database URI with embedded credentials',
+  },
+  {
+    regex: /(?<![A-Z0-9])AKIA[0-9A-Z]{16}(?![A-Z0-9])/g,
+    label: 'AWS Access Key ID',
+  },
+  {
+    regex:
+      /(?<![A-Za-z0-9_])(?:(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{22,})(?![A-Za-z0-9_])/g,
+    label: 'GitHub personal access token',
+  },
+  {
+    regex:
+      /(?<![A-Za-z0-9_-])(?:sk_(?:live|test)_[A-Za-z0-9]{16,}|pk_(?:live|test)_[A-Za-z0-9]{16,}|sk-(?:proj-)?[A-Za-z0-9_-]{20,}|AIza[0-9A-Za-z_-]{35})(?![A-Za-z0-9_-])/g,
+    label: 'Cloud / Payment / AI API key',
+  },
+  {
+    regex:
+      /(?<=\bBearer\s+)[A-Za-z0-9._~+/=-]{16,}(?![A-Za-z0-9._~+/=-])/gi,
+    label: 'HTTP Bearer token',
+  },
+];
 
 const CARD_CANDIDATE_REGEX =
   /(?<![+\w-])(?<!\d\.)\d(?:[ -]?\d){12,18}(?![\w-])(?!(?:\.\d))/g;
@@ -69,6 +106,7 @@ function spansOverlap(
 
 function emptyCounts(): Record<PiiCategory, number> {
   return {
+    SECRET: 0,
     CREDIT_CARD: 0,
     AADHAAR: 0,
     PAN: 0,
@@ -93,6 +131,25 @@ export function detectPii(text: string): DetectionResult {
   const candidates: PiiMatch[] = [];
   const rejectedCandidates: RejectedCandidate[] = [];
   let seq = 0;
+
+  // 0. Secrets, API Keys, JWTs, Private Keys & DB Credentials
+  for (const { regex, label } of SECRET_PATTERNS) {
+    for (const m of text.matchAll(regex)) {
+      const raw = m[0];
+      const start = m.index ?? 0;
+      const end = start + raw.length;
+      candidates.push({
+        id: `m_${++seq}`,
+        category: 'SECRET',
+        start,
+        end,
+        raw,
+        normalized: raw.trim(),
+        validationNote: `${label} detected`,
+        meta: { secretKind: label },
+      });
+    }
+  }
 
   // 1. Credit Cards (13-19 digits, Luhn validated)
   for (const m of text.matchAll(CARD_CANDIDATE_REGEX)) {

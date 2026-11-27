@@ -73,4 +73,18 @@ CUST-101,"Sharma, Aarav",aarav.sharma@indipay.in,+91 98765 43210,ABCDE1234F,4928
 CUST-102,"Patel, Diya",diya.patel@indipay.in,9820145678,BNZPM2501F,7382-9104-5610,5425 2334 3010 9903,8472910485729104,10.0.4.212,"Address: 42 MG Road, Bengaluru"
 CUST-103,"Sharma, Aarav",aarav.sharma@indipay.in,+91-9876543210,ABCDE1234F,0123 4567 8901,4532015578123454,1122334455667789,2001:db8::1,"Duplicate ticket; invalid Aadhaar 0123... ignored"`,
   },
+  {
+    id: 'security-incident-secrets',
+    label: '5. Security Incident & .env',
+    description:
+      'API keys, JWT Bearer token, DB connection URI with password, AWS key, IPs, and emails',
+    format: 'txt',
+    filename: 'incident-env-dump.log.txt',
+    content: `[2026-11-27T14:05:11Z] ERROR deploy.worker: Crash dump from host 10.42.19.88 (on-call: secops@acme-cloud.io)
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyXzQ0MSIsInJvbGUiOiJhZG1pbiJ9.dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk
+DATABASE_URL=postgres://app_admin:MockPass99!@db.internal:5432/prod_ledger
+AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE
+STRIPE_TEST_KEY=sk_test_51MockDemoKeyForAirlockTest987654
+[2026-11-27T14:05:12Z] WARN  billing.hook: Retry card 4532-0155-7812-3454 (trace ID 9988-7766-5544-3321)`,
+  },
 ];

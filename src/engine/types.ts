@@ -1,4 +1,5 @@
 export type PiiCategory =
+  | 'SECRET'
   | 'CREDIT_CARD'
   | 'AADHAAR'
   | 'PAN'
@@ -51,7 +52,11 @@ export interface PseudonymEntry {
   occurrences: number;
 }
 
-export type ComplianceFramework = 'PCI-DSS' | 'India DPDP Act' | 'GDPR';
+export type ComplianceFramework =
+  | 'SOC 2 / ISO 27001'
+  | 'PCI-DSS'
+  | 'India DPDP Act'
+  | 'GDPR';
 
 export interface RiskSummary {
   score: number;

@@ -44,6 +44,7 @@ export function filterDetectionByCategories(
 }
 
 const TYPED_BLOCK_LABELS: Record<PiiCategory, string> = {
+  SECRET: '[REDACTED_SECRET]',
   CREDIT_CARD: '[REDACTED_CARD]',
   AADHAAR: '[REDACTED_AADHAAR]',
   PAN: '[REDACTED_PAN]',
@@ -53,6 +54,7 @@ const TYPED_BLOCK_LABELS: Record<PiiCategory, string> = {
 };
 
 const PSEUDONYM_PREFIX: Record<PiiCategory, string> = {
+  SECRET: 'SECRET',
   EMAIL: 'USER',
   CREDIT_CARD: 'CARD',
   PAN: 'PAN',
@@ -70,6 +72,7 @@ export function createPseudonymizerState(): PseudonymizerState {
   return {
     map: new Map(),
     counters: {
+      SECRET: 0,
       CREDIT_CARD: 0,
       AADHAAR: 0,
       PAN: 0,
@@ -149,6 +152,21 @@ function partialMaskValue(match: PiiMatch): string {
       const maskedLen = Math.max(4, digits.length - 4);
       return `${'X'.repeat(maskedLen)}${last4}`;
     }
+    case 'SECRET': {
+      if (match.raw.startsWith('-----BEGIN')) {
+        return '-----BEGIN PRIVATE KEY-----[MASKED]-----END PRIVATE KEY-----';
+      }
+      const dbMatch = /^([a-zA-Z0-9+]+:\/\/)([^:@\s]+):(.+)@([^@\s]+)$/.exec(
+        match.raw,
+      );
+      if (dbMatch) {
+        return `${dbMatch[1]}***:***@${dbMatch[4]}`;
+      }
+      if (match.raw.length <= 10) {
+        return '••••••••';
+      }
+      return `${match.raw.slice(0, 4)}••••••••${match.raw.slice(-4)}`;
+    }
     case 'IP': {
       if (match.meta?.version === 'IPv6' || match.raw.includes(':')) {
         const parts = match.raw.split(':').filter(Boolean);
@@ -188,6 +206,7 @@ export function computeRiskSummary(counts: Record<PiiCategory, number>): RiskSum
     count > 0 ? base + Math.min(count - 1, 4) * extra : 0;
 
   const rawScore =
+    scoreCategory(counts.SECRET, 34, 8) +
     scoreCategory(counts.CREDIT_CARD, 28, 7) +
     scoreCategory(counts.AADHAAR, 26, 7) +
     scoreCategory(counts.PAN, 20, 5) +
@@ -202,6 +221,9 @@ export function computeRiskSummary(counts: Record<PiiCategory, number>): RiskSum
   else if (score >= 30) level = 'MODERATE';
 
   const frameworks: ComplianceFramework[] = [];
+  if (counts.SECRET > 0) {
+    frameworks.push('SOC 2 / ISO 27001');
+  }
   if (counts.CREDIT_CARD > 0) {
     frameworks.push('PCI-DSS');
   }

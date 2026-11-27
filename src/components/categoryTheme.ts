@@ -13,6 +13,7 @@ export interface CategoryTheme {
 }
 
 export const CATEGORY_ORDER: PiiCategory[] = [
+  'SECRET',
   'CREDIT_CARD',
   'AADHAAR',
   'PAN',
@@ -22,6 +23,18 @@ export const CATEGORY_ORDER: PiiCategory[] = [
 ];
 
 export const CATEGORY_THEME: Record<PiiCategory, CategoryTheme> = {
+  SECRET: {
+    label: 'API Key / Secret',
+    shortLabel: 'Secret',
+    chipBg: 'bg-[#8b5cf6]/15',
+    chipText: 'text-[#a78bfa]',
+    chipBorder: 'border-[#8b5cf6]/45',
+    highlightBg: 'bg-[#8b5cf6]/20 hover:bg-[#8b5cf6]/30',
+    highlightBorder: 'border-[#8b5cf6]/65',
+    redactedBg:
+      'bg-[var(--bg-card-solid)] text-[#a78bfa] border-[#8b5cf6]/55',
+    dotColor: 'bg-[#8b5cf6]',
+  },
   CREDIT_CARD: {
     label: 'Credit Card',
     shortLabel: 'Card',
