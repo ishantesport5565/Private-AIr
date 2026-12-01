@@ -1,16 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowDownRight, BookOpen, Lock, ShieldCheck } from 'lucide-react';
+import { ChevronDown, ChevronUp, Lock } from 'lucide-react';
 import { AirlockLabSection } from './components/AirlockLabSection';
 import { AuditBar } from './components/AuditBar';
 import { ControlsBar } from './components/ControlsBar';
 import { DiffViewer } from './components/DiffViewer';
 import { Header } from './components/Header';
 import { HowToUseModal } from './components/HowToUseModal';
-import { MarqueeBanner } from './components/MarqueeBanner';
 import { ParticleField } from './components/ParticleField';
 import { PromptLogModal } from './components/PromptLogModal';
 import { PseudonymTable } from './components/PseudonymTable';
-import { StatusPulseBadge } from './components/StatusPulseBadge';
 import { ValidatorGrid } from './components/ValidatorGrid';
 import { sanitizeCsv } from './engine/csvHandler';
 import { detectPii } from './engine/detector';
@@ -57,6 +55,7 @@ export function App() {
   const [copied, setCopied] = useState<boolean>(false);
   const [howToUseOpen, setHowToUseOpen] = useState<boolean>(false);
   const [promptLogOpen, setPromptLogOpen] = useState<boolean>(false);
+  const [showDetailsPanels, setShowDetailsPanels] = useState<boolean>(false);
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
     try {
       return localStorage.getItem('airlock-theme') === 'light' ? 'light' : 'dark';
@@ -267,151 +266,18 @@ export function App() {
           onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
         />
 
-        {/* Friendly, Clear Hero Section */}
-        <section
-          id="hero"
-          className="mx-auto flex w-full max-w-7xl flex-col justify-center px-4 pt-8 pb-6 sm:px-8"
-        >
-          <div className="max-w-4xl">
-            <StatusPulseBadge />
-
-            <h1
-              className={`font-display mt-4 bg-gradient-to-b bg-clip-text text-[clamp(2.2rem,5.5vw,4.25rem)] font-black leading-[1.02] tracking-tight text-transparent ${
-                theme === 'dark'
-                  ? 'from-white via-white/95 to-white/45'
-                  : 'from-slate-950 via-slate-800 to-slate-500'
-              }`}
-            >
-              Hide Sensitive Info Before You Share
-            </h1>
-
-            <p className="mt-4 max-w-2xl text-base font-light leading-relaxed text-[var(--text-muted)] sm:text-lg">
-              Paste any text, chat, or spreadsheet below. We automatically hide{' '}
-              <strong className="font-semibold text-[var(--text-primary)]">
-                credit cards, emails, phone numbers, Aadhaar, and PAN
-              </strong>{' '}
-              right inside your browser —{' '}
-              <strong className="font-semibold text-emerald-400">
-                nothing is ever uploaded
-              </strong>
-              .
-            </p>
-
-            {/* Hero Pill CTAs + Live Status Pill */}
-            <div className="mt-6 flex flex-wrap items-center gap-3.5">
-              <button
-                type="button"
-                onClick={handleLaunchSanitizer}
-                className={`pill-btn inline-flex items-center gap-2 px-6 py-3 text-sm font-bold ${
-                  theme === 'dark'
-                    ? 'bg-[#00f3ff] text-[#050505] shadow-[0_0_18px_rgba(0,243,255,0.28)] hover:bg-[#47f6ff]'
-                    : 'bg-[#0f172a] text-white hover:bg-[#0284c7]'
-                }`}
-              >
-                <span>Start Hiding Info</span>
-                <ArrowDownRight className="h-4 w-4" />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setHowToUseOpen(true)}
-                className="pill-btn inline-flex items-center gap-2 border border-[var(--border-subtle)] bg-[var(--bg-card)] px-5 py-3 text-sm font-semibold text-[var(--text-primary)] backdrop-blur-md hover:border-[#00f3ff]/60 hover:text-[var(--accent-cyan)]"
-              >
-                <BookOpen className="h-4 w-4 text-[var(--accent-cyan)]" />
-                <span>How to Use (30s Guide)</span>
-              </button>
-
-              <a
-                href="#airlock-lab"
-                className="pill-btn inline-flex items-center gap-2 border border-[var(--border-subtle)] bg-[var(--bg-card)] px-5 py-3 text-sm font-semibold text-[var(--text-primary)] backdrop-blur-md hover:border-[#00f3ff]/60 hover:text-[var(--accent-cyan)]"
-              >
-                <ShieldCheck className="h-4 w-4 text-[var(--accent-cyan)]" />
-                <span>How It Keeps Data Private</span>
-              </a>
-
-              <div className="flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-card)] px-4 py-2 font-mono text-xs text-[var(--text-muted)] backdrop-blur-md">
-                <span className="text-[var(--accent-cyan)]">READY:</span>
-                <span>{activeDetection.totalDetected} items hidden</span>
-                <span className="opacity-40">·</span>
-                <span className="text-emerald-400">
-                  {telemetry.bytesSentExternally}B uploaded
-                </span>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Infinite Capability Marquee */}
-        <MarqueeBanner />
-
-        {/* Primary Interactive Sanitization Workbench */}
-        <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-5 px-4 py-10 sm:px-8">
-          <div id="workbench" className="scroll-mt-24 flex flex-col gap-4">
-            <div className="flex flex-wrap items-end justify-between gap-3">
-              <div>
-                <span className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent-cyan)]">
-                  3 SIMPLE STEPS
-                </span>
-                <h2 className="font-display mt-1 text-2xl font-black tracking-tight text-[var(--text-primary)] sm:text-3xl">
-                  Paste, Hide, and Copy Safely
-                </h2>
-              </div>
-              <span className="font-mono text-xs text-[var(--text-muted)]">
-                Active file: <strong className="text-[var(--text-primary)]">{activeFilename}</strong>
+        {/* Immediate, Zero-Fuss Workbench */}
+        <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-3.5 px-4 py-5 sm:px-6">
+          <div id="workbench" className="scroll-mt-20 flex flex-col gap-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs text-[var(--text-muted)] sm:text-sm">
+                Paste text or drop a file below — PrivateAir hides sensitive info inside your browser with{' '}
+                <strong className="font-semibold text-emerald-500">0 uploads</strong>.
+              </p>
+              <span className="font-mono text-[11px] text-[var(--text-muted)]">
+                File: <strong className="text-[var(--text-primary)]">{activeFilename}</strong>
               </span>
             </div>
-
-            {/* Distinct Dark SOC vs Light Cyber Blueprint UX Guide */}
-            {theme === 'dark' ? (
-              <div className="glass-card flex flex-wrap items-center justify-between gap-2 rounded-full px-5 py-2.5 text-xs text-[var(--text-muted)]">
-                <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-                  <span className="font-mono font-semibold text-[#00f3ff]">
-                    01_SOC_FLOW:
-                  </span>
-                  <span>
-                    <strong className="text-[var(--text-primary)]">1.</strong> Paste text, pick an example, or upload a file
-                  </span>
-                  <span className="opacity-50">→</span>
-                  <span>
-                    <strong className="text-[var(--text-primary)]">2.</strong> Pick how to hide info (or click tags to skip)
-                  </span>
-                  <span className="opacity-50">→</span>
-                  <span>
-                    <strong className="text-[var(--text-primary)]">3.</strong> Click Copy Safe Text or download
-                  </span>
-                </div>
-                <span className="font-mono text-[11px] text-[#00ff9c]">
-                  PRIVATEAIR: 100% OFFLINE
-                </span>
-              </div>
-            ) : (
-              <div className="grid gap-3 sm:grid-cols-3">
-                <div className="glass-card flex items-center gap-3 rounded-2xl px-4 py-2.5 text-xs">
-                  <span className="rounded-full bg-[#0284c7] px-2.5 py-0.5 font-mono text-[11px] font-bold text-white">
-                    1
-                  </span>
-                  <span className="font-medium text-[var(--text-primary)]">
-                    Paste text, pick an example, or upload a file
-                  </span>
-                </div>
-                <div className="glass-card flex items-center gap-3 rounded-2xl px-4 py-2.5 text-xs">
-                  <span className="rounded-full bg-[#059669] px-2.5 py-0.5 font-mono text-[11px] font-bold text-white">
-                    2
-                  </span>
-                  <span className="font-medium text-[var(--text-primary)]">
-                    Pick how to hide info (or click tags to skip)
-                  </span>
-                </div>
-                <div className="glass-card flex items-center gap-3 rounded-2xl px-4 py-2.5 text-xs">
-                  <span className="rounded-full bg-[#0f172a] px-2.5 py-0.5 font-mono text-[11px] font-bold text-white">
-                    3
-                  </span>
-                  <span className="font-medium text-[var(--text-primary)]">
-                    Click <strong>Copy Safe Text</strong> or download
-                  </span>
-                </div>
-              </div>
-            )}
 
             <ControlsBar
               mode={mode}
@@ -472,83 +338,48 @@ export function App() {
             )}
           </div>
 
-          {/* 3-Column 40px-Radius Engine Showcase Grid */}
-          <ValidatorGrid onLoadPreset={handleSelectPreset} />
+          {/* Optional Under-the-Hood Validators & Zero-Network Lab */}
+          <div className="pt-2">
+            <button
+              type="button"
+              onClick={() => setShowDetailsPanels((p) => !p)}
+              className="pill-btn inline-flex items-center gap-2 border border-[var(--border-subtle)] bg-[var(--bg-card)] px-4 py-2 text-xs font-medium text-[var(--text-muted)] hover:border-[#00f3ff]/50 hover:text-[var(--text-primary)]"
+            >
+              <span>
+                {showDetailsPanels
+                  ? 'Hide technical details & zero-network guard'
+                  : 'See how PrivateAir detects info & blocks uploads'}
+              </span>
+              {showDetailsPanels ? (
+                <ChevronUp className="h-3.5 w-3.5" />
+              ) : (
+                <ChevronDown className="h-3.5 w-3.5" />
+              )}
+            </button>
 
-          {/* Concentric Orbital Runtime Airlock Lab */}
-          <AirlockLabSection telemetry={telemetry} />
+            {showDetailsPanels && (
+              <div className="mt-4 space-y-6">
+                <ValidatorGrid onLoadPreset={handleSelectPreset} />
+                <AirlockLabSection telemetry={telemetry} />
+              </div>
+            )}
+          </div>
         </main>
 
-        {/* 4-Column Tech-Noir Footer */}
-        <footer className="mt-12 border-t border-[var(--border-subtle)] bg-[var(--bg-card)] backdrop-blur-md">
-          <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:grid-cols-2 sm:px-8 lg:grid-cols-4">
-            <div>
-              <div className="font-display text-lg font-black tracking-tight text-[var(--text-primary)]">
-                Private<span className="text-[var(--accent-cyan)]">Air</span>
-              </div>
-              <p className="mt-3 text-xs font-light leading-relaxed text-[var(--text-muted)]">
-                100% client-side data sanitization workbench running in volatile browser memory — zero API calls, zero telemetry, zero server persistence.
-              </p>
-              <div className="mt-4 inline-flex items-center gap-1.5 font-mono text-[11px] text-emerald-500">
-                <Lock className="h-3.5 w-3.5" />
-                <span>PRIVATEAIR: {telemetry.bytesSentExternally}B EGRESS</span>
-              </div>
-            </div>
-
-            <div>
-              <h3 className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[var(--text-primary)]">
-                Validators
-              </h3>
-              <ul className="mt-3 space-y-2 text-xs text-[var(--text-muted)]">
-                <li>Luhn Mod-10 (13–19 digits)</li>
-                <li>UIDAI Verhoeff Checksum</li>
-                <li>PAN 4th-Char Entity Map</li>
-                <li>RFC-4180 CSV &amp; IPv4/IPv6</li>
-              </ul>
-            </div>
-
-            <div>
-              <h3 className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[var(--text-primary)]">
-                Compliance
-              </h3>
-              <ul className="mt-3 space-y-2 text-xs text-[var(--text-muted)]">
-                <li>PCI-DSS Payment Spans</li>
-                <li>India DPDP Act Identifiers</li>
-                <li>GDPR Contact &amp; Network IPs</li>
-                <li>Deterministic Pseudonyms</li>
-              </ul>
-            </div>
-
-            <div>
-              <h3 className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[var(--text-primary)]">
-                Controls
-              </h3>
-              <div className="mt-3 flex flex-col items-start gap-2.5 text-xs">
-                <a
-                  href="#workbench"
-                  className="text-[var(--text-muted)] transition hover:text-[var(--accent-cyan)]"
-                >
-                  Jump to Workbench
-                </a>
-                <a
-                  href="#airlock-lab"
-                  className="text-[var(--text-muted)] transition hover:text-[var(--accent-cyan)]"
-                >
-                  Inspect Runtime Guard Lab
-                </a>
-                <button
-                  type="button"
-                  onClick={() => setPromptLogOpen(true)}
-                  className="text-left text-[var(--text-muted)] transition hover:text-[var(--accent-cyan)]"
-                >
-                  Open Build Prompt Log
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <div className="border-t border-[var(--border-subtle)] px-4 py-4 text-center font-mono text-[11px] text-[var(--text-muted)] sm:px-8">
-            PrivateAir v1.0 · Local Deterministic Engine · No External Requests Permitted
+        {/* Slim Single-Row Footer */}
+        <footer className="mt-4 border-t border-[var(--border-subtle)] bg-[var(--bg-card)] px-4 py-3.5 backdrop-blur-md sm:px-6">
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-muted)]">
+            <span className="inline-flex items-center gap-1.5 font-mono text-[11px]">
+              <Lock className="h-3.5 w-3.5 text-emerald-500" />
+              PrivateAir v1.0 · Runs 100% locally in your browser · {telemetry.bytesSentExternally}B sent
+            </span>
+            <button
+              type="button"
+              onClick={() => setPromptLogOpen(true)}
+              className="font-mono text-[11px] text-[var(--accent-cyan)] hover:underline"
+            >
+              Build Prompt Log
+            </button>
           </div>
         </footer>
       </div>

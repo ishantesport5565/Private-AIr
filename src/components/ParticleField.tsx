@@ -60,10 +60,10 @@ export function ParticleField({ theme }: ParticleFieldProps) {
 
     const material = new THREE.PointsMaterial({
       color: theme === 'dark' ? 0x00f3ff : 0x0284c7,
-      size: 0.005,
+      size: 0.0045,
       sizeAttenuation: true,
       transparent: true,
-      opacity: theme === 'dark' ? 0.72 : 0.42,
+      opacity: theme === 'dark' ? 0.34 : 0.22,
       depthWrite: false,
       blending:
         theme === 'dark' ? THREE.AdditiveBlending : THREE.NormalBlending,
@@ -101,10 +101,10 @@ export function ParticleField({ theme }: ParticleFieldProps) {
     const renderFrame = () => {
       const elapsed = clock.getElapsedTime();
       if (!prefersReducedMotion) {
-        targetX += (mouseX * 0.16 - targetX) * 0.04;
-        targetY += (mouseY * 0.12 - targetY) * 0.04;
-        points.rotation.y = targetX + elapsed * 0.018;
-        points.rotation.x = -targetY + Math.sin(elapsed * 0.12) * 0.04;
+        targetX += (mouseX * 0.09 - targetX) * 0.03;
+        targetY += (mouseY * 0.07 - targetY) * 0.03;
+        points.rotation.y = targetX + elapsed * 0.009;
+        points.rotation.x = -targetY + Math.sin(elapsed * 0.08) * 0.025;
       }
       renderer?.render(scene, camera);
       if (!prefersReducedMotion) {
@@ -133,7 +133,7 @@ export function ParticleField({ theme }: ParticleFieldProps) {
     const mat = materialRef.current;
     if (!mat) return;
     mat.color.setHex(theme === 'dark' ? 0x00f3ff : 0x0284c7);
-    mat.opacity = theme === 'dark' ? 0.72 : 0.42;
+    mat.opacity = theme === 'dark' ? 0.34 : 0.22;
     mat.blending =
       theme === 'dark' ? THREE.AdditiveBlending : THREE.NormalBlending;
     mat.needsUpdate = true;

@@ -300,7 +300,7 @@ export function DiffViewer({
               }`}
             >
               <FileCode2 className="h-3.5 w-3.5" />
-              <span>Side-by-Side Diff</span>
+              <span>Text Diff</span>
             </button>
             <button
               type="button"
@@ -314,7 +314,7 @@ export function DiffViewer({
               }`}
             >
               <BarChart3 className="h-3.5 w-3.5" />
-              <span>Graph View</span>
+              <span>Charts</span>
             </button>
             <button
               type="button"
@@ -328,7 +328,7 @@ export function DiffViewer({
               }`}
             >
               <Table2 className="h-3.5 w-3.5" />
-              <span>{isCsvMode ? 'CSV Table View' : 'Audit Table'}</span>
+              <span>{isCsvMode ? 'CSV Table' : 'Table'}</span>
             </button>
             <button
               type="button"
@@ -342,7 +342,7 @@ export function DiffViewer({
               }`}
             >
               <LayoutGrid className="h-3.5 w-3.5" />
-              <span>Category Cards</span>
+              <span>By Type</span>
             </button>
           </div>
         </div>

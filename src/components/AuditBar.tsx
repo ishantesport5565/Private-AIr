@@ -62,6 +62,7 @@ export function AuditBar({
   onApplyStrictPrivacy,
 }: AuditBarProps) {
   const [showSkippedList, setShowSkippedList] = useState(false);
+  const [showPrivacyTips, setShowPrivacyTips] = useState(false);
   const riskStyle = RISK_STYLES[risk.level];
 
   const hasDisabledWithMatches = Array.from(disabledCategories).some(
@@ -72,16 +73,16 @@ export function AuditBar({
     mode === 'full' && !useTypedBlocks && disabledCategories.size === 0;
 
   return (
-    <section className="glass-card rounded-3xl p-4">
-      <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
+    <section className="glass-card rounded-2xl px-4 py-3">
+      <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
         {/* Category Counts */}
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="mr-1 flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-terminal)] px-3.5 py-1.5">
-            <CheckCircle2 className="h-4 w-4 text-[var(--accent-cyan)]" />
-            <span className="text-xs text-[var(--text-muted)]">Hidden:</span>
-            <span className="font-mono text-sm font-bold text-[var(--text-primary)]">
-              {maskedCount} {maskedCount === 1 ? 'item' : 'items'}
-            </span>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <div className="mr-1 flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-terminal)] px-3 py-1 text-xs">
+            <CheckCircle2 className="h-3.5 w-3.5 text-[var(--accent-cyan)]" />
+            <span className="text-[var(--text-muted)]">Hidden:</span>
+            <strong className="font-mono text-[var(--text-primary)]">
+              {maskedCount}
+            </strong>
           </div>
 
           {CATEGORY_ORDER.map((cat) => {
@@ -96,10 +97,10 @@ export function AuditBar({
                 onClick={() => onToggleCategory(cat)}
                 title={
                   disabled
-                    ? `Click to enable masking for ${theme.label}`
-                    : `Click to pause masking for ${theme.label}`
+                    ? `Click to hide ${theme.label}`
+                    : `Click to keep ${theme.label} visible`
                 }
-                className={`pill-btn flex items-center gap-1.5 border px-3 py-1 text-xs ${
+                className={`pill-btn flex items-center gap-1.5 border px-2.5 py-1 text-xs ${
                   disabled
                     ? 'border-[var(--border-subtle)] bg-[var(--bg-terminal)] text-[var(--text-muted)] line-through opacity-55 hover:opacity-90'
                     : `${theme.chipBg} ${theme.chipText} ${theme.chipBorder} hover:brightness-110`
@@ -116,194 +117,153 @@ export function AuditBar({
             );
           })}
 
-          {/* Luhn / Verhoeff False Positives Skipped Badge */}
-          <button
-            type="button"
-            onClick={() => setShowSkippedList((prev) => !prev)}
-            className={`pill-btn flex items-center gap-1.5 border px-3 py-1 text-xs font-medium ${
-              detection.rejectedCandidates.length > 0
-                ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-500 hover:bg-emerald-500/20'
-                : 'border-[var(--border-subtle)] bg-[var(--bg-terminal)] text-[var(--text-muted)]'
-            }`}
-            title="Non-card 13–19 digit IDs rejected by Luhn & invalid 12-digit IDs rejected by Verhoeff"
-          >
-            <Filter className="h-3.5 w-3.5" />
-            <span>
-              Kept Safe IDs:{' '}
-              <strong className="font-mono">
-                {detection.rejectedCandidates.length}
-              </strong>
-            </span>
-            {detection.rejectedCandidates.length > 0 &&
-              (showSkippedList ? (
-                <ChevronUp className="h-3.5 w-3.5" />
+          {detection.rejectedCandidates.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setShowSkippedList((prev) => !prev)}
+              className="pill-btn flex items-center gap-1 border border-emerald-500/35 bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-500 hover:bg-emerald-500/20"
+              title="Non-card / non-Aadhaar IDs safely preserved"
+            >
+              <Filter className="h-3 w-3" />
+              <span>
+                Safe IDs:{' '}
+                <strong className="font-mono">
+                  {detection.rejectedCandidates.length}
+                </strong>
+              </span>
+              {showSkippedList ? (
+                <ChevronUp className="h-3 w-3" />
               ) : (
-                <ChevronDown className="h-3.5 w-3.5" />
-              ))}
-          </button>
+                <ChevronDown className="h-3 w-3" />
+              )}
+            </button>
+          )}
         </div>
 
-        {/* Privacy Risk Score (Cyan-Emerald-Pink Ring) & Compliance Frameworks */}
-        <div className="flex flex-wrap items-center gap-3 border-t border-[var(--border-subtle)] pt-3 xl:border-t-0 xl:pt-0">
-          <div className="flex items-center gap-2.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-terminal)] px-3.5 py-1.5">
-            <svg
-              viewBox="0 0 36 36"
-              className="h-7 w-7 shrink-0 -rotate-90 drop-shadow-[0_0_6px_rgba(0,243,255,0.35)]"
-              aria-hidden="true"
+        {/* Compact Risk Score & Frameworks */}
+        <div className="flex flex-wrap items-center gap-2 border-t border-[var(--border-subtle)] pt-2.5 xl:border-t-0 xl:pt-0">
+          <div className="flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-terminal)] px-3 py-1 text-xs">
+            <span className="text-[var(--text-muted)]">Risk</span>
+            <span className={`font-mono font-bold ${riskStyle.text}`}>
+              {risk.score}/100
+            </span>
+            <span
+              className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${riskStyle.badge}`}
             >
-              <defs>
-                <linearGradient
-                  id="risk-ring-grad"
-                  x1="0%"
-                  y1="0%"
-                  x2="100%"
-                  y2="100%"
-                >
-                  <stop offset="0%" stopColor="#00ff9c" />
-                  <stop offset="50%" stopColor="#00f3ff" />
-                  <stop offset="100%" stopColor="#ff00c1" />
-                </linearGradient>
-              </defs>
-              <circle
-                cx="18"
-                cy="18"
-                r="14"
-                fill="none"
-                stroke="rgba(148, 163, 184, 0.2)"
-                strokeWidth="3.5"
-              />
-              <circle
-                cx="18"
-                cy="18"
-                r="14"
-                fill="none"
-                stroke="url(#risk-ring-grad)"
-                strokeWidth="3.5"
-                strokeLinecap="round"
-                strokeDasharray="87.96"
-                strokeDashoffset={
-                  87.96 - (87.96 * Math.min(100, Math.max(0, risk.score))) / 100
-                }
-              />
-            </svg>
-            <div className="flex items-center gap-2 text-xs">
-              <span className="text-[var(--text-muted)]">Privacy Risk</span>
-              <span className={`font-mono font-bold ${riskStyle.text}`}>
-                {risk.score}/100
-              </span>
-              <span
-                className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${riskStyle.badge}`}
-              >
-                {risk.level}
-              </span>
-            </div>
+              {risk.level}
+            </span>
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5">
-            {risk.frameworks.length === 0 ? (
-              <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-terminal)] px-2.5 py-1 text-[11px] text-[var(--text-muted)]">
-                No Regulated Exposure
-              </span>
-            ) : (
-              risk.frameworks.map((fw) => (
-                <span
-                  key={fw}
-                  className="rounded-full border border-[#00f3ff]/35 bg-[#00f3ff]/10 px-2.5 py-1 text-[11px] font-semibold text-[var(--accent-cyan)]"
-                >
-                  {fw}
-                </span>
-              ))
-            )}
-          </div>
+          {risk.frameworks.map((fw) => (
+            <span
+              key={fw}
+              className="rounded-full border border-[#00f3ff]/30 bg-[#00f3ff]/10 px-2.5 py-1 text-[11px] font-medium text-[var(--accent-cyan)]"
+            >
+              {fw}
+            </span>
+          ))}
         </div>
       </div>
 
-      {/* Low Privacy Risk -> High-Privacy Guidance & 1-Click Hardening */}
+      {/* Calm 1-Line Low-Risk Advisory (Expandable Checklist) */}
       {showLowRiskAdvisory && (
         <div
-          className={`mt-3 rounded-2xl border p-3.5 text-xs ${
+          className={`mt-2.5 rounded-xl border px-3.5 py-2 text-xs ${
             hasDisabledWithMatches
-              ? 'border-[#ff00c1]/40 bg-[#ff00c1]/10'
-              : 'border-[#00f3ff]/35 bg-[#00f3ff]/[0.07]'
+              ? 'border-[#ff00c1]/35 bg-[#ff00c1]/10'
+              : 'border-[#00f3ff]/30 bg-[#00f3ff]/[0.06]'
           }`}
         >
-          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-            <div className="flex items-start gap-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
               {hasDisabledWithMatches ? (
-                <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#ff00c1]" />
+                <ShieldAlert className="h-4 w-4 shrink-0 text-[#ff00c1]" />
               ) : (
-                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-cyan)]" />
+                <ShieldCheck className="h-4 w-4 shrink-0 text-[var(--accent-cyan)]" />
               )}
-              <div>
-                <div className="font-bold text-[var(--text-primary)]">
-                  {hasDisabledWithMatches
-                    ? 'Filters Paused — Risk Appears Low Because Some Info Is Still Visible'
-                    : 'Privacy Risk Is Low — Steps to Maintain High Personal Privacy'}
-                </div>
-                <p className="mt-1 leading-relaxed text-[var(--text-muted)]">
-                  {hasDisabledWithMatches
-                    ? 'You turned off hiding for at least one category tag above, so those values remain unmasked in Safe Output.'
-                    : 'Even when automated checks show Low Risk, unstructured personal details (names, street addresses, birth dates, or internal IDs) can still identify you.'}
-                </p>
-              </div>
+              <span className="text-[var(--text-primary)]">
+                {hasDisabledWithMatches ? (
+                  <>
+                    <strong>Some filters are paused:</strong> re-enable them to hide all detected info.
+                  </>
+                ) : (
+                  <>
+                    <strong>Low risk detected:</strong> for high privacy, also remove names/addresses manually and use strict{' '}
+                    <code>[REDACTED]</code> mode.
+                  </>
+                )}
+              </span>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <div className="flex flex-wrap items-center gap-1.5">
               {disabledCategories.size > 0 && (
                 <button
                   type="button"
                   onClick={onEnableAllCategories}
-                  className="pill-btn border border-[#ff00c1]/50 bg-[#ff00c1]/15 px-3.5 py-1.5 font-semibold text-[var(--text-primary)] hover:bg-[#ff00c1]/25"
+                  className="pill-btn border border-[#ff00c1]/50 bg-[#ff00c1]/15 px-3 py-1 text-[11px] font-semibold text-[var(--text-primary)] hover:bg-[#ff00c1]/25"
                 >
-                  Re-enable All Filters
+                  Re-enable Filters
                 </button>
               )}
               {!isStrictMode && (
                 <button
                   type="button"
                   onClick={onApplyStrictPrivacy}
-                  className="pill-btn inline-flex items-center gap-1.5 bg-[#00f3ff] px-3.5 py-1.5 font-bold text-[#050505] shadow-[0_0_14px_rgba(0,243,255,0.25)] hover:bg-[#47f6ff]"
+                  className="pill-btn inline-flex items-center gap-1 bg-[#00f3ff] px-3 py-1 text-[11px] font-bold text-[#050505] hover:bg-[#47f6ff]"
                 >
-                  <Lock className="h-3.5 w-3.5" />
-                  <span>Apply Strict [REDACTED] Mode</span>
+                  <Lock className="h-3 w-3" />
+                  <span>Use Strict [REDACTED]</span>
                 </button>
               )}
+              <button
+                type="button"
+                onClick={() => setShowPrivacyTips((p) => !p)}
+                className="pill-btn inline-flex items-center gap-1 border border-[var(--border-subtle)] bg-[var(--bg-terminal)] px-2.5 py-1 text-[11px] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+              >
+                <span>{showPrivacyTips ? 'Hide tips' : 'Tips'}</span>
+                {showPrivacyTips ? (
+                  <ChevronUp className="h-3 w-3" />
+                ) : (
+                  <ChevronDown className="h-3 w-3" />
+                )}
+              </button>
             </div>
           </div>
 
-          <ul className="mt-3 grid gap-2 border-t border-[var(--border-subtle)] pt-3 text-[11px] text-[var(--text-muted)] sm:grid-cols-2 lg:grid-cols-4">
-            <li className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-terminal)] px-3 py-2">
-              <strong className="text-[var(--text-primary)]">1. Mask manually:</strong>{' '}
-              Remove full names, home addresses, and birthdays — pattern scanners do not guess names.
-            </li>
-            <li className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-terminal)] px-3 py-2">
-              <strong className="text-[var(--text-primary)]">2. Use [REDACTED]:</strong>{' '}
-              Switch from &ldquo;Keep Last 4 Digits&rdquo; to strict{' '}
-              <code>Hide Completely</code> so zero trailing digits leak.
-            </li>
-            <li className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-terminal)] px-3 py-2">
-              <strong className="text-[var(--text-primary)]">3. Scrub Kept Safe IDs:</strong>{' '}
-              Order/tracking numbers stay visible by default; delete them if you don&apos;t want correlation.
-            </li>
-            <li className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-terminal)] px-3 py-2">
-              <strong className="text-[var(--text-primary)]">4. Keep key maps offline:</strong>{' '}
-              Never share <code>pseudonym-map.json</code> alongside prompts when using Fake Labels.
-            </li>
-          </ul>
+          {showPrivacyTips && (
+            <ul className="mt-2.5 grid gap-2 border-t border-[var(--border-subtle)] pt-2.5 text-[11px] text-[var(--text-muted)] sm:grid-cols-2 lg:grid-cols-4">
+              <li className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-terminal)] px-2.5 py-2">
+                <strong className="text-[var(--text-primary)]">1. Mask manually:</strong>{' '}
+                Remove full names, home addresses, and dates of birth before sharing.
+              </li>
+              <li className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-terminal)] px-2.5 py-2">
+                <strong className="text-[var(--text-primary)]">2. Use [REDACTED]:</strong>{' '}
+                Avoid partial digits when pasting into public AI chats.
+              </li>
+              <li className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-terminal)] px-2.5 py-2">
+                <strong className="text-[var(--text-primary)]">3. Check Safe IDs:</strong>{' '}
+                Delete order or tracking IDs if you don&apos;t want records correlated.
+              </li>
+              <li className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-terminal)] px-2.5 py-2">
+                <strong className="text-[var(--text-primary)]">4. Keep maps offline:</strong>{' '}
+                Never share <code>pseudonym-map.json</code> with sanitized text.
+              </li>
+            </ul>
+          )}
         </div>
       )}
 
       {/* Expandable False-Positive Audit Drawer */}
       {showSkippedList && detection.rejectedCandidates.length > 0 && (
-        <div className="mt-3 rounded-2xl border border-emerald-500/30 bg-[var(--bg-terminal)] p-3.5">
-          <div className="mb-2.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-emerald-500">
-            Checksum Validation Proof — False Positives Preserved Unredacted
+        <div className="mt-2.5 rounded-xl border border-emerald-500/30 bg-[var(--bg-terminal)] p-3">
+          <div className="mb-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-emerald-500">
+            Checksum Proof — Non-PII IDs Preserved Unredacted
           </div>
-          <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {detection.rejectedCandidates.map((rej) => (
               <div
                 key={rej.id}
-                className="flex flex-col gap-1 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card-solid)] px-3.5 py-2.5 text-xs"
+                className="flex flex-col gap-0.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card-solid)] px-3 py-2 text-xs"
               >
                 <div className="flex items-center justify-between gap-2">
                   <code className="font-mono font-semibold text-[var(--text-primary)]">
