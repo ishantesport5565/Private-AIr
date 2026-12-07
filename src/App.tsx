@@ -2,8 +2,9 @@ import { useEffect, useMemo, useState } from 'react';
 import { Lock } from 'lucide-react';
 import { AirlockLabSection } from './components/AirlockLabSection';
 import { AuditBar } from './components/AuditBar';
+import { CobaltStageBackdrop } from './components/CobaltStageBackdrop';
 import { ControlsBar } from './components/ControlsBar';
-import { DiffViewer } from './components/DiffViewer';
+import { DiffViewer, type DashboardViewMode } from './components/DiffViewer';
 import { Header } from './components/Header';
 import { HowToUseModal } from './components/HowToUseModal';
 import { IntroStage } from './components/IntroStage';
@@ -11,7 +12,6 @@ import { PromptLogModal } from './components/PromptLogModal';
 import { PseudonymTable } from './components/PseudonymTable';
 import { UploadSection } from './components/UploadSection';
 import { ValidatorGrid } from './components/ValidatorGrid';
-import { VideoBackdrop } from './components/VideoBackdrop';
 import { sanitizeCsv } from './engine/csvHandler';
 import { detectPii } from './engine/detector';
 import {
@@ -57,6 +57,10 @@ export function App() {
   const [copied, setCopied] = useState<boolean>(false);
   const [howToUseOpen, setHowToUseOpen] = useState<boolean>(false);
   const [promptLogOpen, setPromptLogOpen] = useState<boolean>(false);
+  const [activeDrawer, setActiveDrawer] = useState<
+    'platform' | 'dashboards' | 'examples' | 'security' | null
+  >(null);
+  const [dashboardView, setDashboardView] = useState<DashboardViewMode>('diff');
   const [disabledCategories, setDisabledCategories] = useState<Set<PiiCategory>>(
     () => new Set(),
   );
@@ -233,29 +237,39 @@ export function App() {
   };
 
   return (
-    <div className="relative min-h-screen bg-black text-white">
-      <VideoBackdrop />
+    <div className="relative min-h-screen bg-[#02040a] text-white">
+      <CobaltStageBackdrop />
 
       <div className="relative z-10 flex min-h-screen flex-col">
         <Header
           telemetry={telemetry}
+          activeDrawer={activeDrawer}
+          onToggleDrawer={setActiveDrawer}
           onOpenHowToUse={() => setHowToUseOpen(true)}
+          onOpenPromptLog={() => setPromptLogOpen(true)}
           onCopyOutput={handleCopyOutput}
           copied={copied}
           hasOutput={activeOutputText.length > 0}
+          onSelectPreset={handleSelectPreset}
+          onSelectDashboard={setDashboardView}
+          onJumpToSection={scrollToElement}
+          onApplyStrictPrivacy={handleApplyStrictPrivacy}
         />
 
         <main className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-6 px-4 py-6 sm:px-8">
-          {/* Interactive Intro Landing Section */}
+          {/* Obsidian-Cobalt Sentry-Inspired Intro Stage */}
           <IntroStage
             maskedCount={activeDetection.totalDetected}
+            riskScore={activeRisk.score}
             bytesSentExternally={telemetry.bytesSentExternally}
             activeFilename={activeFilename}
             onStartUploadOrPaste={() =>
               scrollToElement('upload-section', 'raw-input-textarea')
             }
-            onJumpToDashboard={() => scrollToElement('workbench')}
-            onOpenGuide={() => setHowToUseOpen(true)}
+            onOpenQuickPanel={() => {
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+              setActiveDrawer((prev) => (prev ? null : 'platform'));
+            }}
           />
 
           {/* Dedicated File Upload & Sample Selector Section */}
@@ -269,7 +283,7 @@ export function App() {
             onClear={handleClear}
           />
 
-          {/* Clean, Un-Congested Masking & Export Controls */}
+          {/* Clean Masking & Export Controls */}
           <ControlsBar
             mode={mode}
             onModeChange={setMode}
@@ -299,6 +313,8 @@ export function App() {
           {/* Interactive Multi-Dashboard Workspace */}
           <div id="workbench" className="scroll-mt-20 space-y-6">
             <DiffViewer
+              viewMode={dashboardView}
+              onViewModeChange={setDashboardView}
               rawText={rawText}
               onRawTextChange={(next) => {
                 setRawText(next);
@@ -332,9 +348,8 @@ export function App() {
           <AirlockLabSection telemetry={telemetry} />
         </main>
 
-        {/* Sharp Single-Row Footer */}
-        <footer className="mt-6 border-t border-white/15 bg-black/90 px-4 py-4 sm:px-8">
-          <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2 font-jb text-[11px] text-[#949494]">
+        <footer className="mt-6 border-t border-white/10 bg-[#02040a]/90 px-4 py-4 sm:px-8">
+          <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2 font-jb text-[11px] text-[#9aa2b4]">
             <span className="inline-flex items-center gap-1.5">
               <Lock className="h-3.5 w-3.5 text-emerald-400" />
               PrivateAir v1.0 · Client-side browser execution · {telemetry.bytesSentExternally}B sent
@@ -342,7 +357,7 @@ export function App() {
             <button
               type="button"
               onClick={() => setPromptLogOpen(true)}
-              className="text-[#e6e6e6] hover:text-[#c81b1c] hover:underline"
+              className="text-[#c9d4e8] hover:text-[#6ea0ff] hover:underline"
             >
               Build Prompt Log
             </button>

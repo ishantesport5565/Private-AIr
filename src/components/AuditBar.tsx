@@ -34,19 +34,19 @@ const RISK_STYLES: Record<
 > = {
   LOW: {
     text: 'text-emerald-400',
-    badge: 'border-emerald-500/45 bg-emerald-500/10 text-emerald-400',
+    badge: 'border-emerald-500/45 bg-emerald-500/12 text-emerald-400',
   },
   MODERATE: {
     text: 'text-amber-400',
-    badge: 'border-amber-500/45 bg-amber-500/10 text-amber-400',
+    badge: 'border-amber-500/45 bg-amber-500/12 text-amber-400',
   },
   HIGH: {
     text: 'text-orange-400',
-    badge: 'border-orange-500/45 bg-orange-500/10 text-orange-400',
+    badge: 'border-orange-500/45 bg-orange-500/12 text-orange-400',
   },
   CRITICAL: {
-    text: 'text-[#ff6b6b]',
-    badge: 'border-[#c81b1c] bg-[#c81b1c]/20 text-white',
+    text: 'text-rose-400',
+    badge: 'border-rose-500/50 bg-rose-500/15 text-rose-300',
   },
 };
 
@@ -73,13 +73,13 @@ export function AuditBar({
     mode === 'full' && !useTypedBlocks && disabledCategories.size === 0;
 
   return (
-    <section className="sharp-panel px-4 py-3">
+    <section className="cobalt-panel px-4 py-3.5 sm:px-5">
       <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
         {/* Category Counts */}
-        <div className="flex flex-wrap items-center gap-1.5">
-          <div className="mr-1 flex items-center gap-1.5 border border-white/15 bg-black px-3 py-1 font-jb text-xs">
-            <CheckCircle2 className="h-3.5 w-3.5 text-[#c81b1c]" />
-            <span className="text-[#949494]">Hidden:</span>
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="mr-1 flex items-center gap-1.5 rounded border border-white/15 bg-[#040711] px-3 py-1 font-jb text-xs">
+            <CheckCircle2 className="h-3.5 w-3.5 text-[#4f86ff]" />
+            <span className="text-[#9aa2b4]">Hidden:</span>
             <strong className="text-white">{maskedCount}</strong>
           </div>
 
@@ -98,15 +98,15 @@ export function AuditBar({
                     ? `Click to hide ${theme.label}`
                     : `Click to keep ${theme.label} visible`
                 }
-                className={`sharp-btn flex items-center gap-1.5 border px-2.5 py-1 font-jb text-xs ${
+                className={`ui-btn flex items-center gap-1.5 border px-2.5 py-1 font-jb text-xs ${
                   disabled
-                    ? 'border-white/15 bg-black text-[#949494] line-through opacity-55 hover:opacity-90'
+                    ? 'border-white/15 bg-[#040711] text-[#9aa2b4] line-through opacity-55 hover:opacity-90'
                     : `${theme.chipBg} ${theme.chipText} ${theme.chipBorder} hover:brightness-110`
                 }`}
               >
                 <span
-                  className={`h-1.5 w-1.5 ${
-                    disabled ? 'bg-zinc-600' : theme.dotColor
+                  className={`h-1.5 w-1.5 rounded-full ${
+                    disabled ? 'bg-slate-600' : theme.dotColor
                   }`}
                 />
                 <span>{theme.shortLabel}</span>
@@ -119,7 +119,7 @@ export function AuditBar({
             <button
               type="button"
               onClick={() => setShowSkippedList((prev) => !prev)}
-              className="sharp-btn flex items-center gap-1 border border-emerald-500/45 bg-emerald-500/10 px-2.5 py-1 font-jb text-xs text-emerald-400 hover:bg-emerald-500/20"
+              className="ui-btn flex items-center gap-1 border border-emerald-500/40 bg-emerald-500/12 px-2.5 py-1 font-jb text-xs text-emerald-400 hover:bg-emerald-500/20"
               title="Non-card / non-Aadhaar IDs safely preserved"
             >
               <Filter className="h-3 w-3" />
@@ -136,15 +136,15 @@ export function AuditBar({
           )}
         </div>
 
-        {/* Sharp Risk Score & Compliance Frameworks */}
+        {/* Risk Score & Compliance Frameworks */}
         <div className="flex flex-wrap items-center gap-2 border-t border-white/10 pt-2.5 xl:border-t-0 xl:pt-0">
-          <div className="flex items-center gap-2 border border-white/15 bg-black px-3 py-1 font-jb text-xs">
-            <span className="text-[#949494]">Risk</span>
+          <div className="flex items-center gap-2 rounded border border-white/15 bg-[#040711] px-3 py-1 font-jb text-xs">
+            <span className="text-[#9aa2b4]">Risk</span>
             <span className={`font-bold ${riskStyle.text}`}>
               {risk.score}/100
             </span>
             <span
-              className={`border px-2 py-0.5 text-[10px] font-bold ${riskStyle.badge}`}
+              className={`rounded border px-2 py-0.5 text-[10px] font-bold ${riskStyle.badge}`}
             >
               {risk.level}
             </span>
@@ -153,7 +153,7 @@ export function AuditBar({
           {risk.frameworks.map((fw) => (
             <span
               key={fw}
-              className="border border-white/20 bg-black px-2.5 py-1 font-jb text-[11px] text-[#e6e6e6]"
+              className="rounded border border-[#4f86ff]/35 bg-[#2557ff]/12 px-2.5 py-1 font-jb text-[11px] text-[#9ec0ff]"
             >
               {fw}
             </span>
@@ -161,42 +161,44 @@ export function AuditBar({
         </div>
       </div>
 
-      {/* Compact 1-Line Low-Risk Advisory */}
+      {/* Low-Risk Privacy Advisory */}
       {showLowRiskAdvisory && (
         <div
-          className={`mt-2.5 border px-3.5 py-2 text-xs ${
+          className={`mt-3 rounded-lg border px-3.5 py-2.5 text-xs ${
             hasDisabledWithMatches
-              ? 'border-[#c81b1c] bg-[#c81b1c]/15'
-              : 'border-white/20 bg-black'
+              ? 'border-rose-500/45 bg-rose-500/10'
+              : 'border-[#4f86ff]/35 bg-[#2557ff]/10'
           }`}
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               {hasDisabledWithMatches ? (
-                <ShieldAlert className="h-4 w-4 shrink-0 text-[#c81b1c]" />
+                <ShieldAlert className="h-4 w-4 shrink-0 text-rose-400" />
               ) : (
-                <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-400" />
+                <ShieldCheck className="h-4 w-4 shrink-0 text-[#6ea0ff]" />
               )}
-              <span className="font-jb text-[12px] text-[#e6e6e6]">
+              <span className="font-jb text-[12px] text-[#d8e1f5]">
                 {hasDisabledWithMatches ? (
                   <>
-                    <strong className="text-white">Filters paused:</strong> re-enable them to hide all detected info.
+                    <strong className="text-white">Filters paused:</strong>{' '}
+                    re-enable them to hide all detected info.
                   </>
                 ) : (
                   <>
-                    <strong className="text-white">Low risk:</strong> for strict privacy, remove names/addresses manually and use{' '}
+                    <strong className="text-white">Low risk:</strong> for strict
+                    privacy, remove names/addresses manually and use{' '}
                     <code>[REDACTED]</code>.
                   </>
                 )}
               </span>
             </div>
 
-            <div className="flex flex-wrap items-center gap-1.5">
+            <div className="flex flex-wrap items-center gap-2">
               {disabledCategories.size > 0 && (
                 <button
                   type="button"
                   onClick={onEnableAllCategories}
-                  className="sharp-btn border border-[#c81b1c] bg-[#c81b1c]/20 px-3 py-1 font-sg text-[11px] font-medium text-white hover:bg-[#c81b1c]/35"
+                  className="ui-btn border border-rose-500/50 bg-rose-500/20 px-3 py-1 font-sg text-[11px] font-medium text-white hover:bg-rose-500/30"
                 >
                   Re-enable Filters
                 </button>
@@ -205,7 +207,7 @@ export function AuditBar({
                 <button
                   type="button"
                   onClick={onApplyStrictPrivacy}
-                  className="cta-red inline-flex items-center gap-1 px-3 py-1 font-sg text-[11px] font-medium"
+                  className="btn-cobalt inline-flex items-center gap-1 px-3 py-1 font-sg text-[11px] font-medium"
                 >
                   <Lock className="h-3 w-3" />
                   <span>Use Strict [REDACTED]</span>
@@ -214,7 +216,7 @@ export function AuditBar({
               <button
                 type="button"
                 onClick={() => setShowPrivacyTips((p) => !p)}
-                className="sharp-btn inline-flex items-center gap-1 border border-white/20 bg-[#080808] px-2.5 py-1 font-jb text-[11px] text-[#949494] hover:text-white"
+                className="ui-btn inline-flex items-center gap-1 border border-white/15 bg-[#040711] px-2.5 py-1 font-jb text-[11px] text-[#9aa2b4] hover:text-white"
               >
                 <span>{showPrivacyTips ? 'Hide tips' : 'Tips'}</span>
                 {showPrivacyTips ? (
@@ -227,20 +229,20 @@ export function AuditBar({
           </div>
 
           {showPrivacyTips && (
-            <ul className="mt-2.5 grid gap-2 border-t border-white/10 pt-2.5 font-jb text-[11px] text-[#949494] sm:grid-cols-2 lg:grid-cols-4">
-              <li className="border border-white/10 bg-[#050505] px-2.5 py-2">
+            <ul className="mt-2.5 grid gap-2 border-t border-white/10 pt-2.5 font-jb text-[11px] text-[#9aa2b4] sm:grid-cols-2 lg:grid-cols-4">
+              <li className="rounded border border-white/10 bg-[#040711] px-2.5 py-2">
                 <strong className="text-white">1. Mask manually:</strong>{' '}
                 Remove full names, home addresses, and birth dates.
               </li>
-              <li className="border border-white/10 bg-[#050505] px-2.5 py-2">
+              <li className="rounded border border-white/10 bg-[#040711] px-2.5 py-2">
                 <strong className="text-white">2. Use [REDACTED]:</strong>{' '}
                 Avoid partial digits when pasting into public AI tools.
               </li>
-              <li className="border border-white/10 bg-[#050505] px-2.5 py-2">
+              <li className="rounded border border-white/10 bg-[#040711] px-2.5 py-2">
                 <strong className="text-white">3. Check Safe IDs:</strong>{' '}
                 Strip order or tracking IDs if correlation isn&apos;t wanted.
               </li>
-              <li className="border border-white/10 bg-[#050505] px-2.5 py-2">
+              <li className="rounded border border-white/10 bg-[#040711] px-2.5 py-2">
                 <strong className="text-white">4. Keep maps offline:</strong>{' '}
                 Never share <code>pseudonym-map.json</code> alongside text.
               </li>
@@ -251,7 +253,7 @@ export function AuditBar({
 
       {/* Expandable False-Positive Audit Drawer */}
       {showSkippedList && detection.rejectedCandidates.length > 0 && (
-        <div className="mt-2.5 border border-emerald-500/35 bg-black p-3">
+        <div className="mt-3 rounded-lg border border-emerald-500/30 bg-[#040711] p-3">
           <div className="mb-2 font-jb text-[11px] uppercase tracking-wider text-emerald-400">
             Checksum Proof — Non-PII IDs Preserved Unredacted
           </div>
@@ -259,17 +261,17 @@ export function AuditBar({
             {detection.rejectedCandidates.map((rej) => (
               <div
                 key={rej.id}
-                className="flex flex-col gap-0.5 border border-white/10 bg-[#080808] px-3 py-2 text-xs"
+                className="flex flex-col gap-0.5 rounded border border-white/10 bg-[#080d1a] px-3 py-2 text-xs"
               >
                 <div className="flex items-center justify-between gap-2">
                   <code className="font-jb font-medium text-white">
                     {rej.raw}
                   </code>
-                  <span className="border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 font-jb text-[10px] text-emerald-400">
+                  <span className="rounded border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 font-jb text-[10px] text-emerald-400">
                     {rej.reason}
                   </span>
                 </div>
-                <span className="font-jb text-[11px] text-[#949494]">
+                <span className="font-jb text-[11px] text-[#9aa2b4]">
                   {rej.detail}
                 </span>
               </div>

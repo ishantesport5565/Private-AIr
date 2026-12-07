@@ -52,11 +52,11 @@ export function UploadSection({
   return (
     <section
       id="upload-section"
-      className="sharp-panel scroll-mt-20 space-y-5 p-5 sm:p-6"
+      className="cobalt-panel scroll-mt-20 space-y-5 p-5 sm:p-6"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/15 pb-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3.5">
         <div>
-          <span className="font-jb text-[11px] uppercase tracking-[0.2em] text-[#c81b1c]">
+          <span className="font-jb text-[11px] uppercase tracking-[0.2em] text-[#6ea0ff]">
             01 // DATA INPUT &amp; FILE UPLOAD
           </span>
           <h2 className="font-sg mt-1 text-xl font-bold text-white">
@@ -68,7 +68,7 @@ export function UploadSection({
           type="button"
           onClick={onClear}
           disabled={!hasInput}
-          className="sharp-btn inline-flex min-h-[38px] items-center gap-2 border border-white/20 bg-black px-4 py-2 font-jb text-xs text-[#e6e6e6] hover:border-[#c81b1c] hover:text-[#c81b1c] disabled:cursor-not-allowed disabled:opacity-40"
+          className="ui-btn inline-flex min-h-[38px] items-center gap-2 border border-white/15 bg-white/[0.04] px-4 py-2 font-jb text-xs text-[#e6e6e6] hover:border-rose-400/60 hover:text-rose-300 disabled:cursor-not-allowed disabled:opacity-40"
         >
           <Trash2 className="h-3.5 w-3.5" />
           <span>Clear Input</span>
@@ -88,10 +88,10 @@ export function UploadSection({
             setIsDragging(false);
             handleFiles(e.dataTransfer.files);
           }}
-          className={`flex flex-col items-center justify-center border border-dashed p-6 text-center transition lg:col-span-5 ${
+          className={`flex flex-col items-center justify-center rounded-lg border border-dashed p-6 text-center transition lg:col-span-5 ${
             isDragging
-              ? 'border-[#c81b1c] bg-[#c81b1c]/15'
-              : 'border-white/25 bg-black hover:border-white/50'
+              ? 'border-[#4f86ff] bg-[#2557ff]/18'
+              : 'border-white/20 bg-[#040711]/90 hover:border-[#4f86ff]/55'
           }`}
         >
           <input
@@ -106,14 +106,14 @@ export function UploadSection({
             }}
           />
 
-          <div className="mb-3 flex h-12 w-12 items-center justify-center border border-[#c81b1c]/60 bg-[#c81b1c]/15">
-            <Upload className="h-5 w-5 text-[#c81b1c]" />
+          <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-lg border border-[#4f86ff]/50 bg-[#2557ff]/15">
+            <Upload className="h-5 w-5 text-[#6ea0ff]" />
           </div>
 
           <div className="font-sg text-base font-bold text-white">
             Drop a .txt, .log, .csv, or .json file here
           </div>
-          <p className="mt-1.5 max-w-xs font-jb text-xs text-[#949494]">
+          <p className="mt-1.5 max-w-xs font-jb text-xs text-[#9aa2b4]">
             Reads locally in browser memory — never sent over the internet. Current:{' '}
             <span className="text-white">{activeFilename}</span>
           </p>
@@ -121,7 +121,7 @@ export function UploadSection({
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="cta-red mt-4 inline-flex min-h-[42px] items-center gap-2 px-5 py-2.5 font-sg text-xs font-medium"
+            className="btn-cobalt mt-4 inline-flex min-h-[42px] items-center gap-2 px-5 py-2.5 font-sg text-xs font-medium"
           >
             <Upload className="h-3.5 w-3.5" />
             <span>Browse File from Device</span>
@@ -130,7 +130,7 @@ export function UploadSection({
 
         {/* Clean Un-Congested Example Cards */}
         <div className="lg:col-span-7">
-          <div className="mb-3 font-jb text-xs uppercase tracking-wider text-[#949494]">
+          <div className="mb-3 font-jb text-xs uppercase tracking-wider text-[#9aa2b4]">
             Or click any sample file to test immediately:
           </div>
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
@@ -139,23 +139,23 @@ export function UploadSection({
               return (
                 <div
                   key={preset.id}
-                  className={`flex flex-col justify-between border p-3.5 transition ${
+                  className={`flex flex-col justify-between rounded-lg border p-3.5 transition ${
                     active
-                      ? 'border-[#c81b1c] bg-[#c81b1c]/12'
-                      : 'border-white/15 bg-black hover:border-white/40'
+                      ? 'border-[#4f86ff] bg-[#2557ff]/15'
+                      : 'border-white/12 bg-[#040711]/90 hover:border-white/30'
                   }`}
                 >
                   <div>
-                    <div className="flex items-center justify-between gap-2 font-jb text-[10px] text-[#949494]">
-                      <span className="inline-flex items-center gap-1 truncate text-[#e6e6e6]">
+                    <div className="flex items-center justify-between gap-2 font-jb text-[10px] text-[#9aa2b4]">
+                      <span className="inline-flex items-center gap-1 truncate text-[#c9d4e8]">
                         {preset.format === 'csv' ? (
-                          <FileSpreadsheet className="h-3.5 w-3.5 shrink-0 text-[#c81b1c]" />
+                          <FileSpreadsheet className="h-3.5 w-3.5 shrink-0 text-[#6ea0ff]" />
                         ) : (
-                          <FileText className="h-3.5 w-3.5 shrink-0 text-[#c81b1c]" />
+                          <FileText className="h-3.5 w-3.5 shrink-0 text-[#6ea0ff]" />
                         )}
                         <span className="truncate">{preset.filename}</span>
                       </span>
-                      <span className="border border-white/15 px-1.5 py-0.5 uppercase">
+                      <span className="rounded border border-white/15 px-1.5 py-0.5 uppercase">
                         .{preset.format}
                       </span>
                     </div>
@@ -163,7 +163,7 @@ export function UploadSection({
                     <div className="mt-2 font-sg text-sm font-bold text-white">
                       {getPresetShortTitle(preset.label)}
                     </div>
-                    <p className="mt-1 font-jb text-[11px] leading-snug text-[#949494]">
+                    <p className="mt-1 font-jb text-[11px] leading-snug text-[#9aa2b4]">
                       {preset.description}
                     </p>
                   </div>
@@ -172,10 +172,10 @@ export function UploadSection({
                     <button
                       type="button"
                       onClick={() => onSelectPreset(preset)}
-                      className={`sharp-btn min-h-[34px] flex-1 px-3 py-1.5 font-sg text-xs font-medium ${
+                      className={`ui-btn min-h-[34px] flex-1 px-3 py-1.5 font-sg text-xs font-medium ${
                         active
-                          ? 'bg-[#c81b1c] text-white'
-                          : 'border border-white/25 bg-[#080808] text-white hover:border-[#c81b1c]'
+                          ? 'btn-cobalt'
+                          : 'border border-white/15 bg-white/[0.04] text-white hover:border-[#4f86ff]/60'
                       }`}
                     >
                       {active ? 'Loaded' : 'Load Sample'}
@@ -183,7 +183,7 @@ export function UploadSection({
                     <button
                       type="button"
                       onClick={() => onDownloadSample(preset)}
-                      className="sharp-btn flex h-[34px] w-[34px] items-center justify-center border border-white/20 bg-[#080808] text-[#949494] hover:border-white/55 hover:text-white"
+                      className="ui-btn flex h-[34px] w-[34px] items-center justify-center border border-white/15 bg-white/[0.04] text-[#9aa2b4] hover:border-white/40 hover:text-white"
                       title={`Save ${preset.filename}`}
                       aria-label={`Save ${preset.filename}`}
                     >

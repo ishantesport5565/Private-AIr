@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { Check, Download, FileCheck2 } from 'lucide-react';
-import { CtaArrowSvg } from './Header';
+import { ArrowRight, Check, Download, FileCheck2 } from 'lucide-react';
 import type { RedactionMode } from '../engine/types';
 
 interface ControlsBarProps {
@@ -85,22 +84,22 @@ export function ControlsBar({
   return (
     <section
       id="controls-section"
-      className="sharp-panel scroll-mt-20 p-5 sm:p-6"
+      className="cobalt-panel scroll-mt-20 p-5 sm:p-6"
     >
       <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
         {/* Left: Clean Spacious Hiding Style Buttons */}
         <div className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="font-jb text-[11px] uppercase tracking-[0.2em] text-[#c81b1c]">
+            <span className="font-jb text-[11px] uppercase tracking-[0.2em] text-[#6ea0ff]">
               02 // MASKING STYLE
             </span>
             {mode === 'full' && (
-              <label className="flex cursor-pointer items-center gap-2 border border-white/20 bg-black px-3 py-1 font-jb text-xs text-[#e6e6e6] hover:border-white/45">
+              <label className="flex cursor-pointer items-center gap-2 rounded border border-white/15 bg-[#040711] px-3 py-1 font-jb text-xs text-[#c9d4e8] hover:border-[#4f86ff]/50">
                 <input
                   type="checkbox"
                   checked={useTypedBlocks}
                   onChange={onToggleTypedBlocks}
-                  className="h-3.5 w-3.5 accent-[#c81b1c]"
+                  className="h-3.5 w-3.5 accent-[#2557ff]"
                 />
                 <span>Include Category Label ([REDACTED_CARD])</span>
               </label>
@@ -115,16 +114,16 @@ export function ControlsBar({
                   key={opt.id}
                   type="button"
                   onClick={() => onModeChange(opt.id)}
-                  className={`sharp-btn flex min-h-[58px] flex-col items-start justify-center border px-4 py-2.5 text-left ${
+                  className={`ui-btn flex min-h-[58px] flex-col items-start justify-center border px-4 py-2.5 text-left ${
                     active
-                      ? 'border-[#c81b1c] bg-[#c81b1c] text-white'
-                      : 'border-white/20 bg-black text-white hover:border-white/55'
+                      ? 'btn-cobalt border-[#6ea0ff]/70'
+                      : 'border-white/15 bg-[#040711] text-white hover:border-white/35'
                   }`}
                 >
                   <span className="font-sg text-sm font-bold">{opt.label}</span>
                   <span
                     className={`mt-0.5 font-jb text-[11px] ${
-                      active ? 'text-white/90' : 'text-[#949494]'
+                      active ? 'text-white/90' : 'text-[#9aa2b4]'
                     }`}
                   >
                     {opt.hint}
@@ -134,38 +133,52 @@ export function ControlsBar({
             })}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 border border-white/10 bg-black px-3.5 py-2 font-jb text-xs text-[#949494]">
+          <div className="flex flex-wrap items-center gap-2 rounded border border-white/10 bg-[#040711] px-3.5 py-2 font-jb text-xs text-[#9aa2b4]">
             <span>Preview:</span>
-            <code className="text-[#e6e6e6]">{activeModeOption.exampleIn}</code>
+            <code className="text-[#c9d4e8]">{activeModeOption.exampleIn}</code>
             <span>→</span>
-            <code className="font-semibold text-white">
+            <code className="font-semibold text-[#6ea0ff]">
               {activeModeExampleOut}
             </code>
           </div>
         </div>
 
         {/* Right: Spacious Primary & Secondary Output Actions */}
-        <div className="space-y-3 border-t border-white/15 pt-5 lg:border-t-0 lg:pt-0">
-          <span className="block font-jb text-[11px] uppercase tracking-[0.2em] text-[#949494]">
+        <div className="space-y-3 border-t border-white/10 pt-5 lg:border-t-0 lg:pt-0">
+          <span className="block font-jb text-[11px] uppercase tracking-[0.2em] text-[#9aa2b4]">
             03 // EXPORT SAFE OUTPUT
           </span>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <button
-              type="button"
-              disabled={!hasOutput}
-              onClick={onCopyOutput}
-              className="cta-red inline-flex min-h-[46px] items-center gap-3 px-6 py-3 font-sg text-sm font-medium tracking-[-0.02em] disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              <span>{copied ? 'Copied Safe Text!' : 'Copy Safe Text'}</span>
-              {copied ? <Check className="h-4 w-4" /> : <CtaArrowSvg />}
-            </button>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div className="inline-flex items-stretch gap-1">
+              <button
+                type="button"
+                disabled={!hasOutput}
+                onClick={onCopyOutput}
+                className="btn-cobalt inline-flex min-h-[46px] items-center px-5 py-3 font-sg text-sm font-medium disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                {copied ? 'Copied Safe Text!' : 'Copy Safe Text'}
+              </button>
+              <button
+                type="button"
+                disabled={!hasOutput}
+                onClick={onCopyOutput}
+                aria-label="Copy safe text action"
+                className="btn-cobalt inline-flex min-h-[46px] w-11 items-center justify-center disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                {copied ? (
+                  <Check className="h-4 w-4" />
+                ) : (
+                  <ArrowRight className="h-4 w-4" />
+                )}
+              </button>
+            </div>
 
             <button
               type="button"
               disabled={!hasOutput}
               onClick={handleDownloadClick}
-              className="sharp-btn inline-flex min-h-[46px] items-center gap-2 border border-emerald-500/50 bg-emerald-500/12 px-5 py-3 font-jb text-xs font-medium text-emerald-400 hover:bg-emerald-500/20 disabled:cursor-not-allowed disabled:opacity-40"
+              className="ui-btn inline-flex min-h-[46px] items-center gap-2 border border-emerald-500/45 bg-emerald-500/12 px-5 py-3 font-jb text-xs font-medium text-emerald-400 hover:bg-emerald-500/20 disabled:cursor-not-allowed disabled:opacity-40"
             >
               {downloaded ? (
                 <>
@@ -184,7 +197,7 @@ export function ControlsBar({
               type="button"
               disabled={!hasOutput}
               onClick={handleAuditClick}
-              className="sharp-btn inline-flex min-h-[46px] items-center gap-2 border border-white/25 bg-black px-5 py-3 font-jb text-xs text-[#e6e6e6] hover:border-white/55 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+              className="ui-btn inline-flex min-h-[46px] items-center gap-2 border border-white/15 bg-white/[0.04] px-5 py-3 font-jb text-xs text-[#e6e6e6] hover:border-white/35 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
               title="Download a PII-free audit summary (JSON)"
             >
               {auditExported ? (
