@@ -23,11 +23,9 @@ import type {
   RiskSummary,
 } from '../engine/types';
 
-export type DashboardViewMode = 'diff' | 'graph' | 'table' | 'cards';
+type DashboardViewMode = 'diff' | 'graph' | 'table' | 'cards';
 
 interface DiffViewerProps {
-  viewMode?: DashboardViewMode;
-  onViewModeChange?: (mode: DashboardViewMode) => void;
   rawText: string;
   onRawTextChange: (next: string) => void;
   onClear: () => void;
@@ -127,8 +125,6 @@ function buildOriginalTokens(
 }
 
 export function DiffViewer({
-  viewMode: controlledViewMode,
-  onViewModeChange,
   rawText,
   onRawTextChange,
   onClear,
@@ -145,14 +141,7 @@ export function DiffViewer({
   copied,
   hasOutput,
 }: DiffViewerProps) {
-  const [internalViewMode, setInternalViewMode] =
-    useState<DashboardViewMode>('diff');
-  const viewMode = controlledViewMode ?? internalViewMode;
-  const setViewMode = (next: DashboardViewMode) => {
-    setInternalViewMode(next);
-    onViewModeChange?.(next);
-  };
-
+  const [viewMode, setViewMode] = useState<DashboardViewMode>('diff');
   const [leftTab, setLeftTab] = useState<'edit' | 'inspect'>('edit');
   const [inspected, setInspected] = useState<InspectedItem | null>(null);
   const [showOriginalInTable, setShowOriginalInTable] = useState(false);
@@ -283,29 +272,29 @@ export function DiffViewer({
     donutTotal > 0 ? (pausedItemsCount / donutTotal) * donutCircumference : 0;
 
   return (
-    <section className="cobalt-panel overflow-hidden">
-      {/* Toolbar, Dashboard Switcher & Span Inspector */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-4 py-3.5 sm:px-5">
+    <section className="sharp-panel overflow-hidden">
+      {/* Toolbar, Sharp Dashboard Switcher & Span Inspector */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/15 px-4 py-3 sm:px-5">
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex items-center gap-2 font-jb text-xs font-medium uppercase tracking-[0.16em] text-white">
-            <ArrowLeftRight className="h-4 w-4 text-[#6ea0ff]" />
+            <ArrowLeftRight className="h-4 w-4 text-[#c81b1c]" />
             <span>Live Sanitization Diff</span>
           </div>
 
           <div
             role="tablist"
             aria-label="Sanitization dashboard view"
-            className="inline-flex flex-wrap gap-1 rounded-lg border border-white/15 bg-[#040711] p-1 text-xs"
+            className="inline-flex flex-wrap border border-white/15 bg-black p-0.5 text-xs"
           >
             <button
               type="button"
               role="tab"
               aria-selected={viewMode === 'diff'}
               onClick={() => setViewMode('diff')}
-              className={`ui-btn flex items-center gap-1.5 px-3 py-1.5 font-sg font-medium ${
+              className={`sharp-btn flex items-center gap-1.5 px-3 py-1 font-sg font-medium ${
                 viewMode === 'diff'
-                  ? 'btn-cobalt'
-                  : 'text-[#9aa2b4] hover:text-white'
+                  ? 'bg-[#c81b1c] text-white'
+                  : 'text-[#949494] hover:text-white'
               }`}
             >
               <FileCode2 className="h-3.5 w-3.5" />
@@ -316,10 +305,10 @@ export function DiffViewer({
               role="tab"
               aria-selected={viewMode === 'graph'}
               onClick={() => setViewMode('graph')}
-              className={`ui-btn flex items-center gap-1.5 px-3 py-1.5 font-sg font-medium ${
+              className={`sharp-btn flex items-center gap-1.5 px-3 py-1 font-sg font-medium ${
                 viewMode === 'graph'
-                  ? 'btn-cobalt'
-                  : 'text-[#9aa2b4] hover:text-white'
+                  ? 'bg-[#c81b1c] text-white'
+                  : 'text-[#949494] hover:text-white'
               }`}
             >
               <BarChart3 className="h-3.5 w-3.5" />
@@ -330,10 +319,10 @@ export function DiffViewer({
               role="tab"
               aria-selected={viewMode === 'table'}
               onClick={() => setViewMode('table')}
-              className={`ui-btn flex items-center gap-1.5 px-3 py-1.5 font-sg font-medium ${
+              className={`sharp-btn flex items-center gap-1.5 px-3 py-1 font-sg font-medium ${
                 viewMode === 'table'
-                  ? 'btn-cobalt'
-                  : 'text-[#9aa2b4] hover:text-white'
+                  ? 'bg-[#c81b1c] text-white'
+                  : 'text-[#949494] hover:text-white'
               }`}
             >
               <Table2 className="h-3.5 w-3.5" />
@@ -344,10 +333,10 @@ export function DiffViewer({
               role="tab"
               aria-selected={viewMode === 'cards'}
               onClick={() => setViewMode('cards')}
-              className={`ui-btn flex items-center gap-1.5 px-3 py-1.5 font-sg font-medium ${
+              className={`sharp-btn flex items-center gap-1.5 px-3 py-1 font-sg font-medium ${
                 viewMode === 'cards'
-                  ? 'btn-cobalt'
-                  : 'text-[#9aa2b4] hover:text-white'
+                  ? 'bg-[#c81b1c] text-white'
+                  : 'text-[#949494] hover:text-white'
               }`}
             >
               <LayoutGrid className="h-3.5 w-3.5" />
@@ -360,9 +349,9 @@ export function DiffViewer({
         <div className="flex min-h-[28px] flex-wrap items-center gap-2 text-xs">
           {inspected ? (
             inspected.kind === 'match' ? (
-              <div className="flex flex-wrap items-center gap-2 rounded border border-white/15 bg-[#040711] px-3 py-1 font-jb">
+              <div className="flex flex-wrap items-center gap-2 border border-white/20 bg-black px-3 py-1 font-jb">
                 <span
-                  className={`rounded border px-2 py-0.5 text-[10px] font-bold ${
+                  className={`border px-2 py-0.5 text-[10px] font-bold ${
                     CATEGORY_THEME[inspected.category].chipBg
                   } ${CATEGORY_THEME[inspected.category].chipText} ${
                     CATEGORY_THEME[inspected.category].chipBorder
@@ -370,23 +359,23 @@ export function DiffViewer({
                 >
                   {CATEGORY_THEME[inspected.category].label}
                 </span>
-                <span className="text-[#9aa2b4]">{inspected.note}</span>
-                <span className="text-[#9aa2b4]">→</span>
-                <code className="font-semibold text-[#84adff]">
+                <span className="text-[#949494]">{inspected.note}</span>
+                <span className="text-[#949494]">→</span>
+                <code className="font-semibold text-white">
                   {inspected.replacement}
                 </code>
               </div>
             ) : (
-              <div className="flex flex-wrap items-center gap-2 rounded border border-emerald-500/40 bg-emerald-500/12 px-3 py-1 font-jb">
-                <span className="rounded bg-emerald-500/20 px-2 py-0.5 text-[10px] font-bold text-emerald-400">
+              <div className="flex flex-wrap items-center gap-2 border border-emerald-500/45 bg-emerald-500/10 px-3 py-1 font-jb">
+                <span className="bg-emerald-500/20 px-2 py-0.5 text-[10px] font-bold text-emerald-400">
                   {inspected.reason}
                 </span>
                 <span className="text-emerald-400">{inspected.note}</span>
               </div>
             )
           ) : (
-            <span className="flex items-center gap-1.5 font-jb text-[11px] text-[#9aa2b4]">
-              <Info className="h-3.5 w-3.5 text-[#6ea0ff]" />
+            <span className="flex items-center gap-1.5 font-jb text-[11px] text-[#949494]">
+              <Info className="h-3.5 w-3.5 text-[#c81b1c]" />
               Switch views or hover highlights to inspect checks
             </span>
           )}
@@ -397,39 +386,39 @@ export function DiffViewer({
       {viewMode === 'graph' && (
         <div className="space-y-5 p-5">
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div className="rounded-lg border border-white/12 bg-[#040711] p-4">
-              <div className="font-jb text-[10px] uppercase tracking-wider text-[#9aa2b4]">
+            <div className="border border-white/15 bg-black p-4">
+              <div className="font-jb text-[10px] uppercase tracking-wider text-[#949494]">
                 Items Hidden
               </div>
-              <div className="mt-1 font-jb text-2xl font-medium text-[#6ea0ff]">
+              <div className="mt-1 font-jb text-2xl font-medium text-white">
                 {activeTotalMasked}
               </div>
             </div>
-            <div className="rounded-lg border border-white/12 bg-[#040711] p-4">
-              <div className="font-jb text-[10px] uppercase tracking-wider text-[#9aa2b4]">
+            <div className="border border-white/15 bg-black p-4">
+              <div className="font-jb text-[10px] uppercase tracking-wider text-[#949494]">
                 Kept Safe IDs
               </div>
               <div className="mt-1 font-jb text-2xl font-medium text-emerald-400">
                 {keptSafeCount}
               </div>
             </div>
-            <div className="rounded-lg border border-white/12 bg-[#040711] p-4">
-              <div className="font-jb text-[10px] uppercase tracking-wider text-[#9aa2b4]">
+            <div className="border border-white/15 bg-black p-4">
+              <div className="font-jb text-[10px] uppercase tracking-wider text-[#949494]">
                 Paused Filters
               </div>
-              <div className="mt-1 font-jb text-2xl font-medium text-rose-400">
+              <div className="mt-1 font-jb text-2xl font-medium text-[#c81b1c]">
                 {pausedItemsCount}
               </div>
             </div>
-            <div className="rounded-lg border border-white/12 bg-[#040711] p-4">
-              <div className="font-jb text-[10px] uppercase tracking-wider text-[#9aa2b4]">
+            <div className="border border-white/15 bg-black p-4">
+              <div className="font-jb text-[10px] uppercase tracking-wider text-[#949494]">
                 Risk Score
               </div>
               <div className="mt-1 flex items-baseline gap-2">
                 <span className="font-jb text-2xl font-medium text-white">
                   {risk.score}
                 </span>
-                <span className="font-jb text-[11px] text-[#9aa2b4]">
+                <span className="font-jb text-[11px] text-[#949494]">
                   / 100 · {risk.level}
                 </span>
               </div>
@@ -437,24 +426,24 @@ export function DiffViewer({
           </div>
 
           <div className="grid gap-5 lg:grid-cols-3">
-            <div className="rounded-lg border border-white/12 bg-[#040711] p-5 lg:col-span-2">
+            <div className="border border-white/15 bg-black p-5 lg:col-span-2">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h3 className="font-sg text-sm font-bold text-white">
                     Detected Data Breakdown by Category
                   </h3>
-                  <p className="font-jb text-[11px] text-[#9aa2b4]">
+                  <p className="font-jb text-[11px] text-[#949494]">
                     Click any category bar to toggle masking live
                   </p>
                 </div>
-                <span className="font-jb text-[11px] text-[#9aa2b4]">
+                <span className="font-jb text-[11px] text-[#949494]">
                   Total scanned: {totalRawMatches}
                 </span>
               </div>
 
               {totalRawMatches === 0 ? (
-                <div className="rounded border border-dashed border-white/15 p-6 text-center font-jb text-xs text-[#9aa2b4]">
-                  No sensitive patterns detected yet. Try loading a sample file above.
+                <div className="border border-dashed border-white/15 p-6 text-center font-jb text-xs text-[#949494]">
+                  No sensitive patterns detected yet. Try loading an example file above.
                 </div>
               ) : (
                 <div className="space-y-3">
@@ -469,7 +458,7 @@ export function DiffViewer({
                         type="button"
                         onClick={() => onToggleCategory(cat)}
                         disabled={count === 0}
-                        className={`block w-full rounded p-1.5 text-left transition ${
+                        className={`block w-full p-1.5 text-left transition ${
                           count === 0
                             ? 'cursor-default opacity-35'
                             : 'cursor-pointer hover:bg-white/[0.04]'
@@ -478,23 +467,23 @@ export function DiffViewer({
                         <div className="mb-1 flex items-center justify-between font-jb text-xs">
                           <span className="flex items-center gap-2 text-white">
                             <span
-                              className="h-2.5 w-2.5 rounded-full"
+                              className="h-2.5 w-2.5"
                               style={{ backgroundColor: theme.barHex }}
                             />
                             <span className={disabled ? 'line-through opacity-60' : ''}>
                               {theme.label}
                             </span>
                             {disabled && count > 0 && (
-                              <span className="rounded border border-rose-500/45 bg-rose-500/15 px-1.5 py-0.5 text-[9px] text-rose-300">
+                              <span className="border border-[#c81b1c] bg-[#c81b1c]/20 px-1.5 py-0.5 text-[9px] text-white">
                                 PAUSED
                               </span>
                             )}
                           </span>
                           <span className="font-bold text-white">{count}</span>
                         </div>
-                        <div className="h-2.5 w-full overflow-hidden rounded-full bg-white/10">
+                        <div className="h-2.5 w-full overflow-hidden bg-white/10">
                           <div
-                            className="h-full rounded-full transition-all duration-500"
+                            className="h-full transition-all duration-500"
                             style={{
                               width: `${count > 0 ? Math.max(pct, 6) : 0}%`,
                               backgroundColor: disabled ? '#52525b' : theme.barHex,
@@ -508,12 +497,12 @@ export function DiffViewer({
               )}
             </div>
 
-            <div className="flex flex-col justify-between rounded-lg border border-white/12 bg-[#040711] p-5">
+            <div className="flex flex-col justify-between border border-white/15 bg-black p-5">
               <div>
                 <h3 className="font-sg text-sm font-bold text-white">
                   Protection Coverage Mix
                 </h3>
-                <p className="font-jb text-[11px] text-[#9aa2b4]">
+                <p className="font-jb text-[11px] text-[#949494]">
                   Hidden items vs. checksum-verified safe IDs
                 </p>
               </div>
@@ -536,7 +525,7 @@ export function DiffViewer({
                           cy="60"
                           r={donutRadius}
                           fill="none"
-                          stroke="#4f86ff"
+                          stroke="#ffffff"
                           strokeWidth="14"
                           strokeDasharray={`${hiddenArc} ${donutCircumference}`}
                           strokeDashoffset={0}
@@ -546,7 +535,7 @@ export function DiffViewer({
                           cy="60"
                           r={donutRadius}
                           fill="none"
-                          stroke="#34d399"
+                          stroke="#10b981"
                           strokeWidth="14"
                           strokeDasharray={`${safeArc} ${donutCircumference}`}
                           strokeDashoffset={-hiddenArc}
@@ -556,7 +545,7 @@ export function DiffViewer({
                           cy="60"
                           r={donutRadius}
                           fill="none"
-                          stroke="#fb7185"
+                          stroke="#c81b1c"
                           strokeWidth="14"
                           strokeDasharray={`${pausedArc} ${donutCircumference}`}
                           strokeDashoffset={-(hiddenArc + safeArc)}
@@ -568,7 +557,7 @@ export function DiffViewer({
                     <div className="font-jb text-xl font-bold text-white">
                       {donutTotal}
                     </div>
-                    <div className="font-jb text-[9px] uppercase tracking-wider text-[#9aa2b4]">
+                    <div className="font-jb text-[9px] uppercase tracking-wider text-[#949494]">
                       Checked
                     </div>
                   </div>
@@ -577,22 +566,22 @@ export function DiffViewer({
 
               <div className="space-y-1.5 font-jb text-xs">
                 <div className="flex items-center justify-between">
-                  <span className="flex items-center gap-2 text-[#9aa2b4]">
-                    <span className="h-2.5 w-2.5 rounded-full bg-[#4f86ff]" />
+                  <span className="flex items-center gap-2 text-[#949494]">
+                    <span className="h-2.5 w-2.5 bg-white" />
                     Hidden Items
                   </span>
                   <span className="font-bold text-white">{activeTotalMasked}</span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="flex items-center gap-2 text-[#9aa2b4]">
-                    <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
+                  <span className="flex items-center gap-2 text-[#949494]">
+                    <span className="h-2.5 w-2.5 bg-emerald-400" />
                     Kept Safe IDs
                   </span>
                   <span className="font-bold text-white">{keptSafeCount}</span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="flex items-center gap-2 text-[#9aa2b4]">
-                    <span className="h-2.5 w-2.5 rounded-full bg-rose-400" />
+                  <span className="flex items-center gap-2 text-[#949494]">
+                    <span className="h-2.5 w-2.5 bg-[#c81b1c]" />
                     Paused (Exposed)
                   </span>
                   <span className="font-bold text-white">{pausedItemsCount}</span>
@@ -608,7 +597,7 @@ export function DiffViewer({
         isCsvMode && csvResult ? (
           <div className="p-5">
             <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
-              <div className="font-jb text-xs text-[#9aa2b4]">
+              <div className="font-jb text-xs text-[#949494]">
                 Parsed{' '}
                 <strong className="text-white">{csvResult.rows.length}</strong>{' '}
                 data rows ×{' '}
@@ -618,10 +607,10 @@ export function DiffViewer({
               <button
                 type="button"
                 onClick={() => setShowOriginalInTable((prev) => !prev)}
-                className={`ui-btn flex items-center gap-1.5 border px-3.5 py-1.5 font-jb text-xs ${
+                className={`sharp-btn flex items-center gap-1.5 border px-3.5 py-1.5 font-jb text-xs ${
                   showOriginalInTable
                     ? 'border-amber-500/60 bg-amber-500/15 text-amber-400'
-                    : 'border-white/15 bg-[#040711] text-[#e6e6e6] hover:border-white/40'
+                    : 'border-white/20 bg-black text-[#e6e6e6] hover:border-white/45'
                 }`}
               >
                 <Eye className="h-3.5 w-3.5" />
@@ -633,17 +622,17 @@ export function DiffViewer({
               </button>
             </div>
 
-            <div className="max-h-[440px] overflow-auto rounded-lg border border-white/12 bg-[#040711]">
+            <div className="max-h-[440px] overflow-auto border border-white/15 bg-black">
               <table className="w-full border-collapse text-left text-xs">
-                <thead className="sticky top-0 z-10 bg-[#080d1a] font-jb text-[11px] uppercase tracking-wider text-[#9aa2b4]">
+                <thead className="sticky top-0 z-10 bg-[#0a0a0a] font-jb text-[11px] uppercase tracking-wider text-[#949494]">
                   <tr>
-                    <th className="border-b border-r border-white/12 px-3 py-2.5">
+                    <th className="border-b border-r border-white/15 px-3 py-2.5">
                       #
                     </th>
                     {csvResult.headers.map((header, idx) => (
                       <th
                         key={`${header}-${idx}`}
-                        className="border-b border-r border-white/12 px-3 py-2.5 font-semibold whitespace-nowrap last:border-r-0"
+                        className="border-b border-r border-white/15 px-3 py-2.5 font-semibold whitespace-nowrap last:border-r-0"
                       >
                         {header}
                       </th>
@@ -653,7 +642,7 @@ export function DiffViewer({
                 <tbody className="divide-y divide-white/10 font-jb">
                   {csvResult.rows.map((row, rowIdx) => (
                     <tr key={rowIdx} className="hover:bg-white/[0.03]">
-                      <td className="border-r border-white/10 px-3 py-2 text-[#9aa2b4]">
+                      <td className="border-r border-white/10 px-3 py-2 text-[#949494]">
                         {rowIdx + 1}
                       </td>
                       {row.map((cell, cellIdx) => {
@@ -678,7 +667,7 @@ export function DiffViewer({
                                     <span
                                       key={sIdx}
                                       title={`${seg.category}: ${seg.validationNote ?? ''}`}
-                                      className={`inline-block rounded border px-1 py-0.5 text-[11px] font-semibold ${
+                                      className={`inline-block border px-1 py-0.5 text-[11px] font-semibold ${
                                         CATEGORY_THEME[seg.category].redactedBg
                                       }`}
                                     >
@@ -703,7 +692,7 @@ export function DiffViewer({
           </div>
         ) : (
           <div className="space-y-4 p-5">
-            <div className="flex flex-wrap items-center justify-between gap-2 font-jb text-xs text-[#9aa2b4]">
+            <div className="flex flex-wrap items-center justify-between gap-2 font-jb text-xs text-[#949494]">
               <span>
                 Structured view of{' '}
                 <strong className="text-white">{entityRows.length}</strong> hidden
@@ -717,7 +706,7 @@ export function DiffViewer({
                 type="button"
                 disabled={!hasOutput}
                 onClick={onCopyOutput}
-                className="btn-cobalt flex items-center gap-1.5 px-3 py-1.5 font-sg text-[11px] font-medium disabled:opacity-40"
+                className="cta-red flex items-center gap-1.5 px-3 py-1 font-sg text-[11px] font-medium disabled:opacity-40"
               >
                 {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
                 <span>{copied ? 'Copied!' : 'Copy Safe Text'}</span>
@@ -725,19 +714,19 @@ export function DiffViewer({
             </div>
 
             {entityRows.length === 0 ? (
-              <div className="rounded border border-dashed border-white/15 bg-[#040711] p-6 text-center font-jb text-xs text-[#9aa2b4]">
-                No hidden entities to list yet. Paste text or choose a sample above.
+              <div className="border border-dashed border-white/15 bg-black p-6 text-center font-jb text-xs text-[#949494]">
+                No hidden entities to list yet. Paste text or choose an example above.
               </div>
             ) : (
-              <div className="max-h-[400px] overflow-auto rounded-lg border border-white/12 bg-[#040711]">
+              <div className="max-h-[400px] overflow-auto border border-white/15 bg-black">
                 <table className="w-full border-collapse text-left text-xs">
-                  <thead className="sticky top-0 z-10 bg-[#080d1a] font-jb text-[11px] uppercase tracking-wider text-[#9aa2b4]">
+                  <thead className="sticky top-0 z-10 bg-[#0a0a0a] font-jb text-[11px] uppercase tracking-wider text-[#949494]">
                     <tr>
-                      <th className="border-b border-white/12 px-3.5 py-2.5">#</th>
-                      <th className="border-b border-white/12 px-3.5 py-2.5">Category</th>
-                      <th className="border-b border-white/12 px-3.5 py-2.5">Original Input</th>
-                      <th className="border-b border-white/12 px-3.5 py-2.5">Safe Replacement</th>
-                      <th className="border-b border-white/12 px-3.5 py-2.5">Verification Proof</th>
+                      <th className="border-b border-white/15 px-3.5 py-2.5">#</th>
+                      <th className="border-b border-white/15 px-3.5 py-2.5">Category</th>
+                      <th className="border-b border-white/15 px-3.5 py-2.5">Original Input</th>
+                      <th className="border-b border-white/15 px-3.5 py-2.5">Safe Replacement</th>
+                      <th className="border-b border-white/15 px-3.5 py-2.5">Verification Proof</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-white/10 font-jb">
@@ -745,12 +734,12 @@ export function DiffViewer({
                       const theme = CATEGORY_THEME[row.category];
                       return (
                         <tr key={row.id} className="hover:bg-white/[0.03]">
-                          <td className="px-3.5 py-2 text-[#9aa2b4]">
+                          <td className="px-3.5 py-2 text-[#949494]">
                             {idx + 1}
                           </td>
                           <td className="px-3.5 py-2">
                             <span
-                              className={`inline-flex rounded border px-2 py-0.5 text-[10px] font-semibold ${theme.chipBg} ${theme.chipText} ${theme.chipBorder}`}
+                              className={`inline-flex border px-2 py-0.5 text-[10px] font-semibold ${theme.chipBg} ${theme.chipText} ${theme.chipBorder}`}
                             >
                               {theme.shortLabel}
                             </span>
@@ -758,10 +747,10 @@ export function DiffViewer({
                           <td className="px-3.5 py-2 text-amber-400">
                             {row.original}
                           </td>
-                          <td className="px-3.5 py-2 font-semibold text-[#84adff]">
+                          <td className="px-3.5 py-2 font-semibold text-white">
                             {row.replacement}
                           </td>
-                          <td className="px-3.5 py-2 text-[11px] text-[#9aa2b4]">
+                          <td className="px-3.5 py-2 text-[11px] text-[#949494]">
                             {row.note}
                           </td>
                         </tr>
@@ -779,8 +768,8 @@ export function DiffViewer({
       {viewMode === 'cards' && (
         <div className="p-5">
           {entityRows.length === 0 ? (
-            <div className="rounded border border-dashed border-white/15 bg-[#040711] p-6 text-center font-jb text-xs text-[#9aa2b4]">
-              No hidden entities found yet. Paste logs, emails, or choose a sample above.
+            <div className="border border-dashed border-white/15 bg-black p-6 text-center font-jb text-xs text-[#949494]">
+              No hidden entities found yet. Paste logs, emails, or choose an example above.
             </div>
           ) : (
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -791,13 +780,13 @@ export function DiffViewer({
                   return (
                     <div
                       key={cat}
-                      className="flex flex-col rounded-lg border border-white/12 bg-[#040711] p-4"
+                      className="flex flex-col border border-white/15 bg-black p-4"
                     >
-                      <div className="mb-3 flex items-center justify-between border-b border-white/12 pb-2.5">
+                      <div className="mb-3 flex items-center justify-between border-b border-white/15 pb-2.5">
                         <span
-                          className={`inline-flex items-center gap-1.5 rounded border px-2.5 py-0.5 font-jb text-xs font-semibold ${theme.chipBg} ${theme.chipText} ${theme.chipBorder}`}
+                          className={`inline-flex items-center gap-1.5 border px-2.5 py-0.5 font-jb text-xs font-semibold ${theme.chipBg} ${theme.chipText} ${theme.chipBorder}`}
                         >
-                          <span className={`h-2 w-2 rounded-full ${theme.dotColor}`} />
+                          <span className={`h-2 w-2 ${theme.dotColor}`} />
                           {theme.label}
                         </span>
                         <span className="font-jb text-xs font-bold text-white">
@@ -808,18 +797,18 @@ export function DiffViewer({
                         {items.map((item) => (
                           <li
                             key={item.id}
-                            className="rounded border border-white/10 bg-[#080d1a] p-2.5"
+                            className="border border-white/10 bg-[#070707] p-2.5"
                           >
                             <div className="flex flex-wrap items-center justify-between gap-1 font-jb text-[11px]">
                               <span className="truncate text-amber-400">
                                 {item.original}
                               </span>
-                              <span className="text-[#9aa2b4]">→</span>
-                              <span className="font-semibold text-[#84adff]">
+                              <span className="text-[#949494]">→</span>
+                              <span className="font-semibold text-white">
                                 {item.replacement}
                               </span>
                             </div>
-                            <div className="mt-1 font-jb text-[10px] text-[#9aa2b4]">
+                            <div className="mt-1 font-jb text-[10px] text-[#949494]">
                               {item.note}
                               {item.source !== 'Document' ? ` (${item.source})` : ''}
                             </div>
@@ -837,20 +826,20 @@ export function DiffViewer({
 
       {/* VIEW 4: TEXT DIFF (DEFAULT) */}
       {viewMode === 'diff' && (
-        <div className="grid divide-y divide-white/12 lg:grid-cols-2 lg:divide-x lg:divide-y-0">
+        <div className="grid divide-y divide-white/15 lg:grid-cols-2 lg:divide-x lg:divide-y-0">
           {/* Left Pane: Input */}
-          <div className="flex flex-col bg-[#040711]">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-[#080d1a] px-4 py-2 font-jb text-[11px] uppercase tracking-wider text-[#9aa2b4]">
+          <div className="flex flex-col bg-[#030303]">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/15 bg-[#080808] px-4 py-2 font-jb text-[11px] uppercase tracking-wider text-[#949494]">
               <div className="flex items-center gap-2.5">
                 <span>Your Input</span>
-                <div className="inline-flex rounded border border-white/15 bg-[#040711] p-0.5 text-[10px] normal-case">
+                <div className="inline-flex border border-white/15 bg-black p-0.5 text-[10px] normal-case">
                   <button
                     type="button"
                     onClick={() => setLeftTab('edit')}
-                    className={`ui-btn flex items-center gap-1 px-2.5 py-0.5 font-medium ${
+                    className={`sharp-btn flex items-center gap-1 px-2.5 py-0.5 font-medium ${
                       leftTab === 'edit'
-                        ? 'btn-cobalt'
-                        : 'text-[#9aa2b4] hover:text-white'
+                        ? 'bg-[#c81b1c] text-white'
+                        : 'text-[#949494] hover:text-white'
                     }`}
                   >
                     <Pencil className="h-3 w-3" />
@@ -859,10 +848,10 @@ export function DiffViewer({
                   <button
                     type="button"
                     onClick={() => setLeftTab('inspect')}
-                    className={`ui-btn flex items-center gap-1 px-2.5 py-0.5 font-medium ${
+                    className={`sharp-btn flex items-center gap-1 px-2.5 py-0.5 font-medium ${
                       leftTab === 'inspect'
                         ? 'bg-emerald-500/20 text-emerald-400'
-                        : 'text-[#9aa2b4] hover:text-white'
+                        : 'text-[#949494] hover:text-white'
                     }`}
                   >
                     <Eye className="h-3 w-3" />
@@ -875,17 +864,17 @@ export function DiffViewer({
                   <button
                     type="button"
                     onClick={onClear}
-                    className="ui-btn border border-white/15 bg-[#040711] px-2.5 py-0.5 text-[10px] font-medium normal-case text-[#9aa2b4] hover:border-rose-400/60 hover:text-rose-300"
+                    className="sharp-btn border border-white/15 bg-black px-2.5 py-0.5 text-[10px] font-medium normal-case text-[#949494] hover:border-[#c81b1c] hover:text-[#c81b1c]"
                   >
                     Clear &amp; Paste
                   </button>
                 )}
-                <label className="flex cursor-pointer items-center gap-1.5 text-[11px] font-medium normal-case text-[#9aa2b4]">
+                <label className="flex cursor-pointer items-center gap-1.5 text-[11px] font-medium normal-case text-[#949494]">
                   <input
                     type="checkbox"
                     checked={isCsvMode}
                     onChange={(e) => onToggleCsvMode(e.target.checked)}
-                    className="h-3.5 w-3.5 accent-[#2557ff]"
+                    className="h-3.5 w-3.5 accent-[#c81b1c]"
                   />
                   <span>CSV mode</span>
                 </label>
@@ -898,7 +887,7 @@ export function DiffViewer({
                 onChange={(e) => onRawTextChange(e.target.value)}
                 spellCheck={false}
                 placeholder="Paste raw logs, customer CSV, KYC records, or clinical notes here..."
-                className="h-[390px] w-full resize-none bg-[#040711] p-4 font-jb text-[13px] leading-6 text-white outline-none placeholder:text-[#9aa2b4] focus:ring-1 focus:ring-inset focus:ring-[#4f86ff]/60"
+                className="h-[390px] w-full resize-none bg-[#030303] p-4 font-jb text-[13px] leading-6 text-white outline-none placeholder:text-[#949494] focus:ring-1 focus:ring-inset focus:ring-[#c81b1c]"
               />
             ) : (
               <div
@@ -907,7 +896,7 @@ export function DiffViewer({
                 className="h-[390px] overflow-auto p-4 font-jb text-[13px] leading-6 whitespace-pre-wrap break-words text-[#e6e6e6]"
               >
                 {rawText.length === 0 ? (
-                  <span className="italic text-[#9aa2b4]">
+                  <span className="italic text-[#949494]">
                     Paste logs, KYC text, clinical notes, or upload a .txt / .csv file above to inspect detected PII...
                   </span>
                 ) : (
@@ -966,7 +955,7 @@ export function DiffViewer({
                             note: m.validationNote,
                           })
                         }
-                        className={`cursor-pointer rounded border px-1 py-0.5 text-white transition ${theme.highlightBg} ${theme.highlightBorder}`}
+                        className={`cursor-pointer border px-1 py-0.5 text-white transition ${theme.highlightBg} ${theme.highlightBorder}`}
                         title={`${theme.label}: ${m.validationNote}`}
                       >
                         {m.raw}
@@ -979,8 +968,8 @@ export function DiffViewer({
           </div>
 
           {/* Right Pane: Sanitized Output */}
-          <div className="flex flex-col bg-[#040711]">
-            <div className="flex items-center justify-between border-b border-white/10 bg-[#080d1a] px-4 py-2 font-jb text-[11px] uppercase tracking-wider text-white">
+          <div className="flex flex-col bg-[#030303]">
+            <div className="flex items-center justify-between border-b border-white/15 bg-[#080808] px-4 py-2 font-jb text-[11px] uppercase tracking-wider text-white">
               <span className="flex items-center gap-1.5">
                 <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
                 <span>Safe Output · Ready to Share</span>
@@ -989,7 +978,7 @@ export function DiffViewer({
                 type="button"
                 disabled={!hasOutput}
                 onClick={onCopyOutput}
-                className="btn-cobalt flex items-center gap-1.5 px-3 py-1 font-sg text-[11px] font-medium normal-case disabled:cursor-not-allowed disabled:opacity-40"
+                className="cta-red flex items-center gap-1.5 px-3 py-1 font-sg text-[11px] font-medium normal-case disabled:cursor-not-allowed disabled:opacity-40"
               >
                 {copied ? (
                   <>
@@ -1010,7 +999,7 @@ export function DiffViewer({
               className="h-[390px] overflow-auto p-4 font-jb text-[13px] leading-6 whitespace-pre-wrap break-words text-[#e6e6e6]"
             >
               {rawText.length === 0 ? (
-                <span className="italic text-[#9aa2b4]">
+                <span className="italic text-[#949494]">
                   Sanitized output will appear here in real time...
                 </span>
               ) : (
@@ -1031,7 +1020,7 @@ export function DiffViewer({
                           note: seg.validationNote ?? '',
                         })
                       }
-                      className={`inline-block cursor-pointer rounded border px-1 py-0.5 font-semibold ${theme.redactedBg}`}
+                      className={`inline-block cursor-pointer border px-1 py-0.5 font-semibold ${theme.redactedBg}`}
                       title={`Original: ${seg.original ?? ''}`}
                     >
                       {seg.text}

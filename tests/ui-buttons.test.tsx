@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { App } from '../src/App';
 import { installAirlockNetworkMonitor } from '../src/utils/airlockMonitor';
@@ -26,7 +26,6 @@ describe('PrivateAir UI Buttons & Real File Upload Verification', () => {
     });
 
     Element.prototype.scrollIntoView = vi.fn();
-    window.scrollTo = vi.fn();
 
     Object.defineProperty(navigator, 'clipboard', {
       writable: true,
@@ -57,13 +56,9 @@ describe('PrivateAir UI Buttons & Real File Upload Verification', () => {
     render(<App />);
 
     // 1. Intro CTA buttons exist and work
-    const startBtn = screen.getByRole('button', { name: /Start Sanitizing/i });
+    const startBtn = screen.getByRole('button', { name: /Upload File or Paste Text/i });
     fireEvent.click(startBtn);
     expect(Element.prototype.scrollIntoView).toHaveBeenCalled();
-
-    // Open upper slide-down drawer via Quick Actions Menu -> 30-Second Guide
-    fireEvent.click(screen.getByRole('button', { name: /Quick Actions Menu/i }));
-    expect(screen.getByRole('region', { name: /Upper quick-action panel/i })).toBeTruthy();
 
     const guideBtn = screen.getByRole('button', { name: /30-Second Guide/i });
     fireEvent.click(guideBtn);
@@ -75,18 +70,13 @@ describe('PrivateAir UI Buttons & Real File Upload Verification', () => {
     fireEvent.click(screen.getByRole('button', { name: /0B Sent/i }));
     expect(screen.getByText(/ZERO-EGRESS GUARD/i)).toBeTruthy();
 
-    // 3. Re-open Platform upper drawer -> Build Prompt Log modal
-    fireEvent.click(screen.getByRole('button', { name: /^Platform/i }));
-    const upperDrawer = screen.getByRole('region', { name: /Upper quick-action panel/i });
-    fireEvent.click(within(upperDrawer).getByRole('button', { name: /Build Prompt Log/i }));
+    // 3. Build Prompt Log modal
+    fireEvent.click(screen.getByRole('button', { name: /Build Prompt Log/i }));
     expect(screen.getByRole('dialog', { name: /Prompt Log/i })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Close Prompt Log/i }));
 
-    // 4. Dashboards upper drawer -> Charts & Risk switches DiffViewer directly, then ValidatorGrid Load Subsystem Sample
-    fireEvent.click(screen.getByRole('button', { name: /^Dashboards/i }));
-    fireEvent.click(screen.getByRole('button', { name: /Charts & Risk/i }));
-    expect(screen.getByText(/Detected Data Breakdown by Category/i)).toBeTruthy();
-
+    // 4. Open Live Dashboard CTA button & ValidatorGrid Load Subsystem Sample button
+    fireEvent.click(screen.getByRole('button', { name: /Open Live Dashboard/i }));
     const subsystemBtns = screen.getAllByRole('button', { name: /Load Subsystem Sample/i });
     expect(subsystemBtns.length).toBe(3);
     fireEvent.click(subsystemBtns[1]); // Verhoeff Aadhaar & PAN
@@ -200,9 +190,9 @@ describe('PrivateAir UI Buttons & Real File Upload Verification', () => {
 
     // Mobile burger menu button opens & closes cleanly
     fireEvent.click(screen.getByRole('button', { name: /Open menu/i }));
-    expect(screen.getByRole('button', { name: /Upload & Samples/i })).toBeTruthy();
+    expect(screen.getByRole('dialog', { name: /Mobile navigation menu/i })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Close menu/i }));
-    expect(screen.queryByRole('button', { name: /Upload & Samples/i })).toBeNull();
+    expect(screen.queryByRole('dialog', { name: /Mobile navigation menu/i })).toBeNull();
   });
 
   it('uploads an internet-style JSON user directory file and verifies phone/email masking', async () => {

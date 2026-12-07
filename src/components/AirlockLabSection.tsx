@@ -23,15 +23,15 @@ export function AirlockLabSection({ telemetry }: AirlockLabSectionProps) {
   return (
     <section
       id="airlock-lab"
-      className="cobalt-panel scroll-mt-20 p-6 sm:p-8"
+      className="sharp-panel scroll-mt-20 p-6 sm:p-8"
     >
       <div className="grid items-center gap-8 lg:grid-cols-2">
-        {/* Isometric Cobalt Telemetry Matrix */}
-        <div className="relative mx-auto flex h-64 w-64 items-center justify-center rounded-xl border border-[#4f86ff]/30 bg-[#040711] shadow-[0_0_40px_rgba(37,87,255,0.2)]">
-          <div className="absolute inset-4 rounded-lg border border-dashed border-white/15" />
-          <div className="absolute inset-10 rounded-lg border border-[#4f86ff]/45" />
-          <div className="relative z-10 flex h-24 w-24 flex-col items-center justify-center rounded-lg border border-[#4f86ff]/60 bg-[#070d1f]">
-            <Lock className="h-7 w-7 text-[#6ea0ff]" />
+        {/* Sharp Geometric Architectural Guard Matrix */}
+        <div className="relative mx-auto flex h-64 w-64 items-center justify-center border border-white/15 bg-black">
+          <div className="absolute inset-4 border border-dashed border-white/20" />
+          <div className="absolute inset-10 border border-[#c81b1c]/45" />
+          <div className="relative z-10 flex h-24 w-24 flex-col items-center justify-center border border-white/30 bg-[#050505]">
+            <Lock className="h-7 w-7 text-[#c81b1c]" />
             <span className="mt-1.5 font-jb text-[10px] font-bold tracking-widest text-emerald-400">
               {telemetry.bytesSentExternally}B OUT
             </span>
@@ -40,15 +40,15 @@ export function AirlockLabSection({ telemetry }: AirlockLabSectionProps) {
 
         {/* Telemetry & Self-Test Probe */}
         <div>
-          <div className="inline-flex items-center gap-2 rounded border border-emerald-500/40 bg-emerald-500/12 px-3 py-1 font-jb text-[11px] uppercase tracking-widest text-emerald-400">
+          <div className="inline-flex items-center gap-2 border border-emerald-500/40 bg-emerald-500/10 px-3 py-1 font-jb text-[11px] uppercase tracking-widest text-emerald-400">
             <Radar className="h-3.5 w-3.5" />
-            <span>05 // Runtime Egress Guard</span>
+            <span>02 // Runtime Egress Guard</span>
           </div>
 
           <h2 className="font-sg mt-4 text-2xl font-bold tracking-tight text-white sm:text-3xl">
             Zero-Network Isolation Proof
           </h2>
-          <p className="mt-2.5 font-jb text-xs leading-relaxed text-[#9aa2b4]">
+          <p className="mt-2.5 font-jb text-xs leading-relaxed text-[#949494]">
             Before React mounts, PrivateAir wraps{' '}
             <code className="text-white">window.fetch</code>,{' '}
             <code className="text-white">XMLHttpRequest</code>, and{' '}
@@ -57,24 +57,24 @@ export function AirlockLabSection({ telemetry }: AirlockLabSectionProps) {
           </p>
 
           <dl className="mt-5 grid grid-cols-3 gap-3">
-            <div className="rounded-lg border border-white/12 bg-[#040711] p-3">
-              <dt className="font-jb text-[10px] uppercase tracking-wider text-[#9aa2b4]">
+            <div className="border border-white/15 bg-black p-3">
+              <dt className="font-jb text-[10px] uppercase tracking-wider text-[#949494]">
                 Guard State
               </dt>
               <dd className="mt-1 font-jb text-sm font-bold text-emerald-400">
                 {telemetry.active ? 'ARMED' : 'IDLE'}
               </dd>
             </div>
-            <div className="rounded-lg border border-white/12 bg-[#040711] p-3">
-              <dt className="font-jb text-[10px] uppercase tracking-wider text-[#9aa2b4]">
+            <div className="border border-white/15 bg-black p-3">
+              <dt className="font-jb text-[10px] uppercase tracking-wider text-[#949494]">
                 Blocked Probes
               </dt>
-              <dd className="mt-1 font-jb text-sm font-bold text-[#6ea0ff]">
+              <dd className="mt-1 font-jb text-sm font-bold text-[#c81b1c]">
                 {telemetry.externalRequestsBlockedOrAttempted}
               </dd>
             </div>
-            <div className="rounded-lg border border-white/12 bg-[#040711] p-3">
-              <dt className="font-jb text-[10px] uppercase tracking-wider text-[#9aa2b4]">
+            <div className="border border-white/15 bg-black p-3">
+              <dt className="font-jb text-[10px] uppercase tracking-wider text-[#949494]">
                 Bytes Egress
               </dt>
               <dd className="mt-1 font-jb text-sm font-bold text-white">
@@ -87,18 +87,18 @@ export function AirlockLabSection({ telemetry }: AirlockLabSectionProps) {
             <button
               type="button"
               onClick={handleRunGuardProbe}
-              className="btn-cobalt inline-flex items-center gap-2 px-5 py-2.5 font-sg text-xs font-medium"
+              className="cta-red inline-flex items-center gap-2 px-5 py-2.5 font-sg text-xs font-medium"
             >
               <ShieldAlert className="h-4 w-4" />
               <span>Trigger Guard Probe</span>
             </button>
-            <span className="font-jb text-[11px] text-[#9aa2b4]">
+            <span className="font-jb text-[11px] text-[#949494]">
               Attempts an empty fetch() to verify instant blocking
             </span>
           </div>
 
           {probeStatus && (
-            <div className="mt-4 flex items-start gap-2 rounded-lg border border-emerald-500/40 bg-emerald-500/12 px-4 py-2.5 font-jb text-xs text-emerald-400">
+            <div className="mt-4 flex items-start gap-2 border border-emerald-500/40 bg-emerald-500/10 px-4 py-2.5 font-jb text-xs text-emerald-400">
               <Terminal className="mt-0.5 h-3.5 w-3.5 shrink-0" />
               <span>{probeStatus}</span>
             </div>

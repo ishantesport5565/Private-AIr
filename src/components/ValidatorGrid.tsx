@@ -65,17 +65,17 @@ export function ValidatorGrid({ onLoadPreset }: ValidatorGridProps) {
   };
 
   return (
-    <section id="validators" className="scroll-mt-20 py-2">
+    <section id="validators" className="scroll-mt-20 py-4">
       <div className="mb-5 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
         <div>
-          <span className="font-jb text-xs uppercase tracking-[0.2em] text-[#6ea0ff]">
-            04 // DETERMINISTIC ENGINES
+          <span className="font-jb text-xs uppercase tracking-[0.2em] text-[#c81b1c]">
+            01 // DETERMINISTIC ENGINES
           </span>
           <h2 className="font-sg mt-1 text-2xl font-bold tracking-tight text-white sm:text-3xl">
             Zero-ML Validation Modules
           </h2>
         </div>
-        <p className="max-w-md font-jb text-xs text-[#9aa2b4]">
+        <p className="max-w-md font-jb text-xs text-[#949494]">
           Pure algorithmic pattern &amp; checksum verification executed in volatile browser memory.
         </p>
       </div>
@@ -86,19 +86,19 @@ export function ValidatorGrid({ onLoadPreset }: ValidatorGridProps) {
           return (
             <article
               key={item.id}
-              className="cobalt-panel flex flex-col justify-between p-6 transition-colors hover:border-[#4f86ff]/60"
+              className="sharp-panel flex flex-col justify-between p-6 transition-colors hover:border-[#c81b1c]"
             >
               <div>
-                <div className="mb-5 rounded-lg border border-white/10 bg-[#040711] p-4">
+                <div className="mb-5 border border-white/10 bg-black p-4">
                   <div className="mb-3 flex items-center justify-between">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-[#4f86ff]/45 bg-[#2557ff]/15">
-                      <Icon className="h-5 w-5 text-[#6ea0ff]" />
+                    <div className="flex h-10 w-10 items-center justify-center border border-[#c81b1c]/60 bg-[#c81b1c]/15 text-white">
+                      <Icon className="h-5 w-5 text-[#c81b1c]" />
                     </div>
-                    <span className="rounded border border-white/15 bg-white/[0.04] px-2.5 py-1 font-jb text-[10px] uppercase tracking-widest text-[#d0daf0]">
+                    <span className="border border-white/20 bg-white/[0.04] px-2.5 py-1 font-jb text-[10px] uppercase tracking-widest text-[#e6e6e6]">
                       {item.badge}
                     </span>
                   </div>
-                  <div className="space-y-1.5 rounded border border-white/10 bg-[#02040a] p-2.5 font-jb text-[11px]">
+                  <div className="space-y-1.5 border border-white/10 bg-[#050505] p-2.5 font-jb text-[11px]">
                     <div className="truncate text-white">{item.sampleToken}</div>
                     <div className="truncate text-emerald-400">
                       {item.rejectedSample}
@@ -106,13 +106,13 @@ export function ValidatorGrid({ onLoadPreset }: ValidatorGridProps) {
                   </div>
                 </div>
 
-                <div className="mb-1.5 font-jb text-[11px] uppercase tracking-wider text-[#9aa2b4]">
+                <div className="mb-1.5 font-jb text-[11px] uppercase tracking-wider text-[#949494]">
                   {item.metric}
                 </div>
                 <h3 className="font-sg text-xl font-bold tracking-tight text-white">
                   {item.title}
                 </h3>
-                <p className="mt-2 font-jb text-xs leading-relaxed text-[#9aa2b4]">
+                <p className="mt-2 font-jb text-xs leading-relaxed text-[#949494]">
                   {item.subtitle}
                 </p>
               </div>
@@ -121,10 +121,10 @@ export function ValidatorGrid({ onLoadPreset }: ValidatorGridProps) {
                 <button
                   type="button"
                   onClick={() => handlePick(item.presetIndex)}
-                  className="ui-btn inline-flex w-full items-center justify-between border border-white/15 bg-[#040711] px-4 py-2.5 font-sg text-xs font-medium text-white hover:border-[#4f86ff] hover:bg-[#2557ff]/20"
+                  className="sharp-btn inline-flex w-full items-center justify-between border border-white/20 bg-black px-4 py-2.5 font-sg text-xs font-medium text-white hover:border-[#c81b1c] hover:bg-[#c81b1c]"
                 >
                   <span>Load Subsystem Sample</span>
-                  <ArrowUpRight className="h-4 w-4 text-[#6ea0ff]" />
+                  <ArrowUpRight className="h-4 w-4" />
                 </button>
               </div>
             </article>
