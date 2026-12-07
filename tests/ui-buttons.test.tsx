@@ -1,0 +1,241 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { App } from '../src/App';
+import { installAirlockNetworkMonitor } from '../src/utils/airlockMonitor';
+
+describe('PrivateAir UI Buttons & Real File Upload Verification', () => {
+  let clipboardText = '';
+  const createdDownloads: { filename: string; content: string }[] = [];
+
+  beforeAll(() => {
+    installAirlockNetworkMonitor();
+
+    Object.defineProperty(window, 'matchMedia', {
+      writable: true,
+      value: (query: string) => ({
+        matches: false,
+        media: query,
+        onchange: null,
+        addListener: () => {},
+        removeListener: () => {},
+        addEventListener: () => {},
+        removeEventListener: () => {},
+        dispatchEvent: () => false,
+      }),
+    });
+
+    Element.prototype.scrollIntoView = vi.fn();
+
+    Object.defineProperty(navigator, 'clipboard', {
+      writable: true,
+      value: {
+        writeText: vi.fn(async (text: string) => {
+          clipboardText = text;
+        }),
+      },
+    });
+
+    URL.createObjectURL = vi.fn((blob: Blob) => {
+      void blob.text().then((txt) => {
+        createdDownloads.push({ filename: 'blob', content: txt });
+      });
+      return 'blob:mock-url';
+    });
+    URL.revokeObjectURL = vi.fn();
+    HTMLAnchorElement.prototype.click = vi.fn();
+  });
+
+  afterEach(() => {
+    cleanup();
+    clipboardText = '';
+    createdDownloads.length = 0;
+  });
+
+  it('verifies Intro CTA, Guide modal, Prompt Log modal, and Zero-Network popover', () => {
+    render(<App />);
+
+    // 1. Intro CTA buttons exist and work
+    const startBtn = screen.getByRole('button', { name: /Upload File or Paste Text/i });
+    fireEvent.click(startBtn);
+    expect(Element.prototype.scrollIntoView).toHaveBeenCalled();
+
+    const guideBtn = screen.getByRole('button', { name: /30-Second Guide/i });
+    fireEvent.click(guideBtn);
+    expect(screen.getByRole('dialog', { name: /How to Use PrivateAir/i })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Close instructions/i }));
+    expect(screen.queryByRole('dialog', { name: /How to Use PrivateAir/i })).toBeNull();
+
+    // 2. Zero-Network header proof popover
+    fireEvent.click(screen.getByRole('button', { name: /0B Sent/i }));
+    expect(screen.getByText(/ZERO-EGRESS GUARD/i)).toBeTruthy();
+
+    // 3. Build Prompt Log modal
+    fireEvent.click(screen.getByRole('button', { name: /Build Prompt Log/i }));
+    expect(screen.getByRole('dialog', { name: /Prompt Log/i })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Close Prompt Log/i }));
+
+    // 4. Open Live Dashboard CTA button & ValidatorGrid Load Subsystem Sample button
+    fireEvent.click(screen.getByRole('button', { name: /Open Live Dashboard/i }));
+    const subsystemBtns = screen.getAllByRole('button', { name: /Load Subsystem Sample/i });
+    expect(subsystemBtns.length).toBe(3);
+    fireEvent.click(subsystemBtns[1]); // Verhoeff Aadhaar & PAN
+    expect(screen.getAllByText('candidate-kyc-profile.txt').length).toBeGreaterThan(0);
+  });
+
+  it('uploads real text and CSV sample files and verifies masking modes, exports, and Clear', async () => {
+    render(<App />);
+
+    const fileInput = screen.getByLabelText(/Upload text or CSV file/i) as HTMLInputElement;
+
+    // Upload a CSV file shaped like public user records
+    const csvSample = [
+      'id,name,email,phone,ip',
+      '1,"Leanne Graham",Sincere@april.biz,+1-770-736-8031,192.168.10.24',
+      '2,"Ervin Howell",Shanna@melissa.tv,+91 98765 43210,10.0.5.12',
+    ].join('\n');
+    const csvFile = new File([csvSample], 'internet-users.csv', { type: 'text/csv' });
+
+    fireEvent.change(fileInput, { target: { files: [csvFile] } });
+
+    await waitFor(() => {
+      expect(screen.getAllByText('internet-users.csv').length).toBeGreaterThan(0);
+    });
+
+    // Switch to Fake Labels (pseudonymize) -> USER_01 / USER_02 & PseudonymTable renders
+    fireEvent.click(screen.getByRole('button', { name: /Fake Labels/i }));
+    expect(screen.getByText(/Local Deterministic Pseudonym Map/i)).toBeTruthy();
+    const downloadMapBtn = screen.getByRole('button', { name: /Download pseudonym-map\.json/i });
+    fireEvent.click(downloadMapBtn);
+    await waitFor(() => {
+      expect(createdDownloads.some((d) => d.content.includes('USER_01'))).toBe(true);
+    });
+
+    // Save sample file button inside example card
+    const saveSampleBtns = screen.getAllByRole('button', { name: /^Save /i });
+    expect(saveSampleBtns.length).toBeGreaterThan(0);
+
+    // Switch to Hide Completely + toggle category label checkbox + Copy Safe Text
+    fireEvent.click(screen.getByRole('button', { name: /Hide Completely/i }));
+    const labelToggle = screen.getByLabelText(/Include Category Label/i) as HTMLInputElement;
+    expect(labelToggle.checked).toBe(true);
+    fireEvent.click(labelToggle);
+    expect(labelToggle.checked).toBe(false);
+    fireEvent.click(labelToggle);
+    const copyBtns = screen.getAllByRole('button', { name: /Copy Safe Text/i });
+    fireEvent.click(copyBtns[0]);
+    await waitFor(() => {
+      expect(clipboardText).toContain('[REDACTED_EMAIL]');
+    });
+
+    // Save .csv & Export Audit JSON
+    fireEvent.click(screen.getByRole('button', { name: /Save \.csv/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Export Audit JSON/i }));
+    await waitFor(() => {
+      expect(createdDownloads.some((d) => d.content.includes('zero raw PII'))).toBe(true);
+    });
+
+    // Clear Input resets state
+    fireEvent.click(screen.getByRole('button', { name: /Clear Input/i }));
+    const textarea = screen.getByPlaceholderText(/Paste raw logs/i) as HTMLTextAreaElement;
+    expect(textarea.value).toBe('');
+  });
+
+  it('switches all 4 dashboards, toggles category filters, triggers Low-Risk tips, and runs Guard Probe', async () => {
+    render(<App />);
+
+    // Load Security Incident & .env sample
+    const loadButtons = screen.getAllByRole('button', { name: /Load Sample/i });
+    expect(loadButtons.length).toBeGreaterThan(0);
+    fireEvent.click(loadButtons[loadButtons.length - 1]);
+
+    // Switch dashboards: Charts, Table, By Type, Text Diff
+    fireEvent.click(screen.getByRole('tab', { name: /Charts/i }));
+    expect(screen.getByText(/Detected Data Breakdown by Category/i)).toBeTruthy();
+    expect(screen.getByText(/Protection Coverage Mix/i)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('tab', { name: /^Table$/i }));
+    expect(screen.getByText(/Verification Proof/i)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('tab', { name: /By Type/i }));
+    expect(screen.getByText(/API Key \/ Secret/i)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('tab', { name: /Text Diff/i }));
+
+    // Highlight PII sub-tab
+    fireEvent.click(screen.getByRole('button', { name: /Highlight PII/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Edit$/i }));
+
+    // Enter a single low-risk email and verify Low-Risk advice + strict mode button
+    const textarea = screen.getByPlaceholderText(/Paste raw logs/i) as HTMLTextAreaElement;
+    fireEvent.change(textarea, { target: { value: 'hello world user@example.com' } });
+    expect(screen.getByText(/Low risk:/i)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: /Tips/i }));
+    expect(screen.getByText(/1\. Mask manually:/i)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: /Use Strict \[REDACTED\]/i }));
+    fireEvent.click(screen.getAllByRole('button', { name: /Copy Safe Text/i })[0]);
+    await waitFor(() => {
+      expect(clipboardText).toBe('hello world [REDACTED]');
+    });
+
+    // Trigger Guard Probe in AirlockLabSection
+    fireEvent.click(screen.getByRole('button', { name: /Trigger Guard Probe/i }));
+    await waitFor(() => {
+      expect(
+        screen.getByText(/PrivateAir Zero-Network Policy blocked fetch/i),
+      ).toBeTruthy();
+    });
+
+    // Mobile burger menu button opens & closes cleanly
+    fireEvent.click(screen.getByRole('button', { name: /Open menu/i }));
+    expect(screen.getByRole('dialog', { name: /Mobile navigation menu/i })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Close menu/i }));
+    expect(screen.queryByRole('dialog', { name: /Mobile navigation menu/i })).toBeNull();
+  });
+
+  it('uploads an internet-style JSON user directory file and verifies phone/email masking', async () => {
+    render(<App />);
+    const fileInput = screen.getByLabelText(/Upload text or CSV file/i) as HTMLInputElement;
+
+    const jsonSample = JSON.stringify(
+      [
+        {
+          id: 1,
+          name: 'Leanne Graham',
+          email: 'Sincere@april.biz',
+          phone: '+1-770-736-8031',
+          ip: '192.168.42.10',
+        },
+        {
+          id: 2,
+          name: 'Ervin Howell',
+          email: 'Shanna@melissa.tv',
+          phone: '1-770-736-8031 x56442',
+          ip: '10.20.30.40',
+        },
+      ],
+      null,
+      2,
+    );
+
+    const jsonFile = new File([jsonSample], 'internet-users-sample.json', {
+      type: 'application/json',
+    });
+    fireEvent.change(fileInput, { target: { files: [jsonFile] } });
+
+    await waitFor(() => {
+      expect(screen.getAllByText('internet-users-sample.json').length).toBeGreaterThan(0);
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: /Hide Completely/i }));
+    fireEvent.click(screen.getAllByRole('button', { name: /Copy Safe Text/i })[0]);
+
+    await waitFor(() => {
+      expect(clipboardText).toContain('[REDACTED_EMAIL]');
+      expect(clipboardText).toContain('[REDACTED_IP]');
+      expect(clipboardText).toContain('[REDACTED_PHONE]');
+    });
+  });
+});

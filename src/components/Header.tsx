@@ -9,8 +9,6 @@ interface HeaderProps {
   onCopyOutput: () => void;
   copied: boolean;
   hasOutput: boolean;
-  onOpenValidators: () => void;
-  onOpenGuardLab: () => void;
 }
 
 function SecurityCrosshairLogo() {
@@ -51,31 +49,16 @@ export function CtaArrowSvg() {
   );
 }
 
-function NavChevronSvg() {
-  return (
-    <svg
-      viewBox="0 0 11 6"
-      className="-mt-0.5 h-[7px] w-[11px] shrink-0"
-      fill="none"
-      aria-hidden="true"
-    >
-      <path d="M1 1L5.5 5L10 1" stroke="currentColor" strokeWidth="1.7" />
-    </svg>
-  );
-}
-
 export function Header({
   telemetry,
   onOpenHowToUse,
   onCopyOutput,
   copied,
   hasOutput,
-  onOpenValidators,
-  onOpenGuardLab,
 }: HeaderProps) {
   const [showProofDetails, setShowProofDetails] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [openAccordion, setOpenAccordion] = useState<'resources' | 'benefits' | null>(null);
+  const [openAccordion, setOpenAccordion] = useState<'sections' | 'guard' | null>(null);
 
   useEffect(() => {
     document.body.classList.toggle('nav-open', menuOpen);
@@ -103,17 +86,17 @@ export function Header({
     };
   }, [menuOpen]);
 
-  const closeMenuAndRun = (fn: () => void) => {
+  const navigateTo = (id: string) => {
     setMenuOpen(false);
-    fn();
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
   };
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-white/15 bg-black/85 backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-white/15 bg-black/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-4 py-3.5 sm:px-8">
           {/* Left: 4-Chevron Logo + PrivateAir Brand */}
-          <a href="#workbench" className="flex items-center gap-3">
+          <a href="#intro" className="flex items-center gap-3">
             <SecurityCrosshairLogo />
             <div className="flex flex-col">
               <div className="flex items-center gap-2.5">
@@ -130,46 +113,35 @@ export function Header({
             </div>
           </a>
 
-          {/* Center Desktop Navigation ('JB' Mono 400, #c81b1c hover) */}
+          {/* Center Desktop Section Links */}
           <nav
             aria-label="Primary navigation"
-            className="hidden items-center gap-9 font-jb text-[15px] text-white lg:flex"
+            className="hidden items-center gap-7 font-jb text-[14px] text-white lg:flex"
           >
-            <a href="#workbench" className="nav-link-red transition-colors">
-              Sanitizer
+            <a href="#upload-section" className="nav-link-red transition-colors">
+              Upload
             </a>
-            <button
-              type="button"
-              onClick={onOpenValidators}
-              className="nav-link-red inline-flex items-center gap-1.5 transition-colors"
-            >
-              <span>Validators</span>
-              <NavChevronSvg />
-            </button>
-            <button
-              type="button"
-              onClick={onOpenGuardLab}
-              className="nav-link-red inline-flex items-center gap-1.5 transition-colors"
-            >
-              <span>Zero-Network</span>
-              <NavChevronSvg />
-            </button>
-            <button
-              type="button"
-              onClick={onOpenHowToUse}
-              className="nav-link-red transition-colors"
-            >
-              Guide
-            </button>
+            <a href="#controls-section" className="nav-link-red transition-colors">
+              Controls
+            </a>
+            <a href="#workbench" className="nav-link-red transition-colors">
+              Dashboard
+            </a>
+            <a href="#validators" className="nav-link-red transition-colors">
+              Validators
+            </a>
+            <a href="#airlock-lab" className="nav-link-red transition-colors">
+              Guard
+            </a>
           </nav>
 
-          {/* Right: Proof Badge + Sharp Red Top CTA (Desktop) / Burger (Mobile) */}
+          {/* Right: Proof Badge + Guide + Desktop Copy CTA / Mobile Burger */}
           <div className="flex items-center gap-2.5">
             <div className="relative">
               <button
                 type="button"
                 onClick={() => setShowProofDetails((prev) => !prev)}
-                className="sharp-btn flex items-center gap-2 border border-white/20 bg-black/90 px-3 py-2 font-jb text-xs text-emerald-400 hover:border-white/45"
+                className="sharp-btn flex items-center gap-2 border border-white/20 bg-black px-3 py-2 font-jb text-xs text-emerald-400 hover:border-white/45"
                 title="Inspect runtime zero-network guard telemetry"
               >
                 <WifiOff className="h-3.5 w-3.5 text-emerald-400" />
@@ -213,14 +185,21 @@ export function Header({
               )}
             </div>
 
-            {/* Desktop Sharp Red CTA */}
+            <button
+              type="button"
+              onClick={onOpenHowToUse}
+              className="sharp-btn hidden border border-white/20 bg-black px-3.5 py-2 font-jb text-xs text-[#e6e6e6] hover:border-white/50 hover:text-white lg:inline-flex"
+            >
+              Guide
+            </button>
+
             <button
               type="button"
               disabled={!hasOutput}
               onClick={onCopyOutput}
-              className="cta-red hidden h-[44px] items-center gap-3 px-5 font-sg text-[15px] font-medium tracking-[-0.03em] disabled:cursor-not-allowed disabled:opacity-40 lg:inline-flex"
+              className="cta-red hidden h-[40px] items-center gap-2.5 px-4 font-sg text-sm font-medium tracking-[-0.02em] disabled:cursor-not-allowed disabled:opacity-40 lg:inline-flex"
             >
-              <span>{copied ? 'Copied Safe Text' : 'Copy Safe Text'}</span>
+              <span>{copied ? 'Copied!' : 'Copy Safe Text'}</span>
               <CtaArrowSvg />
             </button>
 
@@ -228,9 +207,11 @@ export function Header({
             <button
               type="button"
               onClick={() => setMenuOpen((prev) => !prev)}
-              aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+              aria-label={menuOpen ? 'Toggle menu' : 'Open menu'}
               aria-expanded={menuOpen}
               aria-controls="menu"
+              aria-hidden={menuOpen}
+              tabIndex={menuOpen ? -1 : undefined}
               className="flex h-10 w-10 flex-col items-end justify-center gap-1.5 border border-white/20 bg-black p-2 lg:hidden"
             >
               <span
@@ -299,53 +280,48 @@ export function Header({
               </div>
 
               <div className="mt-5 flex flex-col divide-y divide-white/10">
-                <a
-                  href="#workbench"
-                  onClick={() => setMenuOpen(false)}
-                  className="menu-stagger-0 py-4 font-sg text-2xl font-bold text-white transition-colors hover:text-[#c81b1c]"
+                <button
+                  type="button"
+                  onClick={() => navigateTo('upload-section')}
+                  className="menu-stagger-0 py-4 text-left font-sg text-2xl font-bold text-white transition-colors hover:text-[#c81b1c]"
                 >
-                  Sanitizer Workbench
-                </a>
+                  Upload &amp; Samples
+                </button>
 
                 <div className="menu-stagger-1 py-4">
                   <button
                     type="button"
                     onClick={() =>
                       setOpenAccordion((prev) =>
-                        prev === 'resources' ? null : 'resources',
+                        prev === 'sections' ? null : 'sections',
                       )
                     }
                     className="flex w-full items-center justify-between font-sg text-2xl font-bold text-white"
                   >
-                    <span>Validators</span>
+                    <span>Dashboards</span>
                     <ChevronDown
                       className={`h-5 w-5 transition-transform ${
-                        openAccordion === 'resources' ? 'rotate-180 text-[#c81b1c]' : ''
+                        openAccordion === 'sections'
+                          ? 'rotate-180 text-[#c81b1c]'
+                          : ''
                       }`}
                     />
                   </button>
-                  {openAccordion === 'resources' && (
+                  {openAccordion === 'sections' && (
                     <div className="mt-3 flex flex-col gap-2 pl-2 font-jb text-sm text-[#e6e6e6]">
                       <button
                         type="button"
-                        onClick={() => closeMenuAndRun(onOpenValidators)}
+                        onClick={() => navigateTo('controls-section')}
                         className="text-left hover:text-[#c81b1c]"
                       >
-                        Luhn Mod-10 &amp; Payment Cards
+                        Masking Controls &amp; Exports
                       </button>
                       <button
                         type="button"
-                        onClick={() => closeMenuAndRun(onOpenValidators)}
+                        onClick={() => navigateTo('workbench')}
                         className="text-left hover:text-[#c81b1c]"
                       >
-                        Verhoeff Aadhaar &amp; PAN
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => closeMenuAndRun(onOpenValidators)}
-                        className="text-left hover:text-[#c81b1c]"
-                      >
-                        API Secrets &amp; RFC-4180 CSV
+                        Diff, Charts, Table &amp; By Type
                       </button>
                     </div>
                   )}
@@ -356,33 +332,35 @@ export function Header({
                     type="button"
                     onClick={() =>
                       setOpenAccordion((prev) =>
-                        prev === 'benefits' ? null : 'benefits',
+                        prev === 'guard' ? null : 'guard',
                       )
                     }
                     className="flex w-full items-center justify-between font-sg text-2xl font-bold text-white"
                   >
-                    <span>Zero-Network</span>
+                    <span>Security &amp; Guard</span>
                     <ChevronDown
                       className={`h-5 w-5 transition-transform ${
-                        openAccordion === 'benefits' ? 'rotate-180 text-[#c81b1c]' : ''
+                        openAccordion === 'guard'
+                          ? 'rotate-180 text-[#c81b1c]'
+                          : ''
                       }`}
                     />
                   </button>
-                  {openAccordion === 'benefits' && (
+                  {openAccordion === 'guard' && (
                     <div className="mt-3 flex flex-col gap-2 pl-2 font-jb text-sm text-[#e6e6e6]">
                       <button
                         type="button"
-                        onClick={() => closeMenuAndRun(onOpenGuardLab)}
+                        onClick={() => navigateTo('validators')}
                         className="text-left hover:text-[#c81b1c]"
                       >
-                        Runtime Guard Lab
+                        Zero-ML Validation Modules
                       </button>
                       <button
                         type="button"
-                        onClick={() => closeMenuAndRun(onOpenGuardLab)}
+                        onClick={() => navigateTo('airlock-lab')}
                         className="text-left hover:text-[#c81b1c]"
                       >
-                        Checksum Proofs
+                        Runtime Guard Lab
                       </button>
                     </div>
                   )}
@@ -390,7 +368,10 @@ export function Header({
 
                 <button
                   type="button"
-                  onClick={() => closeMenuAndRun(onOpenHowToUse)}
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onOpenHowToUse();
+                  }}
                   className="menu-stagger-3 py-4 text-left font-sg text-2xl font-bold text-white transition-colors hover:text-[#c81b1c]"
                 >
                   30-Second Guide
@@ -403,10 +384,13 @@ export function Header({
             <button
               type="button"
               disabled={!hasOutput}
-              onClick={() => closeMenuAndRun(onCopyOutput)}
+              onClick={() => {
+                setMenuOpen(false);
+                onCopyOutput();
+              }}
               className="cta-red flex h-[50px] w-full items-center justify-between px-5 font-sg text-[17.5px] font-medium tracking-[-0.03em] disabled:opacity-40"
             >
-              <span>{copied ? 'Copied Safe Text' : 'Copy Safe Text'}</span>
+              <span>{copied ? 'Copied Safe Text!' : 'Copy Safe Text'}</span>
               <CtaArrowSvg />
             </button>
             <p className="mt-3 text-center font-jb text-xs text-[#949494]">
