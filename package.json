@@ -1,9 +1,9 @@
 {
-  "name": "airlock-pii",
+  "name": "private-air",
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "AirlockPII — 100% client-side browser-based PII data sanitization workbench",
+  "description": "PrivateAir — 100% client-side browser-based PII & secret sanitization workbench",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
