@@ -98,7 +98,7 @@ export function Header({
             <div className="flex flex-col">
               <div className="flex items-center gap-1.5 sm:gap-2.5">
                 <span className="font-display text-[15px] font-bold tracking-tight text-white sm:text-xl">
-                  PrivateAir
+                  Private-Air
                 </span>
                 <span className="whitespace-nowrap border border-white/15 bg-white/[0.04] px-1 py-0.5 font-mono text-[8px] uppercase tracking-[0.04em] text-[#e4e4e7] sm:px-2 sm:text-[10px] sm:tracking-[0.16em]">
                   100% OFFLINE
@@ -276,7 +276,7 @@ export function Header({
             <div className="flex items-center justify-between px-5 py-4">
               <div className="flex items-center gap-3">
                 <SecurityCrosshairLogo />
-                <span className="font-display text-lg font-bold">PrivateAir</span>
+                <span className="font-display text-lg font-bold">Private-Air</span>
               </div>
               <button
                 type="button"

@@ -26,7 +26,7 @@ export function GuardSection({ telemetry }: GuardSectionProps) {
       setProbeStatus('Unexpected: network call was not intercepted.');
     } catch (err) {
       setProbeStatus(
-        err instanceof Error ? err.message : 'Blocked by PrivateAir guard.',
+        err instanceof Error ? err.message : 'Blocked by Private-Air guard.',
       );
       setJustBlocked(true);
       if (blockTimerRef.current) window.clearTimeout(blockTimerRef.current);
@@ -40,7 +40,7 @@ export function GuardSection({ telemetry }: GuardSectionProps) {
         step="05"
         label="RUNTIME EGRESS GUARD"
         title="Zero-Network Isolation Proof"
-        description="Before React mounts, PrivateAir wraps window.fetch, XMLHttpRequest, and navigator.sendBeacon to block every outbound packet."
+        description="Before React mounts, Private-Air wraps window.fetch, XMLHttpRequest, and navigator.sendBeacon to block every outbound packet."
       />
 
       <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">

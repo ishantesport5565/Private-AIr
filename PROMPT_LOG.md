@@ -1,7 +1,7 @@
-# AirlockPII — Prompt & Engineering Log
+# Private-Air — Prompt & Engineering Log
 
-## Hackathon Prompt Summary
-Build a complete, production-quality, 100% client-side browser-based PII Data Sanitization web app called **AirlockPII** using Vite + React + TypeScript + Tailwind CSS on a single `main` branch (`< 10 MB` repo size, zero heavy ML/NLP libraries, zero external API calls).
+## Project Summary
+Build a complete, production-quality, 100% client-side browser-based PII Data Sanitization web app called **Private-Air** using Vite + React + TypeScript + Tailwind CSS on a single `main` branch (`< 10 MB` repo size, zero heavy ML/NLP libraries, zero external API calls).
 
 ### Core Requirements Implemented
 1. **Pure Browser-Memory Execution**:

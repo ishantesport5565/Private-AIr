@@ -202,7 +202,7 @@ export function App() {
     const payload = {
       generatedAt: new Date().toISOString(),
       sourceFile: activeFilename,
-      note: 'PrivateAir local-only pseudonymization key. Never upload to external LLMs.',
+      note: 'Private-Air local-only pseudonymization key. Never upload to external LLMs.',
       entries: activePseudonymMap,
     };
     downloadClientBlob(
@@ -215,7 +215,7 @@ export function App() {
   const handleDownloadAuditReport = () => {
     const base = activeFilename.replace(/\.(txt|csv|log)$/i, '') || 'sanitized';
     const report = {
-      tool: 'PrivateAir v1.0 (100% Client-Side)',
+      tool: 'Private-Air v1.0 (100% Client-Side)',
       generatedAt: new Date().toISOString(),
       sourceFile: activeFilename,
       redactionMode: mode,

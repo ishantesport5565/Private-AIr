@@ -12,7 +12,7 @@ interface BootLine {
 }
 
 const BOOT_LINES: BootLine[] = [
-  { prefix: '>', label: 'initializing PrivateAir core...' },
+  { prefix: '>', label: 'initializing Private-Air core...' },
   { prefix: '>', label: 'network egress guard ........', status: 'ARMED', safe: true },
   { prefix: '>', label: 'validators loaded ...........', status: 'LUHN · VERHOEFF · RFC-4180' },
   { prefix: '>', label: '0 bytes sent. you are safe.', safe: true },
@@ -79,7 +79,7 @@ export function Intro({ visible, onComplete }: IntroProps) {
             transition: { duration: 0.35, ease: [0.22, 1, 0.36, 1] },
           }}
           role="region"
-          aria-label="PrivateAir secure boot sequence"
+          aria-label="Private-Air secure boot sequence"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/78 px-4 backdrop-blur-md"
         >
           <div className="glass-panel relative w-full max-w-2xl border border-white/15 p-6 sm:p-8">
@@ -87,7 +87,7 @@ export function Intro({ visible, onComplete }: IntroProps) {
             <div className="mb-6 flex items-center justify-between gap-4 border-b border-white/10 pb-4">
               <div className="flex items-center gap-2.5 font-mono text-xs uppercase tracking-[0.2em] text-[#ff2d2d]">
                 <ShieldCheck className="h-4 w-4 text-[#00e5a0]" />
-                <span>PRIVATEAIR // SECURE BOOT</span>
+                <span>PRIVATE-AIR // SECURE BOOT</span>
               </div>
 
               <button

@@ -1,6 +1,6 @@
-# PrivateAir (`Private-Air`) — 100% Offline PII & Secret Sanitizer
+# Private-Air — 100% Offline PII & Secret Sanitizer
 
-**PrivateAir** is a zero-network, browser-native Personally Identifiable Information (PII) and secret detection, mathematical checksum validation, and redaction workbench built for Cybersecurity & Data Privacy workflows.
+**Private-Air** is a zero-network, browser-native Personally Identifiable Information (PII) and secret detection, mathematical checksum validation, and redaction workbench built for Cybersecurity & Data Privacy workflows.
 
 Every regex scan, Luhn/Verhoeff checksum verification, RFC-4180 CSV parse, diff highlight, and file export executes **exclusively inside volatile browser memory** — enabling everyday users, analysts, and developers to sanitize sensitive logs, KYC records, and CSV exports before sharing them with AI assistants or third-party tools.
 

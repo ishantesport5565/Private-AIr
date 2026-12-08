@@ -4,7 +4,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { App } from '../src/App';
 import { installAirlockNetworkMonitor } from '../src/utils/airlockMonitor';
 
-describe('PrivateAir UI Buttons & Real File Upload Verification', () => {
+describe('Private-Air UI Buttons & Real File Upload Verification', () => {
   let clipboardText = '';
   const createdDownloads: { filename: string; content: string }[] = [];
 
@@ -76,7 +76,7 @@ describe('PrivateAir UI Buttons & Real File Upload Verification', () => {
 
     // 0. Boot Intro appears on first load and Skip dismisses it cleanly
     expect(
-      screen.getByRole('region', { name: /PrivateAir secure boot sequence/i }),
+      screen.getByRole('region', { name: /Private-Air secure boot sequence/i }),
     ).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Skip intro animation/i }));
 
@@ -88,10 +88,10 @@ describe('PrivateAir UI Buttons & Real File Upload Verification', () => {
     const guideBtn = screen.getByRole('button', { name: /30-Second Guide/i });
     fireEvent.click(guideBtn);
     expect(
-      await screen.findByRole('dialog', { name: /How to Use PrivateAir/i }),
+      await screen.findByRole('dialog', { name: /How to Use Private-Air/i }),
     ).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Close instructions/i }));
-    expect(screen.queryByRole('dialog', { name: /How to Use PrivateAir/i })).toBeNull();
+    expect(screen.queryByRole('dialog', { name: /How to Use Private-Air/i })).toBeNull();
 
     // 2. Zero-Network header proof popover
     fireEvent.click(
@@ -119,7 +119,7 @@ describe('PrivateAir UI Buttons & Real File Upload Verification', () => {
 
     // Intro should NOT replay once sessionStorage key is set
     expect(
-      screen.queryByRole('region', { name: /PrivateAir secure boot sequence/i }),
+      screen.queryByRole('region', { name: /Private-Air secure boot sequence/i }),
     ).toBeNull();
 
     const fileInput = screen.getByLabelText(/Upload text or CSV file/i) as HTMLInputElement;
@@ -220,7 +220,7 @@ describe('PrivateAir UI Buttons & Real File Upload Verification', () => {
     fireEvent.click(screen.getByRole('button', { name: /Trigger Guard Probe/i }));
     await waitFor(() => {
       expect(
-        screen.getByText(/PrivateAir Zero-Network Policy blocked fetch/i),
+        screen.getByText(/Private-Air Zero-Network Policy blocked fetch/i),
       ).toBeTruthy();
       expect(screen.getAllByText(/BLOCKED ✓/i).length).toBeGreaterThan(0);
     });

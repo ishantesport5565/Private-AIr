@@ -94,7 +94,7 @@ export function Hero({
             {...stagger(0.16)}
             className="mt-5 max-w-[60ch] font-sans text-base leading-[1.6] text-[#e4e4e7]"
           >
-            PrivateAir detects and hides credit cards, Aadhaar, PAN, emails, phone
+            Private-Air detects and hides credit cards, Aadhaar, PAN, emails, phone
             numbers, and API secrets directly inside your browser memory. Zero
             network requests leave your tab — sanitize logs or CSV files safely
             before pasting into AI tools or sharing with teams.

@@ -13,7 +13,7 @@ export function Footer({ bytesSentExternally, onOpenPromptLog }: FooterProps) {
         <div className="flex flex-wrap items-center justify-center gap-2.5 font-mono text-xs text-[#9ca3af] sm:justify-start">
           <Lock className="h-3.5 w-3.5 text-[#00e5a0]" />
           <span>
-            PrivateAir v1.0 · Client-side browser execution · {bytesSentExternally}B sent
+            Private-Air v1.0 · Client-side browser execution · {bytesSentExternally}B sent
           </span>
         </div>
 

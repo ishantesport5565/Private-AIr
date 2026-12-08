@@ -41,7 +41,7 @@ export function HowToUseModal({
       onClick={onClose}
       role="dialog"
       aria-modal="true"
-      aria-label="How to Use PrivateAir"
+      aria-label="How to Use Private-Air"
     >
       <div
         className="glass-panel flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden bg-[#08080a] shadow-2xl"
@@ -55,7 +55,7 @@ export function HowToUseModal({
             </div>
             <div>
               <h2 className="font-display text-lg font-bold text-white">
-                How to Use PrivateAir (30-Second Guide)
+                How to Use Private-Air (30-Second Guide)
               </h2>
               <p className="font-sans text-xs text-[#9ca3af]">
                 No setup required — paste, hide, and copy safely.
@@ -81,7 +81,7 @@ export function HowToUseModal({
               <div className="font-sans text-sm leading-relaxed text-[#e4e4e7]">
                 <strong className="text-white">What does this tool do?</strong>{' '}
                 Before pasting messages, logs, or spreadsheets into external AI tools,
-                PrivateAir hides private details (credit cards, phone numbers, emails,
+                Private-Air hides private details (credit cards, phone numbers, emails,
                 Aadhaar, PAN, API secrets, and IP addresses){' '}
                 <strong className="text-white">100% inside your browser</strong> —
                 nothing is ever uploaded. Switch anytime between Text Diff, Charts,
@@ -192,7 +192,7 @@ export function HowToUseModal({
                   Why weren&apos;t order IDs hidden?
                 </div>
                 <p className="mt-1 font-sans text-xs leading-relaxed text-[#9ca3af]">
-                  PrivateAir runs Luhn &amp; Verhoeff math checks to distinguish real cards
+                  Private-Air runs Luhn &amp; Verhoeff math checks to distinguish real cards
                   and Aadhaar numbers from normal order or tracking references.
                 </p>
               </div>

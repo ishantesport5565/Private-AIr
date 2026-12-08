@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "PrivateAir — 100% client-side browser-based PII & secret sanitization workbench",
+  "description": "Private-Air — 100% client-side browser-based PII & secret sanitization workbench",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
