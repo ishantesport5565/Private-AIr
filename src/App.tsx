@@ -70,8 +70,10 @@ export function App() {
   const initialPreset = SAMPLE_PRESETS[0];
   const [showIntro, setShowIntro] = useState<boolean>(() => shouldShowIntroOnBoot());
   const [rawText, setRawText] = useState<string>(initialPreset.content);
-  const [mode, setMode] = useState<RedactionMode>('partial');
+  const [mode, setMode] = useState<RedactionMode>('full');
   const [useTypedBlocks, setUseTypedBlocks] = useState<boolean>(true);
+  const [customTerms, setCustomTerms] = useState<string[]>([]);
+  const [forceOfflineMatrix, setForceOfflineMatrix] = useState<boolean>(false);
   const [selectedPresetId, setSelectedPresetId] = useState<string>(
     initialPreset.id,
   );
@@ -112,7 +114,10 @@ export function App() {
     });
   };
 
-  const rawDetection = useMemo(() => detectPii(rawText), [rawText]);
+  const rawDetection = useMemo(
+    () => detectPii(rawText, customTerms),
+    [rawText, customTerms],
+  );
   const filteredRawDetection = useMemo<DetectionResult>(
     () => filterDetectionByCategories(rawDetection, disabledCategories),
     [rawDetection, disabledCategories],
@@ -123,14 +128,20 @@ export function App() {
       redactWithDetection(rawText, filteredRawDetection, {
         mode,
         useTypedBlocks,
+        customTerms,
       }),
-    [rawText, filteredRawDetection, mode, useTypedBlocks],
+    [rawText, filteredRawDetection, mode, useTypedBlocks, customTerms],
   );
 
   const csvResult = useMemo(() => {
     if (!isCsvMode) return null;
-    return sanitizeCsv(rawText, { mode, useTypedBlocks, disabledCategories });
-  }, [isCsvMode, rawText, mode, useTypedBlocks, disabledCategories]);
+    return sanitizeCsv(rawText, {
+      mode,
+      useTypedBlocks,
+      disabledCategories,
+      customTerms,
+    });
+  }, [isCsvMode, rawText, mode, useTypedBlocks, disabledCategories, customTerms]);
 
   const activeDetection = csvResult
     ? csvResult.aggregatedDetection
@@ -257,6 +268,18 @@ export function App() {
     setUseTypedBlocks(false);
   };
 
+  const handleAddCustomTerm = (term: string) => {
+    setCustomTerms((prev) => {
+      const normalized = term.toLowerCase();
+      if (prev.some((item) => item.toLowerCase() === normalized)) return prev;
+      return [...prev, term];
+    });
+  };
+
+  const handleRemoveCustomTerm = (term: string) => {
+    setCustomTerms((prev) => prev.filter((item) => item !== term));
+  };
+
   const scrollToElement = (id: string, focusId?: string) => {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
     if (focusId) {
@@ -269,7 +292,7 @@ export function App() {
   return (
     <div className="relative min-h-screen text-[#e4e4e7]">
       {/* Fixed Matrix-Glitch 3D Background Stage strictly at z-index: -1 */}
-      <VideoBackdrop />
+      <VideoBackdrop forceOfflineMatrix={forceOfflineMatrix} />
       <CursorGlow />
 
       {/* First-Load Secure Boot Terminal Intro Overlay */}
@@ -285,6 +308,8 @@ export function App() {
         <Header
           telemetry={telemetry}
           activeSectionId={activeSectionId}
+          forceOfflineMatrix={forceOfflineMatrix}
+          onToggleOfflineMatrix={() => setForceOfflineMatrix((p) => !p)}
           onOpenHowToUse={() => setHowToUseOpen(true)}
           onCopyOutput={handleCopyOutput}
           copied={copied}
@@ -320,6 +345,9 @@ export function App() {
             onModeChange={setMode}
             useTypedBlocks={useTypedBlocks}
             onToggleTypedBlocks={() => setUseTypedBlocks((p) => !p)}
+            customTerms={customTerms}
+            onAddCustomTerm={handleAddCustomTerm}
+            onRemoveCustomTerm={handleRemoveCustomTerm}
             onCopyOutput={handleCopyOutput}
             copied={copied}
             onDownloadOutput={handleDownloadOutput}

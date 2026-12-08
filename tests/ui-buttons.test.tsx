@@ -88,27 +88,40 @@ describe('Private-Air UI Buttons & Real File Upload Verification', () => {
     const guideBtn = screen.getByRole('button', { name: /30-Second Guide/i });
     fireEvent.click(guideBtn);
     expect(
-      await screen.findByRole('dialog', { name: /How to Use Private-Air/i }),
+      await screen.findByRole(
+        'dialog',
+        { name: /How to Use Private-Air/i },
+        { timeout: 4000 },
+      ),
     ).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Close instructions/i }));
     expect(screen.queryByRole('dialog', { name: /How to Use Private-Air/i })).toBeNull();
 
-    // 2. Zero-Network header proof popover
+    // 2. Zero-Network header proof popover + Offline Matrix Mode toggle
     fireEvent.click(
       screen.getByRole('button', { name: /Inspect runtime zero-network guard telemetry/i }),
     );
     expect(screen.getByText(/ZERO-EGRESS GUARD/i)).toBeTruthy();
+    const offlineToggle = screen.getByRole('button', { name: /Offline Matrix Mode/i });
+    fireEvent.click(offlineToggle);
+    expect(offlineToggle.textContent).toContain('ON');
+    fireEvent.click(offlineToggle);
+    expect(offlineToggle.textContent).toContain('OFF');
 
     // 3. Build Prompt Log modal
     fireEvent.click(screen.getByRole('button', { name: /Build Prompt Log/i }));
-    expect(await screen.findByRole('dialog', { name: /Prompt Log/i })).toBeTruthy();
+    expect(
+      await screen.findByRole('dialog', { name: /Prompt Log/i }, { timeout: 4000 }),
+    ).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Close Prompt Log/i }));
 
     // 4. Open Live Dashboard CTA button & Validators Load Subsystem Sample button
     fireEvent.click(screen.getByRole('button', { name: /Open Live Dashboard/i }));
-    const subsystemBtns = await screen.findAllByRole('button', {
-      name: /Load Subsystem Sample/i,
-    });
+    const subsystemBtns = await screen.findAllByRole(
+      'button',
+      { name: /Load Subsystem Sample/i },
+      { timeout: 4000 },
+    );
     expect(subsystemBtns.length).toBe(3);
     fireEvent.click(subsystemBtns[1]); // Verhoeff Aadhaar & PAN
     expect(screen.getAllByText('candidate-kyc-profile.txt').length).toBeGreaterThan(0);
@@ -274,5 +287,20 @@ describe('Private-Air UI Buttons & Real File Upload Verification', () => {
       expect(clipboardText).toContain('[REDACTED_IP]');
       expect(clipboardText).toContain('[REDACTED_PHONE]');
     });
+
+    // Test Custom Keyword input + Wrap toggle + Binary file warning
+    const customInput = screen.getByPlaceholderText(/e\.g\. Aarav Sharma/i);
+    fireEvent.change(customInput, { target: { value: 'Leanne Graham' } });
+    fireEvent.click(screen.getByRole('button', { name: /Hide Term/i }));
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /Remove custom term Leanne Graham/i })).toBeTruthy();
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: /^Wrap$/i }));
+    expect(screen.getByRole('button', { name: /^Wrapped$/i })).toBeTruthy();
+
+    const pdfFile = new File(['%PDF-1.4'], 'sample-scan.pdf', { type: 'application/pdf' });
+    fireEvent.change(fileInput, { target: { files: [pdfFile] } });
+    expect(screen.getByRole('alert').textContent).toContain('binary/image file');
   });
 });

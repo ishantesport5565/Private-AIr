@@ -258,4 +258,28 @@ describe('CSV Handler & Sample Presets', () => {
     expect(pseudo.sanitizedText).toContain('SECRET_01');
     expect(pseudo.sanitizedText).toContain('SECRET_04');
   });
+
+  it('detects lowercase PANs and user-supplied custom sensitive terms (name, DOB)', () => {
+    const sample = 'Applicant: Aarav Mehta | DOB: 15-08-1998 | PAN: abcpk1234z';
+    const full = redactText(sample, {
+      mode: 'full',
+      useTypedBlocks: true,
+      customTerms: ['Aarav Mehta', '15-08-1998'],
+    });
+
+    expect(full.detection.counts.PAN).toBe(1);
+    expect(full.detection.counts.CUSTOM).toBe(2);
+    expect(full.sanitizedText).toContain('[REDACTED_PAN]');
+    expect(full.sanitizedText).toContain('[REDACTED_CUSTOM]');
+    expect(full.sanitizedText).not.toContain('Aarav Mehta');
+    expect(full.sanitizedText).not.toContain('15-08-1998');
+    expect(full.sanitizedText).not.toContain('abcpk1234z');
+
+    const pseudo = redactText(sample, {
+      mode: 'pseudonymize',
+      customTerms: ['Aarav Mehta'],
+    });
+    expect(pseudo.sanitizedText).toContain('TERM_01');
+    expect(pseudo.sanitizedText).toContain('PAN_01');
+  });
 });

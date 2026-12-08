@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   ArrowLeftRight,
@@ -208,6 +208,12 @@ export function DashboardSection({
   const [showOriginalInTable, setShowOriginalInTable] = useState(false);
   const [showSkippedList, setShowSkippedList] = useState(false);
   const [showPrivacyTips, setShowPrivacyTips] = useState(false);
+  const [softWrap, setSoftWrap] = useState(false);
+
+  // Clear stale Span Inspector details whenever source text changes or clears
+  useEffect(() => {
+    setInspected(null);
+  }, [rawText]);
 
   const leftScrollRef = useRef<HTMLDivElement | null>(null);
   const rightScrollRef = useRef<HTMLDivElement | null>(null);
@@ -742,6 +748,17 @@ export function DashboardSection({
                     </div>
                   </div>
                   <div className="flex items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => setSoftWrap((p) => !p)}
+                      className={`border px-2.5 py-0.5 text-[10px] font-medium normal-case transition ${
+                        softWrap
+                          ? 'border-[#00e5a0]/55 bg-[#00e5a0]/15 text-[#00e5a0]'
+                          : 'border-white/15 bg-black text-[#9ca3af] hover:border-white/40 hover:text-white'
+                      }`}
+                    >
+                      {softWrap ? 'Wrapped' : 'Wrap'}
+                    </button>
                     {rawText.length > 0 && (
                       <button
                         type="button"
@@ -765,12 +782,14 @@ export function DashboardSection({
 
                 {leftTab === 'edit' ? (
                   <div className="flex min-h-0 flex-1 overflow-hidden">
-                    <div
-                      ref={editGutterRef}
-                      className="overflow-hidden bg-[#050507]"
-                    >
-                      <LineGutter lineCount={rawLines} />
-                    </div>
+                    {!softWrap && (
+                      <div
+                        ref={editGutterRef}
+                        className="overflow-hidden bg-[#050507]"
+                      >
+                        <LineGutter lineCount={rawLines} />
+                      </div>
+                    )}
                     <textarea
                       ref={textareaRef}
                       id="raw-input-textarea"
@@ -778,9 +797,11 @@ export function DashboardSection({
                       onChange={(e) => onRawTextChange(e.target.value)}
                       onScroll={() => handleSyncScroll('left')}
                       spellCheck={false}
-                      wrap="off"
+                      wrap={softWrap ? 'soft' : 'off'}
                       placeholder="Paste raw logs, customer CSV, KYC records, or clinical notes here..."
-                      className="h-full w-full resize-none overflow-auto whitespace-pre bg-[#040406] p-4 font-mono text-[13px] leading-6 text-white outline-none placeholder:text-[#71717a] focus:ring-1 focus:ring-inset focus:ring-[#ff2d2d]"
+                      className={`h-full w-full resize-none overflow-auto bg-[#040406] p-4 font-mono text-[13px] leading-6 text-white outline-none placeholder:text-[#71717a] focus:ring-1 focus:ring-inset focus:ring-[#ff2d2d] ${
+                        softWrap ? 'whitespace-pre-wrap break-words' : 'whitespace-pre'
+                      }`}
                     />
                   </div>
                 ) : (
@@ -789,8 +810,12 @@ export function DashboardSection({
                     onScroll={() => handleSyncScroll('left')}
                     className="flex min-h-0 flex-1 overflow-auto font-mono text-[13px] leading-6 text-[#e4e4e7]"
                   >
-                    <LineGutter lineCount={rawLines} />
-                    <div className="min-w-0 flex-1 whitespace-pre p-4">
+                    {!softWrap && <LineGutter lineCount={rawLines} />}
+                    <div
+                      className={`min-w-0 flex-1 p-4 ${
+                        softWrap ? 'whitespace-pre-wrap break-words' : 'whitespace-pre'
+                      }`}
+                    >
                       {rawText.length === 0 ? (
                         <span className="italic text-[#9ca3af]">
                           Paste logs, KYC text, clinical notes, or upload a .txt / .csv file above to inspect detected PII...
@@ -894,8 +919,12 @@ export function DashboardSection({
                   onScroll={() => handleSyncScroll('right')}
                   className="flex min-h-0 flex-1 overflow-auto font-mono text-[13px] leading-6 text-[#e4e4e7]"
                 >
-                  <LineGutter lineCount={outputLines} />
-                  <div className="min-w-0 flex-1 whitespace-pre p-4">
+                  {!softWrap && <LineGutter lineCount={outputLines} />}
+                  <div
+                    className={`min-w-0 flex-1 p-4 ${
+                      softWrap ? 'whitespace-pre-wrap break-words' : 'whitespace-pre'
+                    }`}
+                  >
                     {rawText.length === 0 ? (
                       <span className="italic text-[#9ca3af]">
                         Sanitized output will appear here in real time...

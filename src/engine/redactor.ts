@@ -16,6 +16,7 @@ export interface RedactionOptions {
   mode: RedactionMode;
   useTypedBlocks?: boolean;
   disabledCategories?: ReadonlySet<PiiCategory>;
+  customTerms?: readonly string[];
 }
 
 /**
@@ -44,6 +45,7 @@ export function filterDetectionByCategories(
 }
 
 const TYPED_BLOCK_LABELS: Record<PiiCategory, string> = {
+  CUSTOM: '[REDACTED_CUSTOM]',
   SECRET: '[REDACTED_SECRET]',
   CREDIT_CARD: '[REDACTED_CARD]',
   AADHAAR: '[REDACTED_AADHAAR]',
@@ -54,6 +56,7 @@ const TYPED_BLOCK_LABELS: Record<PiiCategory, string> = {
 };
 
 const PSEUDONYM_PREFIX: Record<PiiCategory, string> = {
+  CUSTOM: 'TERM',
   SECRET: 'SECRET',
   EMAIL: 'USER',
   CREDIT_CARD: 'CARD',
@@ -72,6 +75,7 @@ export function createPseudonymizerState(): PseudonymizerState {
   return {
     map: new Map(),
     counters: {
+      CUSTOM: 0,
       SECRET: 0,
       CREDIT_CARD: 0,
       AADHAAR: 0,
@@ -109,6 +113,11 @@ export function getOrAssignPseudonym(
 
 function partialMaskValue(match: PiiMatch): string {
   switch (match.category) {
+    case 'CUSTOM': {
+      const trimmed = match.raw.trim();
+      if (trimmed.length <= 3) return '****';
+      return `${trimmed[0]}${'*'.repeat(Math.min(6, trimmed.length - 2))}${trimmed[trimmed.length - 1]}`;
+    }
     case 'CREDIT_CARD': {
       const digits = stripSeparators(match.raw);
       const last4 = digits.slice(-4);
@@ -206,6 +215,7 @@ export function computeRiskSummary(counts: Record<PiiCategory, number>): RiskSum
     count > 0 ? base + Math.min(count - 1, 4) * extra : 0;
 
   const rawScore =
+    scoreCategory(counts.CUSTOM, 15, 4) +
     scoreCategory(counts.SECRET, 34, 8) +
     scoreCategory(counts.CREDIT_CARD, 28, 7) +
     scoreCategory(counts.AADHAAR, 26, 7) +
@@ -301,6 +311,6 @@ export function redactText(
   options: RedactionOptions,
   sharedPseudonymState?: PseudonymizerState,
 ): RedactionResult {
-  const detection = detectPii(text);
+  const detection = detectPii(text, options.customTerms);
   return redactWithDetection(text, detection, options, sharedPseudonymState);
 }

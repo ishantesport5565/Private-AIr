@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Check, Download, FileCheck2 } from 'lucide-react';
+import { ArrowRight, Check, Download, FileCheck2, Plus, X } from 'lucide-react';
 import { CyberButton } from './CyberButton';
 import { SectionHeader } from './SectionHeader';
 import { RevealSection } from './TiltCard';
@@ -10,6 +10,9 @@ interface ControlsSectionProps {
   onModeChange: (mode: RedactionMode) => void;
   useTypedBlocks: boolean;
   onToggleTypedBlocks: () => void;
+  customTerms: string[];
+  onAddCustomTerm: (term: string) => void;
+  onRemoveCustomTerm: (term: string) => void;
   onCopyOutput: () => void;
   copied: boolean;
   onDownloadOutput: () => void;
@@ -55,6 +58,9 @@ export function ControlsSection({
   onModeChange,
   useTypedBlocks,
   onToggleTypedBlocks,
+  customTerms,
+  onAddCustomTerm,
+  onRemoveCustomTerm,
   onCopyOutput,
   copied,
   onDownloadOutput,
@@ -64,6 +70,7 @@ export function ControlsSection({
 }: ControlsSectionProps) {
   const [downloaded, setDownloaded] = useState(false);
   const [auditExported, setAuditExported] = useState(false);
+  const [termDraft, setTermDraft] = useState('');
   const timersRef = useRef<number[]>([]);
 
   useEffect(() => {
@@ -165,6 +172,72 @@ export function ControlsSection({
             <code className="font-semibold text-[#00e5a0]">
               {activeModeExampleOut}
             </code>
+          </div>
+
+          {/* Custom Keywords Bar (Hide Names, DOB, Addresses, Company names) */}
+          <div className="border border-white/10 bg-black/65 p-3.5">
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+              <label
+                htmlFor="custom-term-input"
+                className="font-mono text-[11px] uppercase tracking-wider text-[#9ca3af]"
+              >
+                Custom Words to Hide (Name, DOB, Address)
+              </label>
+              <span className="font-mono text-[10px] text-[#71717a]">
+                Case-insensitive · 100% local
+              </span>
+            </div>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const cleaned = termDraft.trim();
+                if (cleaned.length >= 2) {
+                  onAddCustomTerm(cleaned);
+                  setTermDraft('');
+                }
+              }}
+              className="flex flex-wrap items-center gap-2"
+            >
+              <input
+                id="custom-term-input"
+                type="text"
+                value={termDraft}
+                onChange={(e) => setTermDraft(e.target.value)}
+                placeholder="e.g. Aarav Sharma or 15-08-1998"
+                className="min-h-[36px] min-w-[210px] flex-1 border border-white/15 bg-[#040406] px-3 py-1.5 font-mono text-xs text-white outline-none placeholder:text-[#71717a] focus:border-[#ff2d2d]"
+              />
+              <CyberButton
+                type="submit"
+                variant="secondary"
+                size="sm"
+                disabled={termDraft.trim().length < 2}
+                leftIcon={<Plus className="h-3.5 w-3.5 text-[#ff2d2d]" />}
+              >
+                Hide Term
+              </CyberButton>
+            </form>
+
+            {customTerms.length > 0 && (
+              <div className="mt-2.5 flex flex-wrap gap-2">
+                {customTerms.map((term) => (
+                  <span
+                    key={term}
+                    className="inline-flex items-center gap-1.5 border border-sky-500/45 bg-sky-500/12 px-2.5 py-1 font-mono text-[11px] text-sky-300"
+                  >
+                    <span>{term}</span>
+                    <button
+                      type="button"
+                      onClick={() => onRemoveCustomTerm(term)}
+                      aria-label={`Remove custom term ${term}`}
+                      className="text-sky-300/80 hover:text-white"
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
+                  </span>
+                ))}
+              </div>
+            )}
           </div>
         </div>
 

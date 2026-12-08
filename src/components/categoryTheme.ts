@@ -14,6 +14,7 @@ export interface CategoryTheme {
 }
 
 export const CATEGORY_ORDER: PiiCategory[] = [
+  'CUSTOM',
   'SECRET',
   'CREDIT_CARD',
   'AADHAAR',
@@ -24,6 +25,18 @@ export const CATEGORY_ORDER: PiiCategory[] = [
 ];
 
 export const CATEGORY_THEME: Record<PiiCategory, CategoryTheme> = {
+  CUSTOM: {
+    label: 'Custom Keyword',
+    shortLabel: 'Custom',
+    chipBg: 'bg-sky-500/15',
+    chipText: 'text-sky-300',
+    chipBorder: 'border-sky-500/60',
+    highlightBg: 'bg-sky-500/20 hover:bg-sky-500/35',
+    highlightBorder: 'border-sky-400',
+    redactedBg: 'bg-black/90 text-sky-300 border-sky-500/70',
+    dotColor: 'bg-sky-400',
+    barHex: '#38bdf8',
+  },
   SECRET: {
     label: 'API Key / Secret',
     shortLabel: 'Secret',

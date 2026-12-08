@@ -42,6 +42,7 @@ export function UploadSection({
   const loadTimerRef = useRef<number | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [loadingPresetId, setLoadingPresetId] = useState<string | null>(null);
+  const [uploadError, setUploadError] = useState<string | null>(null);
 
   useEffect(() => {
     return () => {
@@ -52,6 +53,13 @@ export function UploadSection({
   const handleFiles = (files: FileList | null) => {
     const file = files?.[0];
     if (!file) return;
+    if (/\.(pdf|png|jpe?g|gif|webp|zip|docx?|xlsx?)$/i.test(file.name)) {
+      setUploadError(
+        `"${file.name}" is a binary/image file — Private-Air scans plain text (.txt, .log, .csv, .json, .env) locally with zero upload/OCR. Copy text from your file and paste below.`,
+      );
+      return;
+    }
+    setUploadError(null);
     const reader = new FileReader();
     reader.onload = () => {
       const content = typeof reader.result === 'string' ? reader.result : '';
@@ -113,7 +121,7 @@ export function UploadSection({
           <input
             ref={fileInputRef}
             type="file"
-            accept=".txt,.log,.csv,.json,text/plain,text/csv,application/json"
+            accept=".txt,.log,.csv,.json,.env,.md,.yml,.yaml,.xml,.sql,text/plain,text/csv,application/json"
             className="hidden"
             aria-label="Upload text or CSV file"
             onChange={(e) => {
@@ -127,12 +135,21 @@ export function UploadSection({
           </div>
 
           <h3 className="font-display text-lg font-bold text-white">
-            Drop a .txt, .log, .csv, or .json file here
+            Drop a .txt, .log, .csv, .json, or .env file here
           </h3>
           <p className="mt-2 max-w-xs font-sans text-sm leading-relaxed text-[#a1a1aa]">
             Reads locally in browser memory. Current input:{' '}
             <span className="font-mono text-xs text-white">{activeFilename}</span>
           </p>
+
+          {uploadError && (
+            <div
+              role="alert"
+              className="mt-3 max-w-xs border border-[#ff2d2d]/60 bg-[#ff2d2d]/12 px-3 py-2 font-mono text-[11px] text-[#ff8585]"
+            >
+              {uploadError}
+            </div>
+          )}
 
           <div className="mt-5">
             <CyberButton

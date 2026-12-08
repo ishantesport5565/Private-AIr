@@ -15,6 +15,7 @@ import type {
 } from './types';
 
 export const CATEGORY_PRIORITY: Record<PiiCategory, number> = {
+  CUSTOM: 8,
   SECRET: 7,
   CREDIT_CARD: 6,
   AADHAAR: 5,
@@ -67,7 +68,7 @@ const AADHAAR_CANDIDATE_REGEX =
   /(?<![+\w-])(?<!\d\.)(?:\d{4}[ -]\d{4}[ -]\d{4}|\d{12})(?![\w-])(?!(?:\.\d))/g;
 
 const PAN_REGEX =
-  /(?<![A-Za-z0-9])[A-Z]{5}[0-9]{4}[A-Z](?![A-Za-z0-9])/g;
+  /(?<![A-Za-z0-9])[A-Za-z]{5}[0-9]{4}[A-Za-z](?![A-Za-z0-9])/gi;
 
 const EMAIL_REGEX =
   /(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}(?![A-Za-z0-9-])(?!(?:\.[A-Za-z0-9]))/g;
@@ -104,8 +105,13 @@ function spansOverlap(
   return aStart < bEnd && aEnd > bStart;
 }
 
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
 function emptyCounts(): Record<PiiCategory, number> {
   return {
+    CUSTOM: 0,
     SECRET: 0,
     CREDIT_CARD: 0,
     AADHAAR: 0,
@@ -116,7 +122,10 @@ function emptyCounts(): Record<PiiCategory, number> {
   };
 }
 
-export function detectPii(text: string): DetectionResult {
+export function detectPii(
+  text: string,
+  customTerms?: readonly string[],
+): DetectionResult {
   if (!text) {
     return {
       matches: [],
@@ -131,6 +140,29 @@ export function detectPii(text: string): DetectionResult {
   const candidates: PiiMatch[] = [];
   const rejectedCandidates: RejectedCandidate[] = [];
   let seq = 0;
+
+  // -1. User-supplied custom sensitive phrases (Names, DOBs, Addresses, Internal Codename)
+  if (customTerms && customTerms.length > 0) {
+    for (const rawTerm of customTerms) {
+      const term = rawTerm.trim();
+      if (term.length < 2) continue;
+      const termRegex = new RegExp(escapeRegExp(term), 'gi');
+      for (const m of text.matchAll(termRegex)) {
+        const matched = m[0];
+        const start = m.index ?? 0;
+        const end = start + matched.length;
+        candidates.push({
+          id: `m_${++seq}`,
+          category: 'CUSTOM',
+          start,
+          end,
+          raw: matched,
+          normalized: term.toLowerCase(),
+          validationNote: `Custom sensitive term matched ("${term}")`,
+        });
+      }
+    }
+  }
 
   // 0. Secrets, API Keys, JWTs, Private Keys & DB Credentials
   for (const { regex, label } of SECRET_PATTERNS) {

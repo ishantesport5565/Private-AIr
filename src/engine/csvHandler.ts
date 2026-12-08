@@ -146,6 +146,7 @@ export function sanitizeCsv(
         matches: [],
         rejectedCandidates: [],
         counts: {
+          CUSTOM: 0,
           SECRET: 0,
           CREDIT_CARD: 0,
           AADHAAR: 0,
@@ -168,6 +169,7 @@ export function sanitizeCsv(
   const pseudonymState = createPseudonymizerState();
 
   const counts: Record<PiiCategory, number> = {
+    CUSTOM: 0,
     SECRET: 0,
     CREDIT_CARD: 0,
     AADHAAR: 0,
@@ -182,7 +184,7 @@ export function sanitizeCsv(
   const analyzedRows: CsvCellAnalysis[][] = dataRows.map((row) =>
     row.map((cell) => {
       const detection = filterDetectionByCategories(
-        detectPii(cell),
+        detectPii(cell, options.customTerms),
         options.disabledCategories,
       );
       const redaction = redactWithDetection(

@@ -1,4 +1,5 @@
 export type PiiCategory =
+  | 'CUSTOM'
   | 'SECRET'
   | 'CREDIT_CARD'
   | 'AADHAAR'

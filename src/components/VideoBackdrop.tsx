@@ -1,21 +1,52 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 export const VIDEO_PLATE_URL =
   'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260809_132544_b6ef0174-ed95-45ad-9a2f-ccb8acfbdce8.mp4';
 
+interface VideoBackdropProps {
+  forceOfflineMatrix?: boolean;
+}
+
+const GLITCH_CHARS = '01ABCDEF#$%94X';
+
 /**
  * Preserves the fixed red/black matrix-glitch 3D video backdrop at z-index: -1
  * with LUT color grading (#grade / #grade2), radial readability vignette,
- * drift sync, automatic tab-hidden pause, reduced-motion pause, and subtle
- * desktop mouse parallax.
+ * drift sync, automatic tab-hidden pause, reduced-motion pause, subtle
+ * desktop mouse parallax, and a procedural offline canvas fallback so the
+ * red/black glitch scene works with zero external network requests.
  */
-export function VideoBackdrop() {
+export function VideoBackdrop({ forceOfflineMatrix = false }: VideoBackdropProps) {
   const primaryRef = useRef<HTMLVideoElement | null>(null);
   const secondaryRef = useRef<HTMLVideoElement | null>(null);
   const plateOneRef = useRef<HTMLDivElement | null>(null);
   const plateTwoRef = useRef<HTMLDivElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
+  const [mediaOffline, setMediaOffline] = useState<boolean>(() => {
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      return true;
+    }
+    return false;
+  });
+
+  const showCanvasFallback = forceOfflineMatrix || mediaOffline;
+
+  // Listen to browser online/offline transitions
   useEffect(() => {
+    const goOffline = () => setMediaOffline(true);
+    const goOnline = () => setMediaOffline(false);
+    window.addEventListener('offline', goOffline);
+    window.addEventListener('online', goOnline);
+    return () => {
+      window.removeEventListener('offline', goOffline);
+      window.removeEventListener('online', goOnline);
+    };
+  }, []);
+
+  // Sync dual video plates, tab-hidden pause, reduced-motion pause & mouse parallax
+  useEffect(() => {
+    if (showCanvasFallback) return;
     const master = primaryRef.current;
     const slave = secondaryRef.current;
     if (!master) return;
@@ -105,7 +136,65 @@ export function VideoBackdrop() {
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       window.removeEventListener('mousemove', handleMouseMove);
     };
-  }, []);
+  }, [showCanvasFallback]);
+
+  // Pure offline procedural red/black matrix-glitch canvas renderer
+  useEffect(() => {
+    if (!showCanvasFallback) return;
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let width = (canvas.width = window.innerWidth);
+    let height = (canvas.height = window.innerHeight);
+    const colSize = 20;
+    let drops = Array.from({ length: Math.ceil(width / colSize) }, () =>
+      Math.floor(Math.random() * 40),
+    );
+
+    const handleResize = () => {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+      drops = Array.from({ length: Math.ceil(width / colSize) }, () =>
+        Math.floor(Math.random() * 40),
+      );
+    };
+    window.addEventListener('resize', handleResize);
+
+    let timer = 0;
+    const drawFrame = () => {
+      if (document.hidden) return;
+      ctx.fillStyle = 'rgba(2, 2, 4, 0.16)';
+      ctx.fillRect(0, 0, width, height);
+
+      ctx.font = '13px "JetBrains Mono", monospace';
+      for (let i = 0; i < drops.length; i += 1) {
+        const ch = GLITCH_CHARS[(i + drops[i]) % GLITCH_CHARS.length];
+        const x = i * colSize;
+        const y = drops[i] * colSize;
+        ctx.fillStyle = i % 5 === 0 ? 'rgba(255, 45, 45, 0.52)' : 'rgba(255, 45, 45, 0.18)';
+        ctx.fillText(ch, x, y);
+        if (y > height && Math.random() > 0.96) {
+          drops[i] = 0;
+        } else {
+          drops[i] += 1;
+        }
+      }
+    };
+
+    drawFrame();
+    if (!reduced) {
+      timer = window.setInterval(drawFrame, 80);
+    }
+
+    return () => {
+      if (timer) window.clearInterval(timer);
+      window.removeEventListener('resize', handleResize);
+    };
+  }, [showCanvasFallback]);
 
   return (
     <>
@@ -148,30 +237,38 @@ export function VideoBackdrop() {
       </svg>
 
       <div className="video-stage" aria-hidden="true">
-        <div ref={plateOneRef} className="bg-plate">
-          <video
-            ref={primaryRef}
-            data-sync-plate="true"
-            src={VIDEO_PLATE_URL}
-            autoPlay
-            muted
-            loop
-            playsInline
-            preload="auto"
-          />
-        </div>
-        <div ref={plateTwoRef} className="bg-plate-2">
-          <video
-            ref={secondaryRef}
-            data-sync-plate="true"
-            src={VIDEO_PLATE_URL}
-            autoPlay
-            muted
-            loop
-            playsInline
-            preload="auto"
-          />
-        </div>
+        {showCanvasFallback ? (
+          <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
+        ) : (
+          <>
+            <div ref={plateOneRef} className="bg-plate">
+              <video
+                ref={primaryRef}
+                data-sync-plate="true"
+                src={VIDEO_PLATE_URL}
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="auto"
+                onError={() => setMediaOffline(true)}
+              />
+            </div>
+            <div ref={plateTwoRef} className="bg-plate-2">
+              <video
+                ref={secondaryRef}
+                data-sync-plate="true"
+                src={VIDEO_PLATE_URL}
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="auto"
+                onError={() => setMediaOffline(true)}
+              />
+            </div>
+          </>
+        )}
         <div className="stage-scrim" />
       </div>
     </>

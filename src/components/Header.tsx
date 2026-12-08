@@ -9,6 +9,8 @@ import type { AirlockTelemetry } from '../utils/airlockMonitor';
 interface HeaderProps {
   telemetry: AirlockTelemetry;
   activeSectionId: string;
+  forceOfflineMatrix: boolean;
+  onToggleOfflineMatrix: () => void;
   onOpenHowToUse: () => void;
   onCopyOutput: () => void;
   copied: boolean;
@@ -48,6 +50,8 @@ export function CtaArrowSvg() {
 export function Header({
   telemetry,
   activeSectionId,
+  forceOfflineMatrix,
+  onToggleOfflineMatrix,
   onOpenHowToUse,
   onCopyOutput,
   copied,
@@ -189,6 +193,20 @@ export function Header({
                     <Activity className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#ff2d2d]" />
                     <span>{telemetry.lastEvent}</span>
                   </p>
+                  <button
+                    type="button"
+                    onClick={onToggleOfflineMatrix}
+                    className={`mt-2.5 flex w-full items-center justify-between border px-3 py-2 text-[11px] transition ${
+                      forceOfflineMatrix
+                        ? 'border-[#00e5a0]/55 bg-[#00e5a0]/12 text-[#00e5a0]'
+                        : 'border-white/15 bg-black/80 text-[#e4e4e7] hover:border-white/40'
+                    }`}
+                  >
+                    <span>Offline Matrix Mode (No CDN video)</span>
+                    <span className="font-bold">
+                      {forceOfflineMatrix ? 'ON' : 'OFF'}
+                    </span>
+                  </button>
                 </div>
               )}
             </div>
