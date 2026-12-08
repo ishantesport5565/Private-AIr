@@ -4,13 +4,16 @@ export const VIDEO_PLATE_URL =
   'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260809_132544_b6ef0174-ed95-45ad-9a2f-ccb8acfbdce8.mp4';
 
 /**
- * Renders the fixed #000 fullscreen stage with dual LUT-graded CloudFront
- * video plates (#grade and #grade2), timeupdate drift synchronization,
- * and automatic reduced-motion pause behavior.
+ * Preserves the fixed red/black matrix-glitch 3D video backdrop at z-index: -1
+ * with LUT color grading (#grade / #grade2), radial readability vignette,
+ * drift sync, automatic tab-hidden pause, reduced-motion pause, and subtle
+ * desktop mouse parallax.
  */
 export function VideoBackdrop() {
   const primaryRef = useRef<HTMLVideoElement | null>(null);
   const secondaryRef = useRef<HTMLVideoElement | null>(null);
+  const plateOneRef = useRef<HTMLDivElement | null>(null);
+  const plateTwoRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const master = primaryRef.current;
@@ -20,6 +23,26 @@ export function VideoBackdrop() {
     const prefersReducedMotion =
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const pauseAllPlates = () => {
+      [master, slave].forEach((vid) => {
+        if (!vid) return;
+        vid.pause();
+      });
+    };
+
+    const resumeAllPlates = () => {
+      if (prefersReducedMotion || document.hidden) return;
+      [master, slave].forEach((vid) => {
+        if (!vid) return;
+        const promise = vid.play();
+        if (promise && typeof promise.catch === 'function') {
+          promise.catch(() => {
+            // Autoplay may be blocked by browser policy
+          });
+        }
+      });
+    };
 
     if (prefersReducedMotion) {
       [master, slave].forEach((vid) => {
@@ -43,9 +66,44 @@ export function VideoBackdrop() {
       }
     };
 
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        pauseAllPlates();
+      } else {
+        resumeAllPlates();
+      }
+    };
+
+    const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    let rafId = 0;
+
+    const handleMouseMove = (event: MouseEvent) => {
+      if (!canHover || document.hidden) return;
+      const nx = event.clientX / Math.max(window.innerWidth, 1) - 0.5;
+      const ny = event.clientY / Math.max(window.innerHeight, 1) - 0.5;
+
+      if (rafId) window.cancelAnimationFrame(rafId);
+      rafId = window.requestAnimationFrame(() => {
+        if (plateOneRef.current) {
+          plateOneRef.current.style.transform = `translate3d(${(-nx * 10).toFixed(2)}px, ${(-ny * 8).toFixed(2)}px, 0) scale(1.03)`;
+        }
+        if (plateTwoRef.current) {
+          plateTwoRef.current.style.transform = `translate3d(${(nx * 14).toFixed(2)}px, ${(ny * 10).toFixed(2)}px, 0) scale(1.03)`;
+        }
+      });
+    };
+
     master.addEventListener('timeupdate', syncVideos);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    if (canHover) {
+      window.addEventListener('mousemove', handleMouseMove, { passive: true });
+    }
+
     return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
       master.removeEventListener('timeupdate', syncVideos);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('mousemove', handleMouseMove);
     };
   }, []);
 
@@ -90,7 +148,7 @@ export function VideoBackdrop() {
       </svg>
 
       <div className="video-stage" aria-hidden="true">
-        <div className="bg-plate">
+        <div ref={plateOneRef} className="bg-plate">
           <video
             ref={primaryRef}
             data-sync-plate="true"
@@ -102,7 +160,7 @@ export function VideoBackdrop() {
             preload="auto"
           />
         </div>
-        <div className="bg-plate-2">
+        <div ref={plateTwoRef} className="bg-plate-2">
           <video
             ref={secondaryRef}
             data-sync-plate="true"

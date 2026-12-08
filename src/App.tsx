@@ -1,17 +1,41 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Lock } from 'lucide-react';
-import { AirlockLabSection } from './components/AirlockLabSection';
-import { AuditBar } from './components/AuditBar';
-import { ControlsBar } from './components/ControlsBar';
-import { DiffViewer } from './components/DiffViewer';
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { CheckCircle2 } from 'lucide-react';
+import { ControlsSection } from './components/ControlsSection';
+import { CursorGlow } from './components/CursorGlow';
+import { Footer } from './components/Footer';
 import { Header } from './components/Header';
-import { HowToUseModal } from './components/HowToUseModal';
-import { IntroStage } from './components/IntroStage';
-import { PromptLogModal } from './components/PromptLogModal';
-import { PseudonymTable } from './components/PseudonymTable';
+import { Hero } from './components/Hero';
+import { Intro, shouldShowIntroOnBoot } from './components/Intro';
+import { StepRail, useActiveSection } from './components/StepRail';
 import { UploadSection } from './components/UploadSection';
-import { ValidatorGrid } from './components/ValidatorGrid';
 import { VideoBackdrop } from './components/VideoBackdrop';
+
+const DashboardSection = lazy(() =>
+  import('./components/DashboardSection').then((m) => ({
+    default: m.DashboardSection,
+  })),
+);
+const ValidatorsSection = lazy(() =>
+  import('./components/ValidatorsSection').then((m) => ({
+    default: m.ValidatorsSection,
+  })),
+);
+const GuardSection = lazy(() =>
+  import('./components/GuardSection').then((m) => ({
+    default: m.GuardSection,
+  })),
+);
+const HowToUseModal = lazy(() =>
+  import('./components/HowToUseModal').then((m) => ({
+    default: m.HowToUseModal,
+  })),
+);
+const PromptLogModal = lazy(() =>
+  import('./components/PromptLogModal').then((m) => ({
+    default: m.PromptLogModal,
+  })),
+);
 import { sanitizeCsv } from './engine/csvHandler';
 import { detectPii } from './engine/detector';
 import {
@@ -44,6 +68,7 @@ function downloadClientBlob(
 
 export function App() {
   const initialPreset = SAMPLE_PRESETS[0];
+  const [showIntro, setShowIntro] = useState<boolean>(() => shouldShowIntroOnBoot());
   const [rawText, setRawText] = useState<string>(initialPreset.content);
   const [mode, setMode] = useState<RedactionMode>('partial');
   const [useTypedBlocks, setUseTypedBlocks] = useState<boolean>(true);
@@ -64,8 +89,15 @@ export function App() {
     getAirlockTelemetry(),
   );
 
+  const activeSectionId = useActiveSection('upload-section');
+  const copyTimerRef = useRef<number | null>(null);
+
   useEffect(() => {
-    return subscribeAirlockTelemetry(setTelemetry);
+    const unsub = subscribeAirlockTelemetry(setTelemetry);
+    return () => {
+      unsub();
+      if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
+    };
   }, []);
 
   const handleToggleCategory = (cat: PiiCategory) => {
@@ -141,7 +173,8 @@ export function App() {
     try {
       await navigator.clipboard.writeText(activeOutputText);
       setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
+      if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = window.setTimeout(() => setCopied(false), 1500);
     } catch {
       const area = document.createElement('textarea');
       area.value = activeOutputText;
@@ -150,7 +183,8 @@ export function App() {
       document.execCommand('copy');
       area.remove();
       setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
+      if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = window.setTimeout(() => setCopied(false), 1500);
     }
   };
 
@@ -233,21 +267,34 @@ export function App() {
   };
 
   return (
-    <div className="relative min-h-screen bg-black text-white">
+    <div className="relative min-h-screen text-[#e4e4e7]">
+      {/* Fixed Matrix-Glitch 3D Background Stage strictly at z-index: -1 */}
       <VideoBackdrop />
+      <CursorGlow />
+
+      {/* First-Load Secure Boot Terminal Intro Overlay */}
+      <Intro visible={showIntro} onComplete={() => setShowIntro(false)} />
+
+      {/* Desktop Left Sticky Step-Rail (01–05) */}
+      <StepRail
+        activeSectionId={activeSectionId}
+        onSelectSection={(id) => scrollToElement(id)}
+      />
 
       <div className="relative z-10 flex min-h-screen flex-col">
         <Header
           telemetry={telemetry}
+          activeSectionId={activeSectionId}
           onOpenHowToUse={() => setHowToUseOpen(true)}
           onCopyOutput={handleCopyOutput}
           copied={copied}
           hasOutput={activeOutputText.length > 0}
         />
 
-        <main className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-6 px-4 py-6 sm:px-8">
-          {/* Interactive Intro Landing Section */}
-          <IntroStage
+        {/* Strict Section Sequence: Hero -> 01 Upload -> 02 Controls -> 03 Dashboard -> 04 Validators -> 05 Guard */}
+        <main className="mx-auto flex w-full max-w-[1280px] min-w-0 flex-1 flex-col gap-14 px-4 pb-16 sm:px-8 xl:pl-20 min-[1480px]:pl-8 lg:gap-24 lg:pb-24">
+          <Hero
+            introDone={!showIntro}
             maskedCount={activeDetection.totalDetected}
             bytesSentExternally={telemetry.bytesSentExternally}
             activeFilename={activeFilename}
@@ -258,7 +305,6 @@ export function App() {
             onOpenGuide={() => setHowToUseOpen(true)}
           />
 
-          {/* Dedicated File Upload & Sample Selector Section */}
           <UploadSection
             selectedPresetId={selectedPresetId}
             activeFilename={activeFilename}
@@ -269,8 +315,7 @@ export function App() {
             onClear={handleClear}
           />
 
-          {/* Clean, Un-Congested Masking & Export Controls */}
-          <ControlsBar
+          <ControlsSection
             mode={mode}
             onModeChange={setMode}
             useTypedBlocks={useTypedBlocks}
@@ -283,22 +328,8 @@ export function App() {
             hasOutput={activeOutputText.length > 0}
           />
 
-          {/* Privacy Audit & Interactive Category Filters */}
-          <AuditBar
-            detection={rawDetection}
-            maskedCount={activeDetection.totalDetected}
-            risk={activeRisk}
-            mode={mode}
-            useTypedBlocks={useTypedBlocks}
-            disabledCategories={disabledCategories}
-            onToggleCategory={handleToggleCategory}
-            onEnableAllCategories={handleEnableAllCategories}
-            onApplyStrictPrivacy={handleApplyStrictPrivacy}
-          />
-
-          {/* Interactive Multi-Dashboard Workspace */}
-          <div id="workbench" className="scroll-mt-20 space-y-6">
-            <DiffViewer
+          <Suspense fallback={<div className="glass-panel h-64 animate-pulse" />}>
+            <DashboardSection
               rawText={rawText}
               onRawTextChange={(next) => {
                 setRawText(next);
@@ -306,60 +337,68 @@ export function App() {
               }}
               onClear={handleClear}
               rawDetection={rawDetection}
-              isCsvMode={isCsvMode}
-              onToggleCsvMode={setIsCsvMode}
               detection={filteredRawDetection}
               segments={rawRedaction.segments}
               risk={activeRisk}
+              mode={mode}
+              useTypedBlocks={useTypedBlocks}
               disabledCategories={disabledCategories}
               onToggleCategory={handleToggleCategory}
+              onEnableAllCategories={handleEnableAllCategories}
+              onApplyStrictPrivacy={handleApplyStrictPrivacy}
+              isCsvMode={isCsvMode}
+              onToggleCsvMode={setIsCsvMode}
               csvResult={csvResult}
               onCopyOutput={handleCopyOutput}
               copied={copied}
               hasOutput={activeOutputText.length > 0}
+              pseudonymEntries={activePseudonymMap}
+              onDownloadPseudonymMap={handleDownloadPseudonymMap}
             />
 
-            {mode === 'pseudonymize' && (
-              <PseudonymTable
-                entries={activePseudonymMap}
-                onDownloadMap={handleDownloadPseudonymMap}
-              />
-            )}
-          </div>
+            <ValidatorsSection onLoadPreset={handleSelectPreset} />
 
-          {/* Interactive Validation Subsystems & Zero-Network Guard Sections */}
-          <ValidatorGrid onLoadPreset={handleSelectPreset} />
-          <AirlockLabSection telemetry={telemetry} />
+            <GuardSection telemetry={telemetry} />
+          </Suspense>
         </main>
 
-        {/* Sharp Single-Row Footer */}
-        <footer className="mt-6 border-t border-white/15 bg-black/90 px-4 py-4 sm:px-8">
-          <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2 font-jb text-[11px] text-[#949494]">
-            <span className="inline-flex items-center gap-1.5">
-              <Lock className="h-3.5 w-3.5 text-emerald-400" />
-              PrivateAir v1.0 · Client-side browser execution · {telemetry.bytesSentExternally}B sent
-            </span>
-            <button
-              type="button"
-              onClick={() => setPromptLogOpen(true)}
-              className="text-[#e6e6e6] hover:text-[#c81b1c] hover:underline"
-            >
-              Build Prompt Log
-            </button>
-          </div>
-        </footer>
+        <Footer
+          bytesSentExternally={telemetry.bytesSentExternally}
+          onOpenPromptLog={() => setPromptLogOpen(true)}
+        />
       </div>
 
-      <HowToUseModal
-        open={howToUseOpen}
-        onClose={() => setHowToUseOpen(false)}
-        onStartUsing={() => scrollToElement('workbench', 'raw-input-textarea')}
-      />
+      {/* Tiny Bottom-Right Copied Toast */}
+      <AnimatePresence>
+        {copied && (
+          <motion.div
+            key="copy-toast"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 8 }}
+            transition={{ duration: 0.2 }}
+            role="status"
+            aria-live="polite"
+            className="fixed bottom-5 right-5 z-50 flex items-center gap-2 border border-[#00e5a0]/65 bg-[#051812]/95 px-4 py-2.5 font-mono text-xs font-semibold text-[#00e5a0] shadow-[0_0_24px_rgba(0,229,160,0.35)] backdrop-blur-md"
+          >
+            <CheckCircle2 className="h-4 w-4 shrink-0" />
+            <span>COPIED SAFE OUTPUT TO CLIPBOARD</span>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
-      <PromptLogModal
-        open={promptLogOpen}
-        onClose={() => setPromptLogOpen(false)}
-      />
+      <Suspense fallback={null}>
+        <HowToUseModal
+          open={howToUseOpen}
+          onClose={() => setHowToUseOpen(false)}
+          onStartUsing={() => scrollToElement('workbench', 'raw-input-textarea')}
+        />
+
+        <PromptLogModal
+          open={promptLogOpen}
+          onClose={() => setPromptLogOpen(false)}
+        />
+      </Suspense>
     </div>
   );
 }

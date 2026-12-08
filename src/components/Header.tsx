@@ -1,10 +1,14 @@
 import { useEffect, useState } from 'react';
-import { Activity, ChevronDown, Lock, WifiOff } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Activity, ArrowRight, BookOpen, Check, ChevronDown, Lock, WifiOff } from 'lucide-react';
+import { CyberButton } from './CyberButton';
+import { NAV_SECTIONS } from './StepRail';
 import { VIDEO_PLATE_URL } from './VideoBackdrop';
 import type { AirlockTelemetry } from '../utils/airlockMonitor';
 
 interface HeaderProps {
   telemetry: AirlockTelemetry;
+  activeSectionId: string;
   onOpenHowToUse: () => void;
   onCopyOutput: () => void;
   copied: boolean;
@@ -15,7 +19,7 @@ function SecurityCrosshairLogo() {
   return (
     <svg
       viewBox="0 0 46 46"
-      className="h-9 w-9 shrink-0 sm:h-10 sm:w-10"
+      className="h-6 w-6 shrink-0 sm:h-10 sm:w-10"
       aria-hidden="true"
     >
       {[0, 90, 180, 270].map((deg) => (
@@ -37,20 +41,13 @@ function SecurityCrosshairLogo() {
 
 export function CtaArrowSvg() {
   return (
-    <svg
-      viewBox="0 0 22 18"
-      className="cta-arrow h-4 w-5 shrink-0"
-      fill="none"
-      aria-hidden="true"
-    >
-      <path d="M0 9H20.1" stroke="#ffffff" strokeWidth="2" />
-      <path d="M12.1 1L20.1 9L12.1 17" stroke="#ffffff" strokeWidth="2" />
-    </svg>
+    <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
   );
 }
 
 export function Header({
   telemetry,
+  activeSectionId,
   onOpenHowToUse,
   onCopyOutput,
   copied,
@@ -93,126 +90,146 @@ export function Header({
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-white/15 bg-black/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-4 py-3.5 sm:px-8">
+      <header className="sticky top-0 z-40 h-[72px] border-b border-white/10 bg-[#060608]/90 backdrop-blur-md">
+        <div className="mx-auto flex h-full max-w-[1280px] items-center justify-between gap-2 px-3 sm:gap-4 sm:px-8">
           {/* Left: 4-Chevron Logo + PrivateAir Brand */}
-          <a href="#intro" className="flex items-center gap-3">
+          <a href="#intro" className="flex shrink-0 items-center gap-1.5 focus-visible:outline-2 focus-visible:outline-[#ff2d2d] sm:gap-3">
             <SecurityCrosshairLogo />
             <div className="flex flex-col">
-              <div className="flex items-center gap-2.5">
-                <span className="font-sg text-lg font-bold tracking-tight text-white sm:text-xl">
+              <div className="flex items-center gap-1.5 sm:gap-2.5">
+                <span className="font-display text-[15px] font-bold tracking-tight text-white sm:text-xl">
                   PrivateAir
                 </span>
-                <span className="border border-white/20 bg-white/[0.04] px-2 py-0.5 font-jb text-[10px] uppercase tracking-[0.16em] text-[#e6e6e6]">
+                <span className="whitespace-nowrap border border-white/15 bg-white/[0.04] px-1 py-0.5 font-mono text-[8px] uppercase tracking-[0.04em] text-[#e4e4e7] sm:px-2 sm:text-[10px] sm:tracking-[0.16em]">
                   100% OFFLINE
                 </span>
               </div>
-              <span className="hidden font-jb text-[11px] text-[#949494] sm:block">
+              <span className="hidden font-mono text-[11px] text-[#9ca3af] sm:block">
                 Client-side PII &amp; secret sanitization
               </span>
             </div>
           </a>
 
-          {/* Center Desktop Section Links */}
+          {/* Center Desktop Scroll-Spy Section Links */}
           <nav
             aria-label="Primary navigation"
-            className="hidden items-center gap-7 font-jb text-[14px] text-white lg:flex"
+            className="hidden items-center gap-6 font-mono text-[13px] lg:flex"
           >
-            <a href="#upload-section" className="nav-link-red transition-colors">
-              Upload
-            </a>
-            <a href="#controls-section" className="nav-link-red transition-colors">
-              Controls
-            </a>
-            <a href="#workbench" className="nav-link-red transition-colors">
-              Dashboard
-            </a>
-            <a href="#validators" className="nav-link-red transition-colors">
-              Validators
-            </a>
-            <a href="#airlock-lab" className="nav-link-red transition-colors">
-              Guard
-            </a>
+            {NAV_SECTIONS.map((item) => {
+              const isActive = activeSectionId === item.id;
+              return (
+                <a
+                  key={item.id}
+                  href={`#${item.id}`}
+                  aria-current={isActive ? 'location' : undefined}
+                  className={`relative py-2 transition-colors ${
+                    isActive
+                      ? 'text-white'
+                      : 'text-[#9ca3af] hover:text-white'
+                  }`}
+                >
+                  <span>{item.label}</span>
+                  {isActive && (
+                    <motion.span
+                      layoutId="headerNavUnderline"
+                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                      className="absolute inset-x-0 bottom-0 h-[2px] bg-[#ff2d2d] shadow-[0_0_8px_rgba(255,45,45,0.85)]"
+                    />
+                  )}
+                </a>
+              );
+            })}
           </nav>
 
           {/* Right: Proof Badge + Guide + Desktop Copy CTA / Mobile Burger */}
-          <div className="flex items-center gap-2.5">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
             <div className="relative">
-              <button
-                type="button"
+              <CyberButton
+                variant="ghost"
+                size="sm"
                 onClick={() => setShowProofDetails((prev) => !prev)}
-                className="sharp-btn flex items-center gap-2 border border-white/20 bg-black px-3 py-2 font-jb text-xs text-emerald-400 hover:border-white/45"
-                title="Inspect runtime zero-network guard telemetry"
+                aria-expanded={showProofDetails}
+                aria-label="Inspect runtime zero-network guard telemetry"
+                className="!px-2.5 text-[#00e5a0] sm:!px-4"
+                leftIcon={<WifiOff className="h-3.5 w-3.5 text-[#00e5a0]" />}
               >
-                <WifiOff className="h-3.5 w-3.5 text-emerald-400" />
-                <span>
+                <span className="whitespace-nowrap font-mono text-[11px] text-[#00e5a0] sm:text-xs">
                   {telemetry.bytesSentExternally === 0
                     ? '0B Sent'
                     : `${telemetry.bytesSentExternally}B Sent`}
                 </span>
-              </button>
+              </CyberButton>
 
               {showProofDetails && (
-                <div className="sharp-panel absolute right-0 mt-2 w-80 bg-[#070707]/95 p-4 font-jb text-xs shadow-2xl shadow-black">
-                  <div className="mb-2.5 flex items-center justify-between border-b border-white/15 pb-2">
-                    <span className="flex items-center gap-1.5 font-semibold text-emerald-400">
+                <div className="glass-panel absolute right-0 mt-2.5 w-80 border border-white/15 bg-[#08080a]/95 p-4 font-mono text-xs shadow-2xl">
+                  <div className="mb-2.5 flex items-center justify-between border-b border-white/10 pb-2">
+                    <span className="flex items-center gap-1.5 font-semibold text-[#00e5a0]">
                       <Lock className="h-3.5 w-3.5" />
                       ZERO-EGRESS GUARD
                     </span>
-                    <span className="border border-emerald-500/40 bg-emerald-500/10 px-2 py-0.5 text-[10px] text-emerald-400">
+                    <span className="border border-[#00e5a0]/40 bg-[#00e5a0]/10 px-2 py-0.5 text-[10px] text-[#00e5a0]">
                       {telemetry.active ? 'ARMED' : 'IDLE'}
                     </span>
                   </div>
                   <dl className="space-y-1.5 text-white">
                     <div className="flex justify-between">
-                      <dt className="text-[#949494]">Blocked Probes:</dt>
-                      <dd className="text-emerald-400">
+                      <dt className="text-[#9ca3af]">Blocked Probes:</dt>
+                      <dd className="text-[#00e5a0]">
                         {telemetry.externalRequestsBlockedOrAttempted}
                       </dd>
                     </div>
                     <div className="flex justify-between">
-                      <dt className="text-[#949494]">Bytes Sent:</dt>
-                      <dd className="text-emerald-400">
+                      <dt className="text-[#9ca3af]">Bytes Sent:</dt>
+                      <dd className="text-[#00e5a0]">
                         {telemetry.bytesSentExternally} B
                       </dd>
                     </div>
                   </dl>
-                  <p className="mt-3 flex items-start gap-1.5 border border-white/10 bg-black p-2.5 text-[11px] leading-relaxed text-[#949494]">
-                    <Activity className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#c81b1c]" />
+                  <p className="mt-3 flex items-start gap-1.5 border border-white/10 bg-black/70 p-2.5 text-[11px] leading-relaxed text-[#9ca3af]">
+                    <Activity className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#ff2d2d]" />
                     <span>{telemetry.lastEvent}</span>
                   </p>
                 </div>
               )}
             </div>
 
-            <button
-              type="button"
+            <CyberButton
+              variant="ghost"
+              size="sm"
               onClick={onOpenHowToUse}
-              className="sharp-btn hidden border border-white/20 bg-black px-3.5 py-2 font-jb text-xs text-[#e6e6e6] hover:border-white/50 hover:text-white lg:inline-flex"
+              leftIcon={<BookOpen className="h-3.5 w-3.5 text-[#9ca3af]" />}
+              className="hidden lg:inline-flex"
             >
               Guide
-            </button>
+            </CyberButton>
 
-            <button
-              type="button"
+            <CyberButton
+              variant={copied ? 'safe' : 'primary'}
+              size="sm"
               disabled={!hasOutput}
               onClick={onCopyOutput}
-              className="cta-red hidden h-[40px] items-center gap-2.5 px-4 font-sg text-sm font-medium tracking-[-0.02em] disabled:cursor-not-allowed disabled:opacity-40 lg:inline-flex"
+              rightIcon={
+                copied ? (
+                  <Check className="h-3.5 w-3.5" />
+                ) : (
+                  <ArrowRight className="h-3.5 w-3.5" />
+                )
+              }
+              className="hidden lg:inline-flex"
             >
-              <span>{copied ? 'Copied!' : 'Copy Safe Text'}</span>
-              <CtaArrowSvg />
-            </button>
+              {copied ? 'COPIED ✓' : 'Copy Safe Text'}
+            </CyberButton>
 
             {/* Mobile / Tablet Burger Button */}
             <button
               type="button"
               onClick={() => setMenuOpen((prev) => !prev)}
-              aria-label={menuOpen ? 'Toggle menu' : 'Open menu'}
+              aria-label={menuOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={menuOpen}
               aria-controls="menu"
               aria-hidden={menuOpen}
               tabIndex={menuOpen ? -1 : undefined}
-              className="flex h-10 w-10 flex-col items-end justify-center gap-1.5 border border-white/20 bg-black p-2 lg:hidden"
+              className="flex h-10 w-10 flex-col items-end justify-center gap-1.5 border border-white/15 bg-black/80 p-2 lg:hidden"
             >
               <span
                 className={`block h-[2px] w-full bg-white transition-transform duration-200 ${
@@ -259,7 +276,7 @@ export function Header({
             <div className="flex items-center justify-between px-5 py-4">
               <div className="flex items-center gap-3">
                 <SecurityCrosshairLogo />
-                <span className="font-sg text-lg font-bold">PrivateAir</span>
+                <span className="font-display text-lg font-bold">PrivateAir</span>
               </div>
               <button
                 type="button"
@@ -272,10 +289,10 @@ export function Header({
               </button>
             </div>
 
-            <div className="menu-rule mx-5" />
+            <div className="h-[2px] mx-5 bg-[#ff2d2d]" />
 
             <div className="px-6 pt-7">
-              <div className="font-jb text-[11.5px] uppercase tracking-[0.22em] text-[#949494]">
+              <div className="font-mono text-[11.5px] uppercase tracking-[0.22em] text-[#9ca3af]">
                 MENU
               </div>
 
@@ -283,12 +300,12 @@ export function Header({
                 <button
                   type="button"
                   onClick={() => navigateTo('upload-section')}
-                  className="menu-stagger-0 py-4 text-left font-sg text-2xl font-bold text-white transition-colors hover:text-[#c81b1c]"
+                  className="py-4 text-left font-display text-2xl font-bold text-white transition-colors hover:text-[#ff2d2d]"
                 >
                   Upload &amp; Samples
                 </button>
 
-                <div className="menu-stagger-1 py-4">
+                <div className="py-4">
                   <button
                     type="button"
                     onClick={() =>
@@ -296,30 +313,30 @@ export function Header({
                         prev === 'sections' ? null : 'sections',
                       )
                     }
-                    className="flex w-full items-center justify-between font-sg text-2xl font-bold text-white"
+                    className="flex w-full items-center justify-between font-display text-2xl font-bold text-white"
                   >
                     <span>Dashboards</span>
                     <ChevronDown
                       className={`h-5 w-5 transition-transform ${
                         openAccordion === 'sections'
-                          ? 'rotate-180 text-[#c81b1c]'
+                          ? 'rotate-180 text-[#ff2d2d]'
                           : ''
                       }`}
                     />
                   </button>
                   {openAccordion === 'sections' && (
-                    <div className="mt-3 flex flex-col gap-2 pl-2 font-jb text-sm text-[#e6e6e6]">
+                    <div className="mt-3 flex flex-col gap-2 pl-2 font-mono text-sm text-[#e4e4e7]">
                       <button
                         type="button"
                         onClick={() => navigateTo('controls-section')}
-                        className="text-left hover:text-[#c81b1c]"
+                        className="text-left hover:text-[#ff2d2d]"
                       >
                         Masking Controls &amp; Exports
                       </button>
                       <button
                         type="button"
                         onClick={() => navigateTo('workbench')}
-                        className="text-left hover:text-[#c81b1c]"
+                        className="text-left hover:text-[#ff2d2d]"
                       >
                         Diff, Charts, Table &amp; By Type
                       </button>
@@ -327,7 +344,7 @@ export function Header({
                   )}
                 </div>
 
-                <div className="menu-stagger-2 py-4">
+                <div className="py-4">
                   <button
                     type="button"
                     onClick={() =>
@@ -335,30 +352,30 @@ export function Header({
                         prev === 'guard' ? null : 'guard',
                       )
                     }
-                    className="flex w-full items-center justify-between font-sg text-2xl font-bold text-white"
+                    className="flex w-full items-center justify-between font-display text-2xl font-bold text-white"
                   >
                     <span>Security &amp; Guard</span>
                     <ChevronDown
                       className={`h-5 w-5 transition-transform ${
                         openAccordion === 'guard'
-                          ? 'rotate-180 text-[#c81b1c]'
+                          ? 'rotate-180 text-[#ff2d2d]'
                           : ''
                       }`}
                     />
                   </button>
                   {openAccordion === 'guard' && (
-                    <div className="mt-3 flex flex-col gap-2 pl-2 font-jb text-sm text-[#e6e6e6]">
+                    <div className="mt-3 flex flex-col gap-2 pl-2 font-mono text-sm text-[#e4e4e7]">
                       <button
                         type="button"
                         onClick={() => navigateTo('validators')}
-                        className="text-left hover:text-[#c81b1c]"
+                        className="text-left hover:text-[#ff2d2d]"
                       >
                         Zero-ML Validation Modules
                       </button>
                       <button
                         type="button"
                         onClick={() => navigateTo('airlock-lab')}
-                        className="text-left hover:text-[#c81b1c]"
+                        className="text-left hover:text-[#ff2d2d]"
                       >
                         Runtime Guard Lab
                       </button>
@@ -372,7 +389,7 @@ export function Header({
                     setMenuOpen(false);
                     onOpenHowToUse();
                   }}
-                  className="menu-stagger-3 py-4 text-left font-sg text-2xl font-bold text-white transition-colors hover:text-[#c81b1c]"
+                  className="py-4 text-left font-display text-2xl font-bold text-white transition-colors hover:text-[#ff2d2d]"
                 >
                   30-Second Guide
                 </button>
@@ -381,19 +398,20 @@ export function Header({
           </div>
 
           <div className="relative z-10 border-t border-white/10 p-6">
-            <button
-              type="button"
+            <CyberButton
+              variant={copied ? 'safe' : 'primary'}
+              size="lg"
               disabled={!hasOutput}
               onClick={() => {
                 setMenuOpen(false);
                 onCopyOutput();
               }}
-              className="cta-red flex h-[50px] w-full items-center justify-between px-5 font-sg text-[17.5px] font-medium tracking-[-0.03em] disabled:opacity-40"
+              rightIcon={copied ? <Check className="h-4 w-4" /> : <ArrowRight className="h-4 w-4" />}
+              className="w-full justify-between"
             >
-              <span>{copied ? 'Copied Safe Text!' : 'Copy Safe Text'}</span>
-              <CtaArrowSvg />
-            </button>
-            <p className="mt-3 text-center font-jb text-xs text-[#949494]">
+              {copied ? 'COPIED ✓' : 'Copy Safe Text'}
+            </CyberButton>
+            <p className="mt-3 text-center font-mono text-xs text-[#9ca3af]">
               100% offline in browser &nbsp;/&nbsp; {telemetry.bytesSentExternally}B uploaded
             </p>
           </div>

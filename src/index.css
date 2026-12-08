@@ -1,164 +1,332 @@
 @import "tailwindcss";
+@import "./styles/tokens.css";
 
-/* Local bundled WOFF2 font aliases matching 'SG' (Space Grotesk) & 'JB' (JetBrains Mono) */
+/* Local bundled WOFF2 faces matching Inter (body), Space Grotesk (display) & JetBrains Mono (labels/code/data) */
 @font-face {
-  font-family: 'SG';
+  font-family: 'Inter';
   font-style: normal;
-  font-display: block;
-  font-weight: 300;
-  src: url('@fontsource/space-grotesk/files/space-grotesk-latin-300-normal.woff2') format('woff2');
+  font-display: swap;
+  font-weight: 400;
+  src: url('@fontsource/inter/files/inter-latin-400-normal.woff2') format('woff2');
 }
 @font-face {
-  font-family: 'SG';
+  font-family: 'Inter';
   font-style: normal;
-  font-display: block;
+  font-display: swap;
+  font-weight: 500;
+  src: url('@fontsource/inter/files/inter-latin-500-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url('@fontsource/inter/files/inter-latin-600-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url('@fontsource/inter/files/inter-latin-700-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Space Grotesk';
+  font-style: normal;
+  font-display: swap;
   font-weight: 400;
   src: url('@fontsource/space-grotesk/files/space-grotesk-latin-400-normal.woff2') format('woff2');
 }
 @font-face {
-  font-family: 'SG';
+  font-family: 'Space Grotesk';
   font-style: normal;
-  font-display: block;
-  font-weight: 480;
-  src: url('@fontsource/space-grotesk/files/space-grotesk-latin-500-normal.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'SG';
-  font-style: normal;
-  font-display: block;
+  font-display: swap;
   font-weight: 500;
   src: url('@fontsource/space-grotesk/files/space-grotesk-latin-500-normal.woff2') format('woff2');
 }
 @font-face {
-  font-family: 'SG';
+  font-family: 'Space Grotesk';
   font-style: normal;
-  font-display: block;
+  font-display: swap;
   font-weight: 700;
   src: url('@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff2') format('woff2');
 }
 
 @font-face {
-  font-family: 'JB';
+  font-family: 'JetBrains Mono';
   font-style: normal;
-  font-display: block;
+  font-display: swap;
   font-weight: 400;
   src: url('@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2') format('woff2');
 }
 @font-face {
-  font-family: 'JB';
+  font-family: 'JetBrains Mono';
   font-style: normal;
-  font-display: block;
-  font-weight: 480;
+  font-display: swap;
+  font-weight: 500;
   src: url('@fontsource/jetbrains-mono/files/jetbrains-mono-latin-500-normal.woff2') format('woff2');
 }
 
 @layer base {
-  :root {
-    color-scheme: dark;
-    --s: min(100vw / 1505, 100vh / 700);
-    --red: #c81b1c;
-    --red-hover: #b01617;
-    --ink: #ffffff;
-    --sub: #e6e6e6;
-    --lab: #949494;
-    --bg-app: #000000;
-    --bg-card: rgba(7, 7, 7, 0.88);
-    --bg-card-solid: #0a0a0a;
-    --bg-terminal: #030303;
-    --border-subtle: rgba(255, 255, 255, 0.14);
-    --border-strong: rgba(200, 27, 28, 0.7);
-    --text-primary: #ffffff;
-    --text-muted: #949494;
-    --accent-red: #c81b1c;
-    --accent-amber: #f59e0b;
-    --accent-green: #10b981;
+  html {
+    min-height: 100%;
+    background-color: var(--pa-bg-void);
+    color: var(--pa-ink);
+    scroll-behavior: smooth;
+    scroll-padding-top: 88px;
   }
 
-  @media (max-width: 1023px) and (max-aspect-ratio: 1/1) {
-    :root {
-      --s: clamp(0.82px, min(100vw / 900, 100vh / 1200), 1.25px);
-    }
-  }
-
-  @media (max-width: 599px) {
-    :root {
-      --s: min(100vw / 430, 100vh / 620, 1.02px);
-    }
-  }
-
-  html,
   body {
     min-height: 100%;
-    background-color: #000000;
-    color: var(--ink);
-  }
-
-  body {
-    font-family: 'SG', ui-sans-serif, system-ui, sans-serif;
+    background-color: transparent;
+    color: var(--pa-body);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.6;
     font-weight: 400;
     -webkit-font-smoothing: antialiased;
     text-rendering: geometricPrecision;
     overflow-x: hidden;
   }
 
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    color: var(--pa-ink);
+  }
+
   code,
   pre,
+  kbd,
   .font-mono {
-    font-family: 'JB', ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-family: var(--font-mono);
   }
 
   :focus-visible {
-    outline: 2px solid #ffffff;
+    outline: 2px solid var(--pa-red);
     outline-offset: 3px;
   }
 }
 
+.font-display,
 .font-sg {
-  font-family: 'SG', ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-display);
 }
 
+.font-sans {
+  font-family: var(--font-sans);
+}
+
+.font-mono,
 .font-jb {
-  font-family: 'JB', ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-mono);
 }
 
-/* Sharp 0px Architectural Surfaces */
-.sharp-panel {
-  background: var(--bg-card);
-  border: 1px solid var(--border-subtle);
-  border-radius: 0;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+/* Dark Glass Surfaces protecting legibility over 3D Glitch Backdrop */
+.glass-panel {
+  background: var(--pa-glass-bg);
+  border: 1px solid var(--pa-glass-border);
+  backdrop-filter: blur(var(--pa-glass-blur));
+  -webkit-backdrop-filter: blur(var(--pa-glass-blur));
+  box-shadow: var(--shadow-glass);
 }
 
-.sharp-btn {
-  border-radius: 0;
-  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+.glass-subpanel {
+  background: rgba(6, 6, 8, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-.cta-red {
-  background-color: var(--red);
-  color: #ffffff;
-  border-radius: 0;
-  transition: background-color 180ms ease;
+@layer components {
+  /* Chamfered Interactive CyberButton Mechanics */
+  .cyber-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    clip-path: var(--chamfer-clip);
+    border-radius: 0;
+    user-select: none;
+    overflow: hidden;
+    transition:
+      transform 160ms var(--ease-cyber),
+      box-shadow 200ms ease,
+      border-color 200ms ease,
+      background-color 200ms ease,
+      color 200ms ease,
+      opacity 160ms ease;
+    will-change: transform;
+  }
 }
 
-.cta-red .cta-arrow {
-  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+.cyber-btn:active:not(:disabled) {
+  transform: scale(0.97) !important;
+}
+
+.cyber-btn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.cyber-btn:focus-visible {
+  outline: 2px solid var(--pa-red);
+  outline-offset: 3px;
+}
+
+/* Corner Bracket Marks inside CyberButton */
+.cyber-bracket-tl,
+.cyber-bracket-br {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.cyber-bracket-tl {
+  top: 2px;
+  left: 11px;
+  border-top: 1px solid currentColor;
+  border-left: 1px solid currentColor;
+  opacity: 0.55;
+}
+
+.cyber-bracket-br {
+  bottom: 2px;
+  right: 11px;
+  border-bottom: 1px solid currentColor;
+  border-right: 1px solid currentColor;
+  opacity: 0.55;
+}
+
+/* Hover Scanline Sheen Sweep */
+.cyber-sheen {
+  position: absolute;
+  inset: 0;
+  width: 55%;
+  background: linear-gradient(
+    110deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.28) 50%,
+    transparent 100%
+  );
+  transform: translateX(-160%);
+  pointer-events: none;
+  z-index: 2;
 }
 
 @media (hover: hover) {
-  .cta-red:hover:not(:disabled) {
-    background-color: var(--red-hover);
+  .cyber-btn:hover:not(:disabled) .cyber-sheen {
+    animation: cyber-sweep 520ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
   }
-  .cta-red:hover:not(:disabled) .cta-arrow {
-    transform: translateX(3px);
+
+  .cyber-btn-primary:hover:not(:disabled) .cyber-label {
+    animation: cyber-rgb-jitter 160ms steps(2, end) forwards;
   }
-  .nav-link-red:hover {
-    color: var(--red);
+
+  .cyber-btn:hover:not(:disabled) .cyber-arrow {
+    transform: translateX(4px);
   }
 }
 
-/* Graded Dual Video Stage */
+.cyber-arrow {
+  transition: transform 200ms var(--ease-cyber);
+}
+
+/* Rising Red/Safe Fill & Drawn Stroke Border for Secondary/Safe */
+.cyber-rise-fill {
+  position: absolute;
+  inset: 0;
+  transform: translateY(100%);
+  transition: transform 240ms var(--ease-cyber);
+  pointer-events: none;
+  z-index: 0;
+}
+
+@media (hover: hover) {
+  .cyber-btn:hover:not(:disabled) .cyber-rise-fill {
+    transform: translateY(0%);
+  }
+}
+
+/* Animated SVG Perimeter Stroke Draw */
+.cyber-trace-rect {
+  stroke-dasharray: 420;
+  stroke-dashoffset: 420;
+  transition: stroke-dashoffset 380ms var(--ease-cyber);
+}
+
+@media (hover: hover) {
+  .cyber-btn:hover:not(:disabled) .cyber-trace-rect {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Danger Hazard Stripes */
+.cyber-hazard {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 45, 45, 0.14),
+    rgba(255, 45, 45, 0.14) 8px,
+    rgba(0, 0, 0, 0.2) 8px,
+    rgba(0, 0, 0, 0.2) 16px
+  );
+}
+
+/* Click Ripple Circle */
+.cyber-ripple {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  margin-top: -7px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.38);
+  pointer-events: none;
+  z-index: 4;
+  animation: cyber-ripple-expand 480ms ease-out forwards;
+}
+
+/* Card 3D Tilt & Animated Gradient Border */
+.tilt-card-shell {
+  position: relative;
+  transform-style: preserve-3d;
+  transition:
+    transform 240ms var(--ease-cyber),
+    border-color 240ms ease,
+    box-shadow 260ms ease;
+}
+
+.tilt-card-border {
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  opacity: 0;
+  background: conic-gradient(
+    from var(--border-angle, 0deg),
+    rgba(255, 45, 45, 0.65),
+    rgba(255, 255, 255, 0.18),
+    rgba(0, 229, 160, 0.45),
+    rgba(255, 45, 45, 0.65)
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  padding: 1px;
+  transition: opacity 240ms ease;
+  animation: tilt-border-spin 4s linear infinite;
+}
+
+@media (hover: hover) {
+  .tilt-card-shell:hover .tilt-card-border {
+    opacity: 1;
+  }
+}
+
+/* Preserved Fixed Matrix-Glitch 3D Background Stage strictly at z-index: -1 */
 .svgdefs {
   position: absolute;
   width: 0;
@@ -173,15 +341,17 @@
   overflow: hidden;
   background: #000000;
   pointer-events: none;
-  z-index: 0;
+  z-index: -1;
 }
 
 .bg-plate,
 .bg-plate-2 {
   position: absolute;
-  inset: 0;
+  inset: -14px;
   overflow: hidden;
   pointer-events: none;
+  will-change: transform;
+  transition: transform 180ms ease-out;
 }
 
 .bg-plate {
@@ -202,20 +372,22 @@
 .bg-plate-2 {
   filter: url(#grade2);
   mix-blend-mode: plus-lighter;
-  opacity: 0.35;
+  opacity: 0.34;
   -webkit-mask-image: linear-gradient(180deg, transparent 21.5%, #000 100%);
   mask-image: linear-gradient(180deg, transparent 21.5%, #000 100%);
 }
 
+/* Readability Radial Vignette Over Background Video */
 .stage-scrim {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    90deg,
-    rgba(0, 0, 0, 0.88) 0%,
-    rgba(0, 0, 0, 0.72) 52%,
-    rgba(0, 0, 0, 0.42) 100%
+  background: radial-gradient(
+    ellipse 78% 74% at 52% 40%,
+    rgba(2, 2, 4, 0.24) 0%,
+    rgba(2, 2, 4, 0.68) 65%,
+    rgba(0, 0, 0, 0.92) 100%
   );
+  pointer-events: none;
 }
 
 @media (max-width: 1023px) and (max-aspect-ratio: 1/1) {
@@ -224,21 +396,12 @@
   }
   .bg-plate video {
     object-position: right top;
-    transform: scale(1.18);
+    transform: scale(1.16);
     transform-origin: right top;
   }
   .bg-plate {
-    -webkit-mask-image: linear-gradient(180deg, #000 0 40%, transparent 64%);
-    mask-image: linear-gradient(180deg, #000 0 40%, transparent 64%);
-  }
-  .stage-scrim {
-    background: linear-gradient(
-      100deg,
-      #000 26%,
-      rgba(0, 0, 0, 0.74) 50%,
-      rgba(0, 0, 0, 0.25) 76%,
-      rgba(0, 0, 0, 0.45) 92%
-    );
+    -webkit-mask-image: linear-gradient(180deg, #000 0 42%, transparent 66%);
+    mask-image: linear-gradient(180deg, #000 0 42%, transparent 66%);
   }
 }
 
@@ -247,118 +410,141 @@
   .bg-plate-2 video {
     object-position: 78% top;
   }
-  .bg-plate-2 {
-    display: block;
-    -webkit-mask-image: linear-gradient(180deg, transparent 10%, #000 60%);
-    mask-image: linear-gradient(180deg, transparent 10%, #000 60%);
-  }
-  .stage-scrim {
-    background: linear-gradient(
-      180deg,
-      rgba(0, 0, 0, 0.18) 0%,
-      rgba(0, 0, 0, 0.56) 24%,
-      rgba(0, 0, 0, 0.88) 42%,
-      #000 66%
-    );
-  }
 }
 
-/* Vertical Stat Hairline Rule */
-.stat-rule {
-  width: 1.5px;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.085),
-    rgba(255, 255, 255, 0.21) 50%,
-    rgba(255, 255, 255, 0.085)
-  );
-}
-
-/* Mobile Menu Red Rule & Texture */
-.menu-tex {
-  position: absolute;
-  inset: 0;
-  opacity: 0.4;
-  pointer-events: none;
-  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 45%);
-  mask-image: linear-gradient(180deg, transparent 0%, #000 45%);
-}
-
-.menu-tex video {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  filter: url(#grade);
-}
-
-@keyframes menu-rule-draw {
+/* Radar Sweep & Concentric Guard Rings */
+@keyframes radar-spin {
   from {
-    transform: scaleX(0);
+    transform: rotate(0deg);
   }
   to {
-    transform: scaleX(1);
+    transform: rotate(360deg);
   }
 }
 
-.menu-rule {
-  height: 2px;
-  background: var(--red);
-  transform-origin: left center;
-  animation: menu-rule-draw 0.55s 0.04s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+@keyframes guard-ring-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.98);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.03);
+  }
 }
 
-@keyframes menu-item-rise {
+@keyframes cyber-sweep {
   from {
+    transform: translateX(-160%);
+  }
+  to {
+    transform: translateX(260%);
+  }
+}
+
+@keyframes cyber-rgb-jitter {
+  0% {
+    text-shadow: -1.5px 0 #00e5a0, 1.5px 0 #ff2d2d;
+    transform: translateX(0);
+  }
+  50% {
+    text-shadow: 1.5px 0 #00e5a0, -1.5px 0 #ffffff;
+    transform: translateX(1px);
+  }
+  100% {
+    text-shadow: none;
+    transform: translateX(0);
+  }
+}
+
+@keyframes cyber-ripple-expand {
+  0% {
+    opacity: 0.7;
+    transform: scale(0);
+  }
+  100% {
     opacity: 0;
-    transform: translateY(10px);
+    transform: scale(18);
   }
+}
+
+@keyframes danger-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-4px);
+  }
+  40% {
+    transform: translateX(4px);
+  }
+  60% {
+    transform: translateX(-3px);
+  }
+  80% {
+    transform: translateX(2px);
+  }
+}
+
+@property --border-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes tilt-border-spin {
   to {
-    opacity: 1;
-    transform: translateY(0);
+    --border-angle: 360deg;
   }
 }
 
-.menu-stagger-0 { animation: menu-item-rise 0.35s 0.08s ease both; }
-.menu-stagger-1 { animation: menu-item-rise 0.35s 0.14s ease both; }
-.menu-stagger-2 { animation: menu-item-rise 0.35s 0.20s ease both; }
-.menu-stagger-3 { animation: menu-item-rise 0.35s 0.26s ease both; }
-
-/* One-shot Entrance Line Protection */
-.ln {
-  display: block;
-  overflow: hidden;
-  padding-bottom: 6px;
-  margin-bottom: -6px;
+.animate-radar-sweep {
+  animation: radar-spin 4.2s linear infinite;
 }
 
-.ln > span {
-  display: block;
+.animate-guard-pulse-slow {
+  animation: guard-ring-pulse 3s ease-in-out infinite;
 }
 
+.animate-guard-pulse-fast {
+  animation: guard-ring-pulse 2.2s 0.4s ease-in-out infinite;
+}
+
+.animate-danger-shake {
+  animation: danger-shake 320ms ease-in-out;
+}
+
+/* Reduced Motion Fallback */
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
   *,
   *::before,
   *::after {
-    transition: none !important;
-    animation: none !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
   }
 }
 
-/* Sharp thin scrollbars */
+/* Sleek Dark Scrollbars */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #030303;
+  background: #050507;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.16);
   border-radius: 0;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--red);
+  background: var(--pa-red);
 }

@@ -1,11 +1,15 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
+  Check,
   Download,
   FileSpreadsheet,
   FileText,
   Trash2,
   Upload,
 } from 'lucide-react';
+import { CyberButton } from './CyberButton';
+import { SectionHeader } from './SectionHeader';
+import { RevealSection, TiltCard } from './TiltCard';
 import { SAMPLE_PRESETS, type SamplePreset } from '../engine/samples';
 
 interface UploadSectionProps {
@@ -35,7 +39,15 @@ export function UploadSection({
   onClear,
 }: UploadSectionProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const loadTimerRef = useRef<number | null>(null);
   const [isDragging, setIsDragging] = useState(false);
+  const [loadingPresetId, setLoadingPresetId] = useState<string | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (loadTimerRef.current) window.clearTimeout(loadTimerRef.current);
+    };
+  }, []);
 
   const handleFiles = (files: FileList | null) => {
     const file = files?.[0];
@@ -49,34 +61,38 @@ export function UploadSection({
     reader.readAsText(file);
   };
 
+  const handlePresetClick = (preset: SamplePreset) => {
+    setLoadingPresetId(preset.id);
+    onSelectPreset(preset);
+    if (loadTimerRef.current) window.clearTimeout(loadTimerRef.current);
+    loadTimerRef.current = window.setTimeout(() => {
+      setLoadingPresetId((cur) => (cur === preset.id ? null : cur));
+    }, 260);
+  };
+
   return (
-    <section
-      id="upload-section"
-      className="sharp-panel scroll-mt-20 space-y-5 p-5 sm:p-6"
-    >
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/15 pb-3.5">
-        <div>
-          <span className="font-jb text-[11px] uppercase tracking-[0.2em] text-[#c81b1c]">
-            01 // DATA INPUT &amp; FILE UPLOAD
-          </span>
-          <h2 className="font-sg mt-1 text-xl font-bold text-white">
-            Upload a File or Choose a Sample
-          </h2>
-        </div>
+    <RevealSection id="upload-section" className="glass-panel p-6 sm:p-8">
+      <SectionHeader
+        step="01"
+        label="DATA INPUT & FILE UPLOAD"
+        title="Upload a File or Choose a Sample"
+        description="Drop logs, KYC profiles, or CSV spreadsheets directly into volatile browser memory — nothing is uploaded."
+        action={
+          <CyberButton
+            variant="ghost"
+            size="sm"
+            onClick={onClear}
+            disabled={!hasInput}
+            leftIcon={<Trash2 className="h-3.5 w-3.5" />}
+          >
+            Clear Input
+          </CyberButton>
+        }
+      />
 
-        <button
-          type="button"
-          onClick={onClear}
-          disabled={!hasInput}
-          className="sharp-btn inline-flex min-h-[38px] items-center gap-2 border border-white/20 bg-black px-4 py-2 font-jb text-xs text-[#e6e6e6] hover:border-[#c81b1c] hover:text-[#c81b1c] disabled:cursor-not-allowed disabled:opacity-40"
-        >
-          <Trash2 className="h-3.5 w-3.5" />
-          <span>Clear Input</span>
-        </button>
-      </div>
-
-      <div className="grid gap-6 lg:grid-cols-12">
-        {/* Dedicated Spacious Drag & Drop / File Upload Zone */}
+      {/* Strict 5/7 Equal-Height Split Grid */}
+      <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
+        {/* Drop Zone (5 cols, min-h 280px, centered) */}
         <div
           onDragOver={(e) => {
             e.preventDefault();
@@ -88,10 +104,10 @@ export function UploadSection({
             setIsDragging(false);
             handleFiles(e.dataTransfer.files);
           }}
-          className={`flex flex-col items-center justify-center border border-dashed p-6 text-center transition lg:col-span-5 ${
+          className={`flex min-h-[280px] flex-col items-center justify-center border border-dashed p-6 text-center transition lg:col-span-5 ${
             isDragging
-              ? 'border-[#c81b1c] bg-[#c81b1c]/15'
-              : 'border-white/25 bg-black hover:border-white/50'
+              ? 'border-[#ff2d2d] bg-[#ff2d2d]/12 shadow-[0_0_24px_rgba(255,45,45,0.2)]'
+              : 'border-white/15 bg-black/55 hover:border-white/35'
           }`}
         >
           <input
@@ -106,96 +122,105 @@ export function UploadSection({
             }}
           />
 
-          <div className="mb-3 flex h-12 w-12 items-center justify-center border border-[#c81b1c]/60 bg-[#c81b1c]/15">
-            <Upload className="h-5 w-5 text-[#c81b1c]" />
+          <div className="mb-4 flex h-12 w-12 items-center justify-center border border-[#ff2d2d]/60 bg-[#ff2d2d]/15">
+            <Upload className="h-5 w-5 text-[#ff2d2d]" />
           </div>
 
-          <div className="font-sg text-base font-bold text-white">
+          <h3 className="font-display text-lg font-bold text-white">
             Drop a .txt, .log, .csv, or .json file here
-          </div>
-          <p className="mt-1.5 max-w-xs font-jb text-xs text-[#949494]">
-            Reads locally in browser memory — never sent over the internet. Current:{' '}
-            <span className="text-white">{activeFilename}</span>
+          </h3>
+          <p className="mt-2 max-w-xs font-sans text-sm leading-relaxed text-[#a1a1aa]">
+            Reads locally in browser memory. Current input:{' '}
+            <span className="font-mono text-xs text-white">{activeFilename}</span>
           </p>
 
-          <button
-            type="button"
-            onClick={() => fileInputRef.current?.click()}
-            className="cta-red mt-4 inline-flex min-h-[42px] items-center gap-2 px-5 py-2.5 font-sg text-xs font-medium"
-          >
-            <Upload className="h-3.5 w-3.5" />
-            <span>Browse File from Device</span>
-          </button>
+          <div className="mt-5">
+            <CyberButton
+              variant="primary"
+              size="md"
+              onClick={() => fileInputRef.current?.click()}
+              leftIcon={<Upload className="h-4 w-4" />}
+            >
+              Browse File from Device
+            </CyberButton>
+          </div>
         </div>
 
-        {/* Clean Un-Congested Example Cards */}
-        <div className="lg:col-span-7">
-          <div className="mb-3 font-jb text-xs uppercase tracking-wider text-[#949494]">
-            Or click any sample file to test immediately:
+        {/* Sample Cards Grid (7 cols, equal-height auto-rows, mt-auto pinned actions) */}
+        <div className="flex flex-col lg:col-span-7">
+          <div className="mb-3 font-mono text-xs uppercase tracking-wider text-[#9ca3af]">
+            Or test immediately with built-in sample payloads:
           </div>
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="grid flex-1 auto-rows-fr gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {SAMPLE_PRESETS.map((preset) => {
               const active = selectedPresetId === preset.id;
+              const isLoading = loadingPresetId === preset.id;
               return (
-                <div
+                <TiltCard
                   key={preset.id}
-                  className={`flex flex-col justify-between border p-3.5 transition ${
-                    active
-                      ? 'border-[#c81b1c] bg-[#c81b1c]/12'
-                      : 'border-white/15 bg-black hover:border-white/40'
+                  className={`p-4 ${
+                    active ? 'border-[#ff2d2d]/80 bg-[#ff2d2d]/8' : ''
                   }`}
                 >
-                  <div>
-                    <div className="flex items-center justify-between gap-2 font-jb text-[10px] text-[#949494]">
-                      <span className="inline-flex items-center gap-1 truncate text-[#e6e6e6]">
-                        {preset.format === 'csv' ? (
-                          <FileSpreadsheet className="h-3.5 w-3.5 shrink-0 text-[#c81b1c]" />
-                        ) : (
-                          <FileText className="h-3.5 w-3.5 shrink-0 text-[#c81b1c]" />
-                        )}
-                        <span className="truncate">{preset.filename}</span>
-                      </span>
-                      <span className="border border-white/15 px-1.5 py-0.5 uppercase">
-                        .{preset.format}
-                      </span>
-                    </div>
-
-                    <div className="mt-2 font-sg text-sm font-bold text-white">
-                      {getPresetShortTitle(preset.label)}
-                    </div>
-                    <p className="mt-1 font-jb text-[11px] leading-snug text-[#949494]">
-                      {preset.description}
-                    </p>
+                  <div className="flex items-center justify-between gap-2 font-mono text-[10px] text-[#9ca3af]">
+                    <span className="inline-flex items-center gap-1.5 truncate text-[#e4e4e7]">
+                      {preset.format === 'csv' ? (
+                        <FileSpreadsheet className="h-3.5 w-3.5 shrink-0 text-[#ff2d2d]" />
+                      ) : (
+                        <FileText className="h-3.5 w-3.5 shrink-0 text-[#ff2d2d]" />
+                      )}
+                      <span className="truncate">{preset.filename}</span>
+                    </span>
+                    <span className="border border-white/15 bg-black/70 px-1.5 py-0.5 uppercase">
+                      .{preset.format}
+                    </span>
                   </div>
 
-                  <div className="mt-3 flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => onSelectPreset(preset)}
-                      className={`sharp-btn min-h-[34px] flex-1 px-3 py-1.5 font-sg text-xs font-medium ${
-                        active
-                          ? 'bg-[#c81b1c] text-white'
-                          : 'border border-white/25 bg-[#080808] text-white hover:border-[#c81b1c]'
-                      }`}
+                  <h3 className="mt-2.5 font-display text-base font-bold text-white">
+                    {getPresetShortTitle(preset.label)}
+                  </h3>
+                  <p className="mt-1.5 font-sans text-sm leading-snug text-[#a1a1aa]">
+                    {preset.description}
+                  </p>
+
+                  {/* Micro loading sweep bar */}
+                  <div className="mt-3 h-[2px] w-full overflow-hidden bg-white/5">
+                    {isLoading && (
+                      <div className="h-full w-full animate-pulse bg-[#ff2d2d]" />
+                    )}
+                    {!isLoading && active && (
+                      <div className="h-full w-full bg-[#00e5a0]/75" />
+                    )}
+                  </div>
+
+                  <div className="mt-auto flex items-center gap-2 pt-3">
+                    <CyberButton
+                      variant={active ? 'safe' : 'secondary'}
+                      size="sm"
+                      onClick={() => handlePresetClick(preset)}
+                      leftIcon={active ? <Check className="h-3.5 w-3.5" /> : undefined}
+                      className="flex-1"
                     >
                       {active ? 'Loaded' : 'Load Sample'}
-                    </button>
-                    <button
-                      type="button"
+                    </CyberButton>
+
+                    <CyberButton
+                      variant="ghost"
+                      size="sm"
                       onClick={() => onDownloadSample(preset)}
-                      className="sharp-btn flex h-[34px] w-[34px] items-center justify-center border border-white/20 bg-[#080808] text-[#949494] hover:border-white/55 hover:text-white"
                       title={`Save ${preset.filename}`}
                       aria-label={`Save ${preset.filename}`}
+                      className="!px-2.5"
                     >
                       <Download className="h-3.5 w-3.5" />
-                    </button>
+                    </CyberButton>
                   </div>
-                </div>
+                </TiltCard>
               );
             })}
           </div>
         </div>
       </div>
-    </section>
+    </RevealSection>
   );
 }

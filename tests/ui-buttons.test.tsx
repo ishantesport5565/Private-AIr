@@ -25,6 +25,24 @@ describe('PrivateAir UI Buttons & Real File Upload Verification', () => {
       }),
     });
 
+    class MockIntersectionObserver {
+      observe = vi.fn();
+      unobserve = vi.fn();
+      disconnect = vi.fn();
+      takeRecords = vi.fn(() => []);
+      root = null;
+      rootMargin = '';
+      thresholds = [];
+    }
+    Object.defineProperty(window, 'IntersectionObserver', {
+      writable: true,
+      value: MockIntersectionObserver,
+    });
+    Object.defineProperty(globalThis, 'IntersectionObserver', {
+      writable: true,
+      value: MockIntersectionObserver,
+    });
+
     Element.prototype.scrollIntoView = vi.fn();
 
     Object.defineProperty(navigator, 'clipboard', {
@@ -52,32 +70,45 @@ describe('PrivateAir UI Buttons & Real File Upload Verification', () => {
     createdDownloads.length = 0;
   });
 
-  it('verifies Intro CTA, Guide modal, Prompt Log modal, and Zero-Network popover', () => {
+  it('verifies Boot Intro Skip, Hero CTAs, Guide modal, Prompt Log modal, and Zero-Network popover', async () => {
+    window.sessionStorage.clear();
     render(<App />);
 
-    // 1. Intro CTA buttons exist and work
+    // 0. Boot Intro appears on first load and Skip dismisses it cleanly
+    expect(
+      screen.getByRole('region', { name: /PrivateAir secure boot sequence/i }),
+    ).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Skip intro animation/i }));
+
+    // 1. Hero CTA buttons exist and work
     const startBtn = screen.getByRole('button', { name: /Upload File or Paste Text/i });
     fireEvent.click(startBtn);
     expect(Element.prototype.scrollIntoView).toHaveBeenCalled();
 
     const guideBtn = screen.getByRole('button', { name: /30-Second Guide/i });
     fireEvent.click(guideBtn);
-    expect(screen.getByRole('dialog', { name: /How to Use PrivateAir/i })).toBeTruthy();
+    expect(
+      await screen.findByRole('dialog', { name: /How to Use PrivateAir/i }),
+    ).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Close instructions/i }));
     expect(screen.queryByRole('dialog', { name: /How to Use PrivateAir/i })).toBeNull();
 
     // 2. Zero-Network header proof popover
-    fireEvent.click(screen.getByRole('button', { name: /0B Sent/i }));
+    fireEvent.click(
+      screen.getByRole('button', { name: /Inspect runtime zero-network guard telemetry/i }),
+    );
     expect(screen.getByText(/ZERO-EGRESS GUARD/i)).toBeTruthy();
 
     // 3. Build Prompt Log modal
     fireEvent.click(screen.getByRole('button', { name: /Build Prompt Log/i }));
-    expect(screen.getByRole('dialog', { name: /Prompt Log/i })).toBeTruthy();
+    expect(await screen.findByRole('dialog', { name: /Prompt Log/i })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Close Prompt Log/i }));
 
-    // 4. Open Live Dashboard CTA button & ValidatorGrid Load Subsystem Sample button
+    // 4. Open Live Dashboard CTA button & Validators Load Subsystem Sample button
     fireEvent.click(screen.getByRole('button', { name: /Open Live Dashboard/i }));
-    const subsystemBtns = screen.getAllByRole('button', { name: /Load Subsystem Sample/i });
+    const subsystemBtns = await screen.findAllByRole('button', {
+      name: /Load Subsystem Sample/i,
+    });
     expect(subsystemBtns.length).toBe(3);
     fireEvent.click(subsystemBtns[1]); // Verhoeff Aadhaar & PAN
     expect(screen.getAllByText('candidate-kyc-profile.txt').length).toBeGreaterThan(0);
@@ -86,9 +117,13 @@ describe('PrivateAir UI Buttons & Real File Upload Verification', () => {
   it('uploads real text and CSV sample files and verifies masking modes, exports, and Clear', async () => {
     render(<App />);
 
+    // Intro should NOT replay once sessionStorage key is set
+    expect(
+      screen.queryByRole('region', { name: /PrivateAir secure boot sequence/i }),
+    ).toBeNull();
+
     const fileInput = screen.getByLabelText(/Upload text or CSV file/i) as HTMLInputElement;
 
-    // Upload a CSV file shaped like public user records
     const csvSample = [
       'id,name,email,phone,ip',
       '1,"Leanne Graham",Sincere@april.biz,+1-770-736-8031,192.168.10.24',
@@ -103,7 +138,7 @@ describe('PrivateAir UI Buttons & Real File Upload Verification', () => {
     });
 
     // Switch to Fake Labels (pseudonymize) -> USER_01 / USER_02 & PseudonymTable renders
-    fireEvent.click(screen.getByRole('button', { name: /Fake Labels/i }));
+    fireEvent.click(screen.getByRole('radio', { name: /Fake Labels/i }));
     expect(screen.getByText(/Local Deterministic Pseudonym Map/i)).toBeTruthy();
     const downloadMapBtn = screen.getByRole('button', { name: /Download pseudonym-map\.json/i });
     fireEvent.click(downloadMapBtn);
@@ -116,7 +151,7 @@ describe('PrivateAir UI Buttons & Real File Upload Verification', () => {
     expect(saveSampleBtns.length).toBeGreaterThan(0);
 
     // Switch to Hide Completely + toggle category label checkbox + Copy Safe Text
-    fireEvent.click(screen.getByRole('button', { name: /Hide Completely/i }));
+    fireEvent.click(screen.getByRole('radio', { name: /Hide Completely/i }));
     const labelToggle = screen.getByLabelText(/Include Category Label/i) as HTMLInputElement;
     expect(labelToggle.checked).toBe(true);
     fireEvent.click(labelToggle);
@@ -126,6 +161,7 @@ describe('PrivateAir UI Buttons & Real File Upload Verification', () => {
     fireEvent.click(copyBtns[0]);
     await waitFor(() => {
       expect(clipboardText).toContain('[REDACTED_EMAIL]');
+      expect(screen.getByText(/COPIED SAFE OUTPUT TO CLIPBOARD/i)).toBeTruthy();
     });
 
     // Save .csv & Export Audit JSON
@@ -180,12 +216,13 @@ describe('PrivateAir UI Buttons & Real File Upload Verification', () => {
       expect(clipboardText).toBe('hello world [REDACTED]');
     });
 
-    // Trigger Guard Probe in AirlockLabSection
+    // Trigger Guard Probe in GuardSection -> BLOCKED ✓ feedback & incremented telemetry
     fireEvent.click(screen.getByRole('button', { name: /Trigger Guard Probe/i }));
     await waitFor(() => {
       expect(
         screen.getByText(/PrivateAir Zero-Network Policy blocked fetch/i),
       ).toBeTruthy();
+      expect(screen.getAllByText(/BLOCKED ✓/i).length).toBeGreaterThan(0);
     });
 
     // Mobile burger menu button opens & closes cleanly
@@ -229,7 +266,7 @@ describe('PrivateAir UI Buttons & Real File Upload Verification', () => {
       expect(screen.getAllByText('internet-users-sample.json').length).toBeGreaterThan(0);
     });
 
-    fireEvent.click(screen.getByRole('button', { name: /Hide Completely/i }));
+    fireEvent.click(screen.getByRole('radio', { name: /Hide Completely/i }));
     fireEvent.click(screen.getAllByRole('button', { name: /Copy Safe Text/i })[0]);
 
     await waitFor(() => {

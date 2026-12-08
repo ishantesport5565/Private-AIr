@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { FileText, X } from 'lucide-react';
+import { CyberButton } from './CyberButton';
 import promptLogContent from '../../PROMPT_LOG.md?raw';
 
 interface PromptLogModalProps {
@@ -28,28 +29,29 @@ export function PromptLogModal({ open, onClose }: PromptLogModalProps) {
       aria-label="Prompt Log"
     >
       <div
-        className="sharp-panel flex max-h-[85vh] w-full max-w-3xl flex-col overflow-hidden bg-[#070707] shadow-2xl shadow-black"
+        className="glass-panel flex max-h-[85vh] w-full max-w-3xl flex-col overflow-hidden bg-[#08080a] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-white/15 px-6 py-4">
+        <div className="flex items-center justify-between border-b border-white/10 px-6 py-4">
           <div className="flex items-center gap-2.5">
-            <FileText className="h-4 w-4 text-[#c81b1c]" />
-            <h2 className="font-jb text-sm font-bold text-white">
+            <FileText className="h-4 w-4 text-[#ff2d2d]" />
+            <h2 className="font-mono text-sm font-bold text-white">
               PROMPT_LOG.md — Build &amp; Architecture Record
             </h2>
           </div>
-          <button
-            type="button"
+          <CyberButton
+            variant="ghost"
+            size="sm"
             onClick={onClose}
-            className="sharp-btn border border-white/20 bg-black p-2 text-[#949494] hover:border-[#c81b1c] hover:text-white"
             aria-label="Close Prompt Log"
+            className="!px-2.5"
           >
             <X className="h-4 w-4" />
-          </button>
+          </CyberButton>
         </div>
 
-        <div className="overflow-auto bg-black p-6">
-          <pre className="whitespace-pre-wrap font-jb text-xs leading-relaxed text-[#e6e6e6]">
+        <div className="overflow-auto bg-black/85 p-6">
+          <pre className="whitespace-pre-wrap font-mono text-xs leading-relaxed text-[#e4e4e7]">
             {promptLogContent}
           </pre>
         </div>

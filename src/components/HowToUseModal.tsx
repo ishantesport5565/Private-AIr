@@ -11,6 +11,7 @@ import {
   Sliders,
   X,
 } from 'lucide-react';
+import { CyberButton } from './CyberButton';
 
 interface HowToUseModalProps {
   open: boolean;
@@ -43,40 +44,41 @@ export function HowToUseModal({
       aria-label="How to Use PrivateAir"
     >
       <div
-        className="sharp-panel flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden bg-[#070707] shadow-2xl shadow-black"
+        className="glass-panel flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden bg-[#08080a] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Bar */}
-        <div className="flex items-center justify-between border-b border-white/15 px-6 py-4">
+        <div className="flex items-center justify-between border-b border-white/10 px-6 py-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-8 w-8 items-center justify-center border border-[#c81b1c] bg-[#c81b1c]/20">
+            <div className="flex h-8 w-8 items-center justify-center border border-[#ff2d2d] bg-[#ff2d2d]/20">
               <BookOpen className="h-4 w-4 text-white" />
             </div>
             <div>
-              <h2 className="font-sg text-base font-bold text-white">
+              <h2 className="font-display text-lg font-bold text-white">
                 How to Use PrivateAir (30-Second Guide)
               </h2>
-              <p className="font-jb text-xs text-[#949494]">
+              <p className="font-sans text-xs text-[#9ca3af]">
                 No setup required — paste, hide, and copy safely.
               </p>
             </div>
           </div>
-          <button
-            type="button"
+          <CyberButton
+            variant="ghost"
+            size="sm"
             onClick={onClose}
-            className="sharp-btn border border-white/20 bg-black p-2 text-[#949494] hover:border-[#c81b1c] hover:text-white"
             aria-label="Close instructions"
+            className="!px-2.5"
           >
             <X className="h-4 w-4" />
-          </button>
+          </CyberButton>
         </div>
 
         {/* Scrollable Content */}
         <div className="space-y-6 overflow-auto p-6">
-          <div className="border border-white/20 bg-black p-4">
+          <div className="border border-white/15 bg-black/80 p-4">
             <div className="flex items-start gap-3">
-              <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#c81b1c]" />
-              <div className="font-jb text-xs leading-relaxed text-[#e6e6e6]">
+              <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#ff2d2d]" />
+              <div className="font-sans text-sm leading-relaxed text-[#e4e4e7]">
                 <strong className="text-white">What does this tool do?</strong>{' '}
                 Before pasting messages, logs, or spreadsheets into external AI tools,
                 PrivateAir hides private details (credit cards, phone numbers, emails,
@@ -89,48 +91,48 @@ export function HowToUseModal({
           </div>
 
           <div className="grid gap-4 md:grid-cols-3">
-            <div className="border border-white/15 bg-black p-4">
+            <div className="border border-white/10 bg-black/80 p-4">
               <div className="mb-2 flex items-center gap-2">
-                <span className="flex h-6 w-6 items-center justify-center bg-[#c81b1c] font-jb text-xs font-bold text-white">
+                <span className="flex h-6 w-6 items-center justify-center bg-[#ff2d2d] font-mono text-xs font-bold text-white">
                   1
                 </span>
-                <h3 className="font-sg text-sm font-bold text-white">
+                <h3 className="font-display text-base font-bold text-white">
                   Add Your Text or File
                 </h3>
               </div>
-              <p className="font-jb text-xs leading-relaxed text-[#949494]">
-                Paste any text into the left box, pick an option under{' '}
-                <strong className="text-white">Examples</strong>, or click{' '}
-                <strong className="text-white">Upload</strong> for a{' '}
-                <code>.txt</code> / <code>.csv</code> file.
+              <p className="font-sans text-sm leading-relaxed text-[#9ca3af]">
+                Paste any text into the editor, pick an option under{' '}
+                <strong className="text-white">Upload &amp; Samples</strong>, or upload a{' '}
+                <code className="font-mono text-xs">.txt</code> /{' '}
+                <code className="font-mono text-xs">.csv</code> file.
               </p>
             </div>
 
-            <div className="border border-white/15 bg-black p-4">
+            <div className="border border-white/10 bg-black/80 p-4">
               <div className="mb-2 flex items-center gap-2">
-                <span className="flex h-6 w-6 items-center justify-center bg-white font-jb text-xs font-bold text-black">
+                <span className="flex h-6 w-6 items-center justify-center bg-white font-mono text-xs font-bold text-black">
                   2
                 </span>
-                <h3 className="font-sg text-sm font-bold text-white">
+                <h3 className="font-display text-base font-bold text-white">
                   Choose How to Hide It
                 </h3>
               </div>
-              <p className="font-jb text-xs leading-relaxed text-[#949494]">
+              <p className="font-sans text-sm leading-relaxed text-[#9ca3af]">
                 Select one of the 3 hiding styles, or click any category tag above
                 the editor to turn hiding on or off for that field.
               </p>
             </div>
 
-            <div className="border border-white/15 bg-black p-4">
+            <div className="border border-white/10 bg-black/80 p-4">
               <div className="mb-2 flex items-center gap-2">
-                <span className="flex h-6 w-6 items-center justify-center bg-emerald-500 font-jb text-xs font-bold text-black">
+                <span className="flex h-6 w-6 items-center justify-center bg-[#00e5a0] font-mono text-xs font-bold text-black">
                   3
                 </span>
-                <h3 className="font-sg text-sm font-bold text-white">
+                <h3 className="font-display text-base font-bold text-white">
                   Copy or Save Safely
                 </h3>
               </div>
-              <p className="font-jb text-xs leading-relaxed text-[#949494]">
+              <p className="font-sans text-sm leading-relaxed text-[#9ca3af]">
                 Review the output on the right, then click{' '}
                 <strong className="text-white">Copy Safe Text</strong> or{' '}
                 <strong className="text-white">Save .txt / .csv</strong>.
@@ -139,37 +141,43 @@ export function HowToUseModal({
           </div>
 
           <div>
-            <h3 className="mb-3 flex items-center gap-2 font-sg text-sm font-bold text-white">
-              <Sliders className="h-4 w-4 text-[#c81b1c]" />
+            <h3 className="mb-3 flex items-center gap-2 font-display text-base font-bold text-white">
+              <Sliders className="h-4 w-4 text-[#ff2d2d]" />
               Which hiding style should I pick?
             </h3>
             <div className="grid gap-3 sm:grid-cols-3">
-              <div className="border border-white/15 bg-black p-3.5 text-xs">
-                <div className="font-sg font-bold text-white">Hide Completely</div>
-                <code className="mt-1 inline-block border border-[#c81b1c] bg-[#c81b1c]/20 px-1.5 py-0.5 font-jb text-[11px] text-white">
+              <div className="border border-white/10 bg-black/80 p-4">
+                <div className="font-display text-sm font-bold text-white">
+                  Hide Completely
+                </div>
+                <code className="mt-1.5 inline-block border border-[#ff2d2d] bg-[#ff2d2d]/20 px-1.5 py-0.5 font-mono text-[11px] text-white">
                   [REDACTED_CARD]
                 </code>
-                <p className="mt-2 font-jb leading-relaxed text-[#949494]">
+                <p className="mt-2 font-sans text-xs leading-relaxed text-[#9ca3af]">
                   Best for maximum privacy with zero trailing digits or hints left behind.
                 </p>
               </div>
 
-              <div className="border border-white/15 bg-black p-3.5 text-xs">
-                <div className="font-sg font-bold text-white">Keep Last 4</div>
-                <code className="mt-1 inline-block border border-emerald-500/40 bg-emerald-500/15 px-1.5 py-0.5 font-jb text-[11px] text-emerald-400">
+              <div className="border border-white/10 bg-black/80 p-4">
+                <div className="font-display text-sm font-bold text-white">
+                  Keep Last 4
+                </div>
+                <code className="mt-1.5 inline-block border border-[#00e5a0]/45 bg-[#00e5a0]/15 px-1.5 py-0.5 font-mono text-[11px] text-[#00e5a0]">
                   XXXX-XXXX-XXXX-3454
                 </code>
-                <p className="mt-2 font-jb leading-relaxed text-[#949494]">
+                <p className="mt-2 font-sans text-xs leading-relaxed text-[#9ca3af]">
                   Best for support tickets or receipts where last digits aid triage.
                 </p>
               </div>
 
-              <div className="border border-white/15 bg-black p-3.5 text-xs">
-                <div className="font-sg font-bold text-white">Fake Labels</div>
-                <code className="mt-1 inline-block border border-amber-500/40 bg-amber-500/15 px-1.5 py-0.5 font-jb text-[11px] text-amber-400">
+              <div className="border border-white/10 bg-black/80 p-4">
+                <div className="font-display text-sm font-bold text-white">
+                  Fake Labels
+                </div>
+                <code className="mt-1.5 inline-block border border-amber-500/45 bg-amber-500/15 px-1.5 py-0.5 font-mono text-[11px] text-amber-400">
                   USER_01 · CARD_01
                 </code>
-                <p className="mt-2 font-jb leading-relaxed text-[#949494]">
+                <p className="mt-2 font-sans text-xs leading-relaxed text-[#9ca3af]">
                   Best for AI prompts: recurring entities keep matching labels safely.
                 </p>
               </div>
@@ -177,28 +185,28 @@ export function HowToUseModal({
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2">
-            <div className="flex items-start gap-2.5 border border-white/15 bg-black p-3.5 text-xs">
-              <HelpCircle className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+            <div className="flex items-start gap-2.5 border border-white/10 bg-black/80 p-4">
+              <HelpCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#00e5a0]" />
               <div>
-                <div className="font-sg font-bold text-white">
+                <div className="font-display text-sm font-bold text-white">
                   Why weren&apos;t order IDs hidden?
                 </div>
-                <p className="mt-1 font-jb leading-relaxed text-[#949494]">
+                <p className="mt-1 font-sans text-xs leading-relaxed text-[#9ca3af]">
                   PrivateAir runs Luhn &amp; Verhoeff math checks to distinguish real cards
                   and Aadhaar numbers from normal order or tracking references.
                 </p>
               </div>
             </div>
 
-            <div className="flex items-start gap-2.5 border border-white/15 bg-black p-3.5 text-xs">
-              <FileSpreadsheet className="mt-0.5 h-4 w-4 shrink-0 text-[#c81b1c]" />
+            <div className="flex items-start gap-2.5 border border-white/10 bg-black/80 p-4">
+              <FileSpreadsheet className="mt-0.5 h-4 w-4 shrink-0 text-[#ff2d2d]" />
               <div>
-                <div className="font-sg font-bold text-white">
+                <div className="font-display text-sm font-bold text-white">
                   Working with CSV spreadsheets?
                 </div>
-                <p className="mt-1 font-jb leading-relaxed text-[#949494]">
+                <p className="mt-1 font-sans text-xs leading-relaxed text-[#9ca3af]">
                   Load <strong className="text-white">Customer Data</strong> or upload a{' '}
-                  <code>.csv</code> file and switch to{' '}
+                  <code className="font-mono">.csv</code> file and switch to{' '}
                   <strong className="text-white">CSV Table</strong> to inspect cells.
                 </p>
               </div>
@@ -207,28 +215,28 @@ export function HowToUseModal({
         </div>
 
         {/* Footer CTA */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/15 bg-black px-6 py-4">
-          <span className="flex items-center gap-1.5 font-jb text-xs text-emerald-400">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 bg-black/85 px-6 py-4">
+          <span className="flex items-center gap-1.5 font-mono text-xs text-[#00e5a0]">
             <Lock className="h-3.5 w-3.5" />
             100% offline in your browser — 0 bytes sent externally
           </span>
           <div className="flex items-center gap-3">
-            <span className="hidden items-center gap-1 font-jb text-xs text-[#949494] sm:inline-flex">
+            <span className="hidden items-center gap-1 font-mono text-xs text-[#9ca3af] sm:inline-flex">
               <MousePointerClick className="h-3.5 w-3.5" />
               Hover any highlight to inspect checks
             </span>
-            <button
-              type="button"
+            <CyberButton
+              variant="primary"
+              size="sm"
               onClick={() => {
                 onClose();
                 onStartUsing();
               }}
-              className="cta-red inline-flex items-center gap-2 px-5 py-2 font-sg text-xs font-medium"
+              leftIcon={<CheckCircle2 className="h-3.5 w-3.5" />}
+              rightIcon={<ArrowRight className="h-3.5 w-3.5" />}
             >
-              <CheckCircle2 className="h-3.5 w-3.5" />
-              <span>Start Using Tool</span>
-              <ArrowRight className="h-3.5 w-3.5" />
-            </button>
+              Start Using Tool
+            </CyberButton>
           </div>
         </div>
       </div>
