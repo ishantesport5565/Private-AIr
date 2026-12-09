@@ -138,7 +138,13 @@ export function ControlsSection({
                   type="button"
                   role="radio"
                   aria-checked={active}
-                  data-guide={opt.id === 'full' ? 'mode-full' : undefined}
+                  data-guide={
+                    opt.id === 'full'
+                      ? 'mode-full'
+                      : opt.id === 'pseudonymize'
+                        ? 'mode-pseudonymize'
+                        : undefined
+                  }
                   onClick={() => onModeChange(opt.id)}
                   className={`relative flex min-h-[76px] flex-col items-start justify-center border px-4 py-3 text-left transition-all ${
                     active

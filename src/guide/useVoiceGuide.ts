@@ -59,7 +59,17 @@ export function useVoiceGuide({
   const [cursorPos, setCursorPos] = useState({ x: 180, y: 180 });
   const [cursorClicking, setCursorClicking] = useState(false);
   const [highlightSelector, setHighlightSelector] = useState('');
-  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
+
+  const voicesRef = useRef<SpeechSynthesisVoice[]>([]);
+  const getSnapshotRef = useRef(getSnapshot);
+  const restoreSnapshotRef = useRef(restoreSnapshot);
+  const setDemoInputTextRef = useRef(setDemoInputText);
+
+  useEffect(() => {
+    getSnapshotRef.current = getSnapshot;
+    restoreSnapshotRef.current = restoreSnapshot;
+    setDemoInputTextRef.current = setDemoInputText;
+  }, [getSnapshot, restoreSnapshot, setDemoInputText]);
 
   const snapshotRef = useRef<GuideUiSnapshot | null>(null);
   const runTokenRef = useRef(0);
@@ -71,7 +81,7 @@ export function useVoiceGuide({
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
     const sync = () => {
       try {
-        setVoices(window.speechSynthesis.getVoices() ?? []);
+        voicesRef.current = window.speechSynthesis.getVoices() ?? [];
       } catch {
         // ignore
       }
@@ -125,21 +135,21 @@ export function useVoiceGuide({
     setHighlightSelector('');
     setActiveSentence('');
     if (snapshotRef.current) {
-      restoreSnapshot(snapshotRef.current);
+      restoreSnapshotRef.current(snapshotRef.current);
       snapshotRef.current = null;
     }
-  }, [cancelSpeech, restoreSnapshot, wakePausedWaiters]);
+  }, [cancelSpeech, wakePausedWaiters]);
 
   const startGuide = useCallback(() => {
     if (!snapshotRef.current) {
-      snapshotRef.current = getSnapshot();
+      snapshotRef.current = getSnapshotRef.current();
     }
     pausedRef.current = false;
     wakePausedWaiters();
     setStepIndex(0);
     setIsOpen(true);
     setStatus('playing');
-  }, [getSnapshot, wakePausedWaiters]);
+  }, [wakePausedWaiters]);
 
   const pauseGuide = useCallback(
     (byUserClick = false) => {
@@ -157,6 +167,9 @@ export function useVoiceGuide({
   }, [wakePausedWaiters]);
 
   const restartGuide = useCallback(() => {
+    if (!snapshotRef.current) {
+      snapshotRef.current = getSnapshotRef.current();
+    }
     runTokenRef.current += 1;
     pausedRef.current = false;
     wakePausedWaiters();
@@ -193,7 +206,6 @@ export function useVoiceGuide({
       if (status !== 'playing') return;
       const target = e.target as HTMLElement | null;
       if (target?.closest('[data-voice-guide-ui="true"]')) return;
-      // Only pause on real user clicks (isTrusted), never GhostCursor synthetic .click()
       if (e.isTrusted) {
         pauseGuide(true);
       }
@@ -208,6 +220,7 @@ export function useVoiceGuide({
   }, [isOpen, status, closeGuide, pauseGuide]);
 
   // Master synchronized Step Runner: Voice + DemoActions in lockstep
+  // IMPORTANT: Dependencies exclude callback props & voices so typing in App never restarts the step!
   useEffect(() => {
     if (!isOpen || status !== 'playing') return;
 
@@ -228,7 +241,7 @@ export function useVoiceGuide({
         'speechSynthesis' in window &&
         typeof SpeechSynthesisUtterance !== 'undefined';
 
-      const voice = pickBestVoiceForLang(voices, lang);
+      const voice = pickBestVoiceForLang(voicesRef.current, lang);
 
       for (let i = 0; i < sentences.length; i += 1) {
         if (isCancelled()) return;
@@ -249,31 +262,23 @@ export function useVoiceGuide({
               utterance.lang = getSpeechLangCode(lang);
               if (voice) utterance.voice = voice;
 
-              // Warm human variation (0.95-1.05 baseline scaled by user speed)
-              const variation = i === 0 ? 1.0 : 0.98;
+              const variation = i === 0 ? 1.03 : 1.0;
               utterance.rate = Number((variation * speed).toFixed(2));
-              utterance.pitch = i === 0 ? 1.03 : 1.0;
+              utterance.pitch = i === 0 ? 1.04 : 1.01;
               utterance.volume = 1.0;
 
               let finished = false;
+              let watchdog = 0;
               const done = () => {
                 if (finished) return;
                 finished = true;
+                if (watchdog) window.clearTimeout(watchdog);
                 resolve();
               };
 
+              watchdog = window.setTimeout(done, 16000);
               utterance.onend = done;
               utterance.onerror = done;
-              // Generous safety fallback so headless/silent browsers still advance
-              const watchdog = window.setTimeout(done, 14000);
-              utterance.onend = () => {
-                window.clearTimeout(watchdog);
-                done();
-              };
-              utterance.onerror = () => {
-                window.clearTimeout(watchdog);
-                done();
-              };
 
               window.speechSynthesis.speak(utterance);
             } catch {
@@ -281,15 +286,13 @@ export function useVoiceGuide({
             }
           });
         } else {
-          // Visual reading time when muted or headless
           await new Promise<void>((r) =>
             window.setTimeout(r, Math.max(1100, sentence.length * 42) / speed),
           );
         }
 
-        // 350ms natural breath pause between sentences
         if (i < sentences.length - 1 && !isCancelled()) {
-          await new Promise<void>((r) => window.setTimeout(r, 380 / speed));
+          await new Promise<void>((r) => window.setTimeout(r, 340 / speed));
         }
       }
     };
@@ -302,7 +305,7 @@ export function useVoiceGuide({
           window.setTimeout(() => setCursorClicking(false), 380);
         },
         onHighlight: (sel) => setHighlightSelector(sel),
-        onSetInputText: setDemoInputText,
+        onSetInputText: (txt) => setDemoInputTextRef.current(txt),
         isPaused: () => pausedRef.current,
         isCancelled,
         waitWhilePaused,
@@ -314,8 +317,7 @@ export function useVoiceGuide({
         await waitWhilePaused();
         if (isCancelled()) return;
       }
-      // ~800ms natural pause between steps
-      await new Promise<void>((r) => window.setTimeout(r, 800 / speed));
+      await new Promise<void>((r) => window.setTimeout(r, 750 / speed));
       if (isCancelled()) return;
 
       if (stepIndex < GUIDE_SCRIPT.length - 1) {
@@ -329,28 +331,17 @@ export function useVoiceGuide({
           // ignore
         }
         if (snapshotRef.current) {
-          restoreSnapshot(snapshotRef.current);
+          restoreSnapshotRef.current(snapshotRef.current);
           snapshotRef.current = null;
         }
       }
     });
 
     return () => {
+      runTokenRef.current += 1;
       cancelSpeech();
     };
-  }, [
-    isOpen,
-    status,
-    stepIndex,
-    lang,
-    speed,
-    muted,
-    voices,
-    cancelSpeech,
-    waitWhilePaused,
-    setDemoInputText,
-    restoreSnapshot,
-  ]);
+  }, [isOpen, status, stepIndex, lang, speed, muted, cancelSpeech, waitWhilePaused]);
 
   return {
     isOpen,

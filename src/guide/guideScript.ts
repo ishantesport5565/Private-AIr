@@ -20,7 +20,7 @@ export interface GuideStep {
 }
 
 export const DEMO_SAMPLE_TEXT =
-  'Mera naam Rahul hai, phone 98765 43210, email rahul@example.com, API key sk-demo-123';
+  'Hi team, verify Rahul Verma (rahul.verma@example.com, +91 98765 43210). PAN: ABCDE1234F, UPI: rahul@okicici, API key: sk_test_demo9876543210abcd. Keep Order #9988-7766 safe.';
 
 /**
  * Editable 7-step AI Voice Guide script.
@@ -117,7 +117,7 @@ export const GUIDE_SCRIPT: GuideStep[] = [
         type: 'type',
         target: '[data-guide="input-box"]',
         text: DEMO_SAMPLE_TEXT,
-        speedMs: 28,
+        speedMs: 18,
       },
     ],
   },
@@ -182,30 +182,30 @@ export const GUIDE_SCRIPT: GuideStep[] = [
   },
   {
     id: 'sanitize',
-    target: '[data-guide="mode-full"]',
+    target: '[data-guide="mode-pseudonymize"]',
     tooltip: {
-      hinglish: 'Ek click mein sensitive cheezein hide karein',
-      en: 'Hide sensitive details in one click',
-      hi: 'एक क्लिक में संवेदनशील जानकारी छुपाएं',
+      hinglish: 'Ek click mein Fake Labels (USER_01, PAN_01) lagayein',
+      en: 'Click Fake Labels to replace secrets cleanly',
+      hi: 'एक क्लिक में नकली लेबल (USER_01, PAN_01) लगाएं',
     },
     speech: {
       hinglish: [
         'Bas ek click, aur sensitive cheezein hide ho jaati hain.',
-        'Chaho toh Fake Labels ya Keep Last 4 bhi chun sakte ho.',
+        'Dekho, Fake Labels par click karte hi PAN_01 aur EMAIL_01 ban gaya.',
       ],
       en: [
         'Just one click, and every sensitive detail is hidden cleanly.',
-        'You can also pick Last 4 or Fake Labels anytime.',
+        'Watch how Fake Labels turns them into safe tags like PAN_01 and EMAIL_01.',
       ],
       hi: [
         'बस एक क्लिक, और सारी संवेदनशील जानकारी तुरंत छुप जाती है।',
-        'आप चाहें तो Last 4 या Fake Labels भी चुन सकते हैं।',
+        'देखिए, Fake Labels दबाते ही PAN_01 और EMAIL_01 बन गया।',
       ],
     },
     actions: [
       { type: 'scrollTo', target: '[data-guide="sanitize-controls"]' },
-      { type: 'moveCursorTo', target: '[data-guide="mode-full"]' },
-      { type: 'click', target: '[data-guide="mode-full"]' },
+      { type: 'moveCursorTo', target: '[data-guide="mode-pseudonymize"]' },
+      { type: 'click', target: '[data-guide="mode-pseudonymize"]' },
       { type: 'highlight', target: '[data-guide="sanitize-controls"]' },
       { type: 'wait', ms: 400 },
     ],
