@@ -105,6 +105,12 @@ describe('Private-Air UI Buttons & Real File Upload Verification', () => {
     fireEvent.click(screen.getByRole('button', { name: /Mute Music/i }));
     fireEvent.click(screen.getByRole('button', { name: /^Pause$/i }));
 
+    // Switch to Hindi narration and verify localized copy & controls
+    fireEvent.click(screen.getByRole('button', { name: /^हिंदी$/i }));
+    expect(await screen.findByText(/असली आईडी छुपाए/i)).toBeTruthy();
+    expect(screen.getByRole('button', { name: /गाइड चलाएं/i })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /^English$/i }));
+
     fireEvent.click(screen.getByRole('button', { name: /Close instructions/i }));
     expect(screen.queryByRole('dialog', { name: /How to Use Private-Air/i })).toBeNull();
 
