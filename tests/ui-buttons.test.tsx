@@ -361,4 +361,35 @@ describe('Private-Air UI Buttons & Real File Upload Verification', () => {
     });
     expect(screen.queryByRole('alert')).toBeNull();
   });
+
+  it('starts the AI Voice Guide tour, switches Hinglish/English/Hindi, steps through, and restores UI on close', async () => {
+    window.localStorage.clear();
+    render(<App />);
+
+    const guideBtn = screen.getByRole('button', { name: /Start AI Voice Guide/i });
+    fireEvent.click(guideBtn);
+
+    expect(screen.getByRole('region', { name: /AI Voice Guide controls/i })).toBeTruthy();
+    expect(screen.getByText(/Step 1 of 7/i)).toBeTruthy();
+    expect(screen.getByText(/Namaste! Main aapko 1 minute mein dikhata hoon/i)).toBeTruthy();
+
+    // Switch language to English and verify caption updates
+    fireEvent.click(screen.getByRole('button', { name: /^English$/i }));
+    expect(await screen.findByText(/Hi there! Let me show you in one minute/i)).toBeTruthy();
+
+    // Switch language to Hindi and verify caption updates
+    fireEvent.click(screen.getByRole('button', { name: /^हिन्दी$/i }));
+    expect(await screen.findByText(/नमस्ते! मैं आपको एक मिनट में दिखाता हूँ/i)).toBeTruthy();
+
+    // Switch back to Hinglish, change speed, jump to next step
+    fireEvent.click(screen.getByRole('button', { name: /^Hinglish$/i }));
+    fireEvent.click(screen.getByRole('button', { name: '1.25x' }));
+    fireEvent.click(screen.getByRole('button', { name: /Next step/i }));
+    expect(await screen.findByText(/Step 2 of 7/i)).toBeTruthy();
+
+    // Close guide and confirm UI returns cleanly
+    fireEvent.click(screen.getByRole('button', { name: /Close AI Voice Guide/i }));
+    expect(screen.queryByRole('region', { name: /AI Voice Guide controls/i })).toBeNull();
+    expect(screen.getByRole('button', { name: /Start AI Voice Guide/i })).toBeTruthy();
+  });
 });

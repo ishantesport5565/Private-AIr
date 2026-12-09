@@ -733,13 +733,17 @@ export function DashboardSection({
           {viewMode === 'diff' && (
             <div className="grid min-w-0 divide-y divide-white/10 overflow-hidden lg:grid-cols-2 lg:divide-x lg:divide-y-0">
               {/* Left Pane: Input */}
-              <div className="flex h-[420px] max-h-[420px] min-w-0 flex-col overflow-hidden bg-[#040406]">
+              <div
+                data-guide="input-pane"
+                className="flex h-[420px] max-h-[420px] min-w-0 flex-col overflow-hidden bg-[#040406]"
+              >
                 <div className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-[#0b0b0f] px-4 py-2.5 font-mono text-[11px] uppercase tracking-wider text-[#9ca3af]">
                   <div className="flex items-center gap-2.5">
                     <span>Your Input</span>
                     <div className="inline-flex border border-white/15 bg-black p-0.5 text-[10px] normal-case">
                       <button
                         type="button"
+                        data-guide="edit-tab"
                         onClick={() => setLeftTab('edit')}
                         className={`flex items-center gap-1 px-2.5 py-0.5 font-medium transition ${
                           leftTab === 'edit'
@@ -752,6 +756,7 @@ export function DashboardSection({
                       </button>
                       <button
                         type="button"
+                        data-guide="highlight-tab"
                         onClick={() => setLeftTab('inspect')}
                         className={`flex items-center gap-1 px-2.5 py-0.5 font-medium transition ${
                           leftTab === 'inspect'
@@ -810,6 +815,7 @@ export function DashboardSection({
                     <textarea
                       ref={textareaRef}
                       id="raw-input-textarea"
+                      data-guide="input-box"
                       value={rawText}
                       onChange={(e) => onRawTextChange(e.target.value)}
                       onScroll={() => handleSyncScroll('left')}
@@ -907,7 +913,10 @@ export function DashboardSection({
               </div>
 
               {/* Right Pane: Sanitized Output */}
-              <div className="flex h-[420px] max-h-[420px] min-w-0 flex-col overflow-hidden bg-[#040406]">
+              <div
+                data-guide="result-panel"
+                className="flex h-[420px] max-h-[420px] min-w-0 flex-col overflow-hidden bg-[#040406]"
+              >
                 <div className="sticky top-0 z-10 flex items-center justify-between border-b border-white/10 bg-[#0b0b0f] px-4 py-2 font-mono text-[11px] uppercase tracking-wider text-white">
                   <span className="flex items-center gap-1.5">
                     <ShieldCheck className="h-3.5 w-3.5 text-[#00e5a0]" />
@@ -916,6 +925,7 @@ export function DashboardSection({
                   <CyberButton
                     variant={copied ? 'safe' : 'primary'}
                     size="sm"
+                    data-guide="copy-btn"
                     disabled={!hasOutput}
                     onClick={onCopyOutput}
                     leftIcon={
@@ -1253,6 +1263,7 @@ export function DashboardSection({
                   <CyberButton
                     variant={copied ? 'safe' : 'primary'}
                     size="sm"
+                    data-guide="copy-btn"
                     disabled={!hasOutput}
                     onClick={onCopyOutput}
                     leftIcon={copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}

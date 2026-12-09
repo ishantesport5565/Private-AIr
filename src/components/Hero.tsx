@@ -78,6 +78,7 @@ export function Hero({
         <div className="lg:col-span-7">
           <motion.div
             {...stagger(0.02)}
+            data-guide="hero-badge"
             className="mb-5 inline-flex items-center gap-2.5 border border-white/15 bg-[#08080a]/85 px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.2em] text-[#e4e4e7]"
           >
             <span className="h-2 w-2 animate-pulse bg-[#ff2d2d]" aria-hidden="true" />

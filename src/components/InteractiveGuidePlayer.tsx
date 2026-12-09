@@ -12,6 +12,7 @@ import {
   VolumeX,
 } from 'lucide-react';
 import { CyberButton } from './CyberButton';
+import { pickBestVoiceForLang, scoreVoiceForLang } from '../utils/voiceTts';
 
 type GuideLang = 'en' | 'hi';
 
@@ -130,65 +131,6 @@ const SCENES: WalkthroughScene[] = [
     visualType: 'comparison',
   },
 ];
-
-const EN_VOICE_PRIORITY = [
-  'natural',
-  'aria',
-  'jenny',
-  'sonia',
-  'libby',
-  'guy',
-  'samantha',
-  'ava',
-  'allison',
-  'google us english',
-  'google uk english',
-  'ravi',
-  'heera',
-  'zira',
-];
-
-const HI_VOICE_PRIORITY = [
-  'natural',
-  'swara',
-  'madhur',
-  'google हिन्दी',
-  'hindi',
-  'kalpana',
-  'hemant',
-  'lekha',
-];
-
-function scoreVoiceForLang(voice: SpeechSynthesisVoice, targetLang: GuideLang): number {
-  const name = voice.name.toLowerCase();
-  const lang = voice.lang.toLowerCase();
-  const isTarget =
-    targetLang === 'hi' ? lang.startsWith('hi') : lang.startsWith('en');
-  let score = isTarget ? 120 : 0;
-
-  const priorityList = targetLang === 'hi' ? HI_VOICE_PRIORITY : EN_VOICE_PRIORITY;
-  for (let i = 0; i < priorityList.length; i += 1) {
-    if (name.includes(priorityList[i])) {
-      score += 100 - i * 5;
-      break;
-    }
-  }
-  if (name.includes('online') || name.includes('neural')) {
-    score += 35;
-  }
-  return score;
-}
-
-function pickBestVoiceForLang(
-  voices: SpeechSynthesisVoice[],
-  targetLang: GuideLang,
-): SpeechSynthesisVoice | null {
-  if (!voices || voices.length === 0) return null;
-  const ranked = [...voices].sort(
-    (a, b) => scoreVoiceForLang(b, targetLang) - scoreVoiceForLang(a, targetLang),
-  );
-  return ranked[0] ?? null;
-}
 
 /**
  * Warm, low-volume felt-piano style chord progression (Fmaj7 -> Em7 -> Dm7 -> Cmaj7)

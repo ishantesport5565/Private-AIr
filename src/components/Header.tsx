@@ -147,7 +147,7 @@ export function Header({
 
           {/* Right: Proof Badge + Guide + Desktop Copy CTA / Mobile Burger */}
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
-            <div className="relative">
+            <div className="relative" data-guide="privacy-badge">
               <CyberButton
                 variant="ghost"
                 size="sm"

@@ -11,6 +11,7 @@ import { Intro, shouldShowIntroOnBoot } from './components/Intro';
 import { StepRail, useActiveSection } from './components/StepRail';
 import { UploadSection } from './components/UploadSection';
 import { VideoBackdrop } from './components/VideoBackdrop';
+import { VoiceGuide } from './guide/VoiceGuide';
 
 const DashboardSection = lazy(() =>
   import('./components/DashboardSection').then((m) => ({
@@ -436,6 +437,32 @@ export function App() {
           onStartUsing={() => scrollToElement('workbench', 'raw-input-textarea')}
         />
       </Suspense>
+
+      <VoiceGuide
+        getSnapshot={() => ({
+          rawText,
+          mode,
+          dashboardView,
+          isCsvMode,
+          selectedPresetId,
+          activeFilename,
+        })}
+        restoreSnapshot={(snap) => {
+          setRawText(snap.rawText);
+          setMode(snap.mode);
+          setDashboardView(snap.dashboardView);
+          setIsCsvMode(snap.isCsvMode);
+          setSelectedPresetId(snap.selectedPresetId);
+          setActiveFilename(snap.activeFilename);
+        }}
+        setDemoInputText={(text) => {
+          setDashboardView('diff');
+          setIsCsvMode(false);
+          setSelectedPresetId('');
+          setActiveFilename('voice-guide-demo.txt');
+          setRawText(text);
+        }}
+      />
     </div>
   );
 }
