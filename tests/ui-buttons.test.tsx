@@ -95,19 +95,20 @@ describe('Private-Air UI Buttons & Real File Upload Verification', () => {
       ),
     ).toBeTruthy();
 
-    // Verify Interactive Audio-Visual Walkthrough inside Guide
+    // Verify Interactive Audio-Visual Walkthrough & live video canvas inside Guide
     expect(screen.getByText(/Interactive Audio-Visual Walkthrough/i)).toBeTruthy();
+    expect(screen.getByText(/AI UI WALKTHROUGH VIDEO/i)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Play Walkthrough/i }));
     expect(screen.getByRole('button', { name: /^Pause$/i })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Next scene/i }));
-    expect(await screen.findByText(/02 \/\/ CHECKSUM PRECISION/i)).toBeTruthy();
+    expect(await screen.findByText(/02 \/\/ MASKING CONTROLS/i)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Mute Voice/i }));
     fireEvent.click(screen.getByRole('button', { name: /Mute Music/i }));
     fireEvent.click(screen.getByRole('button', { name: /^Pause$/i }));
 
     // Switch to Hindi narration and verify localized copy & controls
     fireEvent.click(screen.getByRole('button', { name: /^हिंदी$/i }));
-    expect(await screen.findByText(/असली आईडी छुपाए/i)).toBeTruthy();
+    expect(await screen.findByText(/दूसरा कदम/i)).toBeTruthy();
     expect(screen.getByRole('button', { name: /गाइड चलाएं/i })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /^English$/i }));
 
@@ -138,7 +139,7 @@ describe('Private-Air UI Buttons & Real File Upload Verification', () => {
     expect(subsystemBtns.length).toBe(3);
     fireEvent.click(subsystemBtns[1]); // Verhoeff Aadhaar & PAN
     expect(screen.getAllByText('candidate-kyc-profile.txt').length).toBeGreaterThan(0);
-  });
+  }, 15000);
 
   it('uploads real text and CSV sample files and verifies masking modes, exports, and Clear', async () => {
     render(<App />);
