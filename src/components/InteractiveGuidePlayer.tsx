@@ -356,7 +356,7 @@ function WalkthroughVideoCanvas({
         // Typed snippet preview
         drawRoundBox(ctx, 32, 126, w - 64, 34, '#050508', 'rgba(255,255,255,0.1)');
         const typedChars = Math.floor(Math.min(1, Math.max(0, (t - 0.2) * 1.8)) * 34);
-        const sample = 'PAN: DOKPC6191B | Order #9988-7766';
+        const sample = 'PAN: ABCDE1234F | Order #9988-7766';
         ctx.fillStyle = '#e4e4e7';
         ctx.font = '11px monospace';
         ctx.fillText(sample.slice(0, typedChars) + (Math.floor(elapsed * 3) % 2 === 0 ? '|' : ''), 42, 147);
@@ -388,13 +388,13 @@ function WalkthroughVideoCanvas({
         });
 
         // Live transformed rows
-        const panMasked = activeBtn === 0 ? '[REDACTED_PAN]' : activeBtn === 1 ? 'DOKPC****B' : 'PAN_01';
+        const panMasked = activeBtn === 0 ? '[REDACTED_PAN]' : activeBtn === 1 ? 'ABCDE****F' : 'PAN_01';
         const upiMasked = activeBtn === 0 ? '[REDACTED_UPI]' : activeBtn === 1 ? 'aa***@okicici' : 'UPI_01';
 
         drawRoundBox(ctx, 22, 100, w - 44, 24, '#0b0c12', 'rgba(255,255,255,0.12)');
         ctx.fillStyle = '#fbbf24';
         ctx.font = '11px monospace';
-        ctx.fillText('DOKPC6191B', 32, 116);
+        ctx.fillText('ABCDE1234F', 32, 116);
         ctx.fillStyle = '#00e5a0';
         ctx.fillText(`→  ${panMasked}`, 150, 116);
 
@@ -455,7 +455,7 @@ function WalkthroughVideoCanvas({
         ctx.fillStyle = restored ? '#00e5a0' : '#9ca3af';
         ctx.font = '11px monospace';
         ctx.fillText(
-          restored ? '✓ Restored Locally: "DOKPC6191B looks valid"' : 'Waiting to restore tokens...',
+          restored ? '✓ Restored Locally: "ABCDE1234F looks valid"' : 'Waiting to restore tokens...',
           32,
           163,
         );
@@ -474,8 +474,8 @@ function WalkthroughVideoCanvas({
         ctx.fillText('INCOME TAX / PAN CARD', 44, 82);
         ctx.fillStyle = '#9ca3af';
         ctx.font = '10px monospace';
-        ctx.fillText('NAME: ISHANT CHAUDHARI', 44, 102);
-        ctx.fillText('PAN : DOKPC6191B', 44, 122);
+        ctx.fillText('NAME: RAHUL SHARMA', 44, 102);
+        ctx.fillText('PAN : ABCDE1234F', 44, 122);
 
         // Animated drag-blur box over PAN number
         const blurW = Math.min(110, Math.max(20, t * 180));
