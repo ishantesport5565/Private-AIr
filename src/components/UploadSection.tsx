@@ -19,6 +19,7 @@ interface UploadSectionProps {
   onSelectPreset: (preset: SamplePreset) => void;
   onDownloadSample: (preset: SamplePreset) => void;
   onFileLoaded: (filename: string, content: string, isCsv: boolean) => void;
+  onImageLoaded?: (file: File) => void;
   onClear: () => void;
 }
 
@@ -36,6 +37,7 @@ export function UploadSection({
   onSelectPreset,
   onDownloadSample,
   onFileLoaded,
+  onImageLoaded,
   onClear,
 }: UploadSectionProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -53,9 +55,17 @@ export function UploadSection({
   const handleFiles = (files: FileList | null) => {
     const file = files?.[0];
     if (!file) return;
-    if (/\.(pdf|png|jpe?g|gif|webp|zip|docx?|xlsx?)$/i.test(file.name)) {
+    if (
+      (file.type.startsWith('image/') || /\.(png|jpe?g|webp)$/i.test(file.name)) &&
+      onImageLoaded
+    ) {
+      setUploadError(null);
+      onImageLoaded(file);
+      return;
+    }
+    if (/\.(pdf|gif|zip|docx?|xlsx?)$/i.test(file.name)) {
       setUploadError(
-        `"${file.name}" is a binary/image file — Private-Air scans plain text (.txt, .log, .csv, .json, .env) locally with zero upload/OCR. Copy text from your file and paste below.`,
+        `"${file.name}" is a binary file — Private-Air scans plain text (.txt, .log, .csv, .json, .env) or photos (.png, .jpg) locally with zero upload. Copy text from your file and paste below.`,
       );
       return;
     }
@@ -121,7 +131,7 @@ export function UploadSection({
           <input
             ref={fileInputRef}
             type="file"
-            accept=".txt,.log,.csv,.json,.env,.md,.yml,.yaml,.xml,.sql,text/plain,text/csv,application/json"
+            accept=".txt,.log,.csv,.json,.env,.md,.yml,.yaml,.xml,.sql,.png,.jpg,.jpeg,.webp,text/plain,text/csv,application/json,image/png,image/jpeg,image/webp"
             className="hidden"
             aria-label="Upload text or CSV file"
             onChange={(e) => {
@@ -135,7 +145,7 @@ export function UploadSection({
           </div>
 
           <h3 className="font-display text-lg font-bold text-white">
-            Drop a .txt, .log, .csv, .json, or .env file here
+            Drop a text file, CSV, or ID photo (.png / .jpg)
           </h3>
           <p className="mt-2 max-w-xs font-sans text-sm leading-relaxed text-[#a1a1aa]">
             Reads locally in browser memory. Current input:{' '}

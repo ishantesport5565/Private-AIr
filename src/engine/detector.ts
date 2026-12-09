@@ -15,11 +15,13 @@ import type {
 } from './types';
 
 export const CATEGORY_PRIORITY: Record<PiiCategory, number> = {
-  CUSTOM: 8,
-  SECRET: 7,
-  CREDIT_CARD: 6,
-  AADHAAR: 5,
-  PAN: 4,
+  CUSTOM: 10,
+  SECRET: 9,
+  CREDIT_CARD: 8,
+  AADHAAR: 7,
+  PAN: 6,
+  UPI: 5,
+  IFSC: 4,
   EMAIL: 3,
   IP: 2,
   PHONE: 1,
@@ -70,6 +72,12 @@ const AADHAAR_CANDIDATE_REGEX =
 const PAN_REGEX =
   /(?<![A-Za-z0-9])[A-Za-z]{5}[0-9]{4}[A-Za-z](?![A-Za-z0-9])/gi;
 
+const UPI_REGEX =
+  /(?<![A-Za-z0-9._-])[A-Za-z0-9._-]{2,64}@(?:okicici|okhdfcbank|okaxis|oksbi|ybl|ibl|axl|paytm|upi|icici|sbi|hdfcbank|axisbank|kotak|apl|abfspay|freecharge|airtel|jio|waicici|wahdfcbank|wasbi|postbank|fam|pingpay|jupiteraxis)(?![A-Za-z0-9.])/gi;
+
+const IFSC_REGEX =
+  /(?<![A-Za-z0-9])[A-Za-z]{4}0[A-Za-z0-9]{6}(?![A-Za-z0-9])/gi;
+
 const EMAIL_REGEX =
   /(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}(?![A-Za-z0-9-])(?!(?:\.[A-Za-z0-9]))/g;
 
@@ -116,6 +124,8 @@ function emptyCounts(): Record<PiiCategory, number> {
     CREDIT_CARD: 0,
     AADHAAR: 0,
     PAN: 0,
+    UPI: 0,
+    IFSC: 0,
     EMAIL: 0,
     IP: 0,
     PHONE: 0,
@@ -270,6 +280,40 @@ export function detectPii(
       normalized: raw.toUpperCase(),
       validationNote: `PAN structure verified · Type '${panInfo.code}': ${panInfo.label}`,
       meta: { panTypeCode: panInfo.code, panTypeLabel: panInfo.label },
+    });
+  }
+
+  // 3b. Indian UPI Handles (e.g. name@okicici, phone@ybl)
+  for (const m of text.matchAll(UPI_REGEX)) {
+    const raw = m[0];
+    const start = m.index ?? 0;
+    const end = start + raw.length;
+    const psp = raw.split('@')[1]?.toLowerCase() ?? 'upi';
+    candidates.push({
+      id: `m_${++seq}`,
+      category: 'UPI',
+      start,
+      end,
+      raw,
+      normalized: raw.toLowerCase(),
+      validationNote: `Indian UPI VPA verified (@${psp})`,
+    });
+  }
+
+  // 3c. Indian Bank IFSC Codes (4 letters + '0' + 6 alphanumeric)
+  for (const m of text.matchAll(IFSC_REGEX)) {
+    const raw = m[0];
+    const start = m.index ?? 0;
+    const end = start + raw.length;
+    const bankCode = raw.slice(0, 4).toUpperCase();
+    candidates.push({
+      id: `m_${++seq}`,
+      category: 'IFSC',
+      start,
+      end,
+      raw,
+      normalized: raw.toUpperCase(),
+      validationNote: `RBI IFSC bank branch code (${bankCode})`,
     });
   }
 

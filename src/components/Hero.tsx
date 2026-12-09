@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowRight, BookOpen, FileText, LayoutDashboard, ShieldCheck } from 'lucide-react';
+import { ArrowRight, BookOpen, FileText, Image as ImageIcon, LayoutDashboard, ShieldCheck } from 'lucide-react';
 import { CyberButton } from './CyberButton';
 import { TiltCard } from './TiltCard';
 
@@ -11,6 +11,7 @@ interface HeroProps {
   activeFilename: string;
   onStartUploadOrPaste: () => void;
   onJumpToDashboard: () => void;
+  onOpenPhotoShield?: () => void;
   onOpenGuide: () => void;
 }
 
@@ -24,6 +25,7 @@ export function Hero({
   activeFilename,
   onStartUploadOrPaste,
   onJumpToDashboard,
+  onOpenPhotoShield,
   onOpenGuide,
 }: HeroProps) {
   const [headlineText, setHeadlineText] = useState(HEADLINE_TARGET);
@@ -94,10 +96,9 @@ export function Hero({
             {...stagger(0.16)}
             className="mt-5 max-w-[60ch] font-sans text-base leading-[1.6] text-[#e4e4e7]"
           >
-            Private-Air detects and hides credit cards, Aadhaar, PAN, emails, phone
-            numbers, and API secrets directly inside your browser memory. Zero
-            network requests leave your tab — sanitize logs or CSV files safely
-            before pasting into AI tools or sharing with teams.
+            Private-Air hides Aadhaar, PAN, UPI, bank IFSC, cards, emails, phone
+            numbers, and secrets inside browser memory — plus lets you blur ID
+            photos with anti-scam watermarks and restore AI replies locally.
           </motion.p>
 
           <motion.div
@@ -111,6 +112,15 @@ export function Hero({
               rightIcon={<ArrowRight className="h-4 w-4" />}
             >
               Upload File or Paste Text
+            </CyberButton>
+
+            <CyberButton
+              variant="safe"
+              size="lg"
+              onClick={onOpenPhotoShield ?? onJumpToDashboard}
+              leftIcon={<ImageIcon className="h-4 w-4" />}
+            >
+              Protect Photo / ID
             </CyberButton>
 
             <CyberButton

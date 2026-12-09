@@ -150,9 +150,10 @@ describe('Private-Air UI Buttons & Real File Upload Verification', () => {
       expect(screen.getAllByText('internet-users.csv').length).toBeGreaterThan(0);
     });
 
-    // Switch to Fake Labels (pseudonymize) -> USER_01 / USER_02 & PseudonymTable renders
+    // Switch to Fake Labels (pseudonymize) -> USER_01 / USER_02, PseudonymTable & AI Re-Hydrator render
     fireEvent.click(screen.getByRole('radio', { name: /Fake Labels/i }));
     expect(screen.getByText(/Local Deterministic Pseudonym Map/i)).toBeTruthy();
+    expect(screen.getByText(/Paste AI Reply to Restore Real Details Locally/i)).toBeTruthy();
     const downloadMapBtn = screen.getByRole('button', { name: /Download pseudonym-map\.json/i });
     fireEvent.click(downloadMapBtn);
     await waitFor(() => {
@@ -184,6 +185,9 @@ describe('Private-Air UI Buttons & Real File Upload Verification', () => {
       expect(createdDownloads.some((d) => d.content.includes('zero raw PII'))).toBe(true);
     });
 
+    // Switch back to Text Diff before Clear Input so textarea is mounted
+    fireEvent.click(screen.getByRole('tab', { name: /Text Diff/i }));
+
     // Clear Input resets state
     fireEvent.click(screen.getByRole('button', { name: /Clear Input/i }));
     const textarea = screen.getByPlaceholderText(/Paste raw logs/i) as HTMLTextAreaElement;
@@ -198,7 +202,10 @@ describe('Private-Air UI Buttons & Real File Upload Verification', () => {
     expect(loadButtons.length).toBeGreaterThan(0);
     fireEvent.click(loadButtons[loadButtons.length - 1]);
 
-    // Switch dashboards: Charts, Table, By Type, Text Diff
+    // Switch dashboards: Photo / ID Shield, Charts, Table, By Type, Text Diff
+    fireEvent.click(screen.getByRole('tab', { name: /Photo \/ ID Shield/i }));
+    expect(screen.getByText(/Offline Photo & ID Shield/i)).toBeTruthy();
+
     fireEvent.click(screen.getByRole('tab', { name: /Charts/i }));
     expect(screen.getByText(/Detected Data Breakdown by Category/i)).toBeTruthy();
     expect(screen.getByText(/Protection Coverage Mix/i)).toBeTruthy();
@@ -301,6 +308,6 @@ describe('Private-Air UI Buttons & Real File Upload Verification', () => {
 
     const pdfFile = new File(['%PDF-1.4'], 'sample-scan.pdf', { type: 'application/pdf' });
     fireEvent.change(fileInput, { target: { files: [pdfFile] } });
-    expect(screen.getByRole('alert').textContent).toContain('binary/image file');
+    expect(screen.getByRole('alert').textContent).toContain('binary file');
   });
 });

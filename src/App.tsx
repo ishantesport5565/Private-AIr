@@ -6,6 +6,7 @@ import { CursorGlow } from './components/CursorGlow';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
+import type { DashboardViewMode } from './components/DashboardSection';
 import { Intro, shouldShowIntroOnBoot } from './components/Intro';
 import { StepRail, useActiveSection } from './components/StepRail';
 import { UploadSection } from './components/UploadSection';
@@ -74,6 +75,8 @@ export function App() {
   const [useTypedBlocks, setUseTypedBlocks] = useState<boolean>(true);
   const [customTerms, setCustomTerms] = useState<string[]>([]);
   const [forceOfflineMatrix, setForceOfflineMatrix] = useState<boolean>(false);
+  const [dashboardView, setDashboardView] = useState<DashboardViewMode>('diff');
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [selectedPresetId, setSelectedPresetId] = useState<string>(
     initialPreset.id,
   );
@@ -170,6 +173,17 @@ export function App() {
     setRawText(content);
     setIsCsvMode(csvDetected);
     setActiveFilename(filename);
+    if (csvDetected) {
+      setDashboardView('table');
+    } else if (dashboardView === 'photo') {
+      setDashboardView('diff');
+    }
+  };
+
+  const handleImageLoaded = (file: File) => {
+    setPhotoFile(file);
+    setDashboardView('photo');
+    scrollToElement('workbench');
   };
 
   const handleClear = () => {
@@ -327,6 +341,10 @@ export function App() {
               scrollToElement('upload-section', 'raw-input-textarea')
             }
             onJumpToDashboard={() => scrollToElement('workbench')}
+            onOpenPhotoShield={() => {
+              setDashboardView('photo');
+              scrollToElement('workbench');
+            }}
             onOpenGuide={() => setHowToUseOpen(true)}
           />
 
@@ -337,6 +355,7 @@ export function App() {
             onSelectPreset={handleSelectPreset}
             onDownloadSample={handleDownloadSample}
             onFileLoaded={handleFileLoaded}
+            onImageLoaded={handleImageLoaded}
             onClear={handleClear}
           />
 
@@ -382,6 +401,10 @@ export function App() {
               hasOutput={activeOutputText.length > 0}
               pseudonymEntries={activePseudonymMap}
               onDownloadPseudonymMap={handleDownloadPseudonymMap}
+              viewMode={dashboardView}
+              onViewModeChange={setDashboardView}
+              photoFile={photoFile}
+              onClearPhotoFile={() => setPhotoFile(null)}
             />
 
             <ValidatorsSection onLoadPreset={handleSelectPreset} />

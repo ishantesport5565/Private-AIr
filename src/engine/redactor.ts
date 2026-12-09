@@ -50,6 +50,8 @@ const TYPED_BLOCK_LABELS: Record<PiiCategory, string> = {
   CREDIT_CARD: '[REDACTED_CARD]',
   AADHAAR: '[REDACTED_AADHAAR]',
   PAN: '[REDACTED_PAN]',
+  UPI: '[REDACTED_UPI]',
+  IFSC: '[REDACTED_IFSC]',
   EMAIL: '[REDACTED_EMAIL]',
   IP: '[REDACTED_IP]',
   PHONE: '[REDACTED_PHONE]',
@@ -61,6 +63,8 @@ const PSEUDONYM_PREFIX: Record<PiiCategory, string> = {
   EMAIL: 'USER',
   CREDIT_CARD: 'CARD',
   PAN: 'PAN',
+  UPI: 'UPI',
+  IFSC: 'IFSC',
   AADHAAR: 'AADHAAR',
   PHONE: 'PHONE',
   IP: 'IP',
@@ -80,6 +84,8 @@ export function createPseudonymizerState(): PseudonymizerState {
       CREDIT_CARD: 0,
       AADHAAR: 0,
       PAN: 0,
+      UPI: 0,
+      IFSC: 0,
       EMAIL: 0,
       IP: 0,
       PHONE: 0,
@@ -136,6 +142,18 @@ function partialMaskValue(match: PiiMatch): string {
     case 'PAN': {
       const upper = match.raw.toUpperCase();
       return `${upper.slice(0, 5)}****${upper.slice(9)}`;
+    }
+    case 'UPI': {
+      const atIdx = match.raw.indexOf('@');
+      if (atIdx <= 0) return '***@upi';
+      const handle = match.raw.slice(0, atIdx);
+      const bank = match.raw.slice(atIdx + 1);
+      const visible = handle.length <= 2 ? handle.slice(0, 1) : handle.slice(0, 2);
+      return `${visible}***@${bank}`;
+    }
+    case 'IFSC': {
+      const upper = match.raw.toUpperCase();
+      return `${upper.slice(0, 4)}0XXXXX${upper.slice(-1)}`;
     }
     case 'EMAIL': {
       const atIdx = match.raw.indexOf('@');
@@ -220,6 +238,8 @@ export function computeRiskSummary(counts: Record<PiiCategory, number>): RiskSum
     scoreCategory(counts.CREDIT_CARD, 28, 7) +
     scoreCategory(counts.AADHAAR, 26, 7) +
     scoreCategory(counts.PAN, 20, 5) +
+    scoreCategory(counts.UPI, 16, 4) +
+    scoreCategory(counts.IFSC, 12, 3) +
     scoreCategory(counts.EMAIL, 12, 3) +
     scoreCategory(counts.PHONE, 12, 3) +
     scoreCategory(counts.IP, 8, 2);
@@ -240,6 +260,8 @@ export function computeRiskSummary(counts: Record<PiiCategory, number>): RiskSum
   if (
     counts.AADHAAR > 0 ||
     counts.PAN > 0 ||
+    counts.UPI > 0 ||
+    counts.IFSC > 0 ||
     counts.PHONE > 0 ||
     counts.EMAIL > 0
   ) {
@@ -313,4 +335,38 @@ export function redactText(
 ): RedactionResult {
   const detection = detectPii(text, options.customTerms);
   return redactWithDetection(text, detection, options, sharedPseudonymState);
+}
+
+/**
+ * Replaces Fake Label tokens (e.g. USER_01, PAN_01, UPI_01) inside an AI response
+ * back to their original values using the volatile browser-only pseudonym map.
+ */
+export function rehydrateAiReply(
+  aiReply: string,
+  entries: readonly PseudonymEntry[],
+): { restoredText: string; replacementsCount: number } {
+  if (!aiReply || entries.length === 0) {
+    return { restoredText: aiReply, replacementsCount: 0 };
+  }
+  const byToken = new Map<string, string>();
+  for (const entry of entries) {
+    byToken.set(entry.token, entry.sampleOriginal);
+  }
+  const escapedTokens = Array.from(byToken.keys())
+    .sort((a, b) => b.length - a.length)
+    .map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  if (escapedTokens.length === 0) {
+    return { restoredText: aiReply, replacementsCount: 0 };
+  }
+  const tokenRegex = new RegExp(`\\b(${escapedTokens.join('|')})\\b`, 'g');
+  let replacementsCount = 0;
+  const restoredText = aiReply.replace(tokenRegex, (matched) => {
+    const orig = byToken.get(matched);
+    if (orig !== undefined) {
+      replacementsCount += 1;
+      return orig;
+    }
+    return matched;
+  });
+  return { restoredText, replacementsCount };
 }

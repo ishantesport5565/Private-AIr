@@ -11,6 +11,7 @@ import {
   Eye,
   FileCode2,
   Filter,
+  Image as ImageIcon,
   Info,
   LayoutGrid,
   Lock,
@@ -19,7 +20,9 @@ import {
   ShieldCheck,
   Table2,
 } from 'lucide-react';
+import { AiRehydratorPanel } from './AiRehydratorPanel';
 import { CyberButton } from './CyberButton';
+import { PhotoShieldStudio } from './PhotoShieldStudio';
 import { PseudonymTable } from './PseudonymTable';
 import { SectionHeader } from './SectionHeader';
 import { RevealSection } from './TiltCard';
@@ -36,7 +39,7 @@ import type {
   RiskSummary,
 } from '../engine/types';
 
-type DashboardViewMode = 'diff' | 'graph' | 'table' | 'cards';
+export type DashboardViewMode = 'diff' | 'graph' | 'table' | 'cards' | 'photo';
 
 interface DashboardSectionProps {
   rawText: string;
@@ -60,6 +63,10 @@ interface DashboardSectionProps {
   hasOutput: boolean;
   pseudonymEntries: PseudonymEntry[];
   onDownloadPseudonymMap: () => void;
+  viewMode?: DashboardViewMode;
+  onViewModeChange?: (next: DashboardViewMode) => void;
+  photoFile?: File | null;
+  onClearPhotoFile?: () => void;
 }
 
 type InspectedItem =
@@ -201,8 +208,17 @@ export function DashboardSection({
   hasOutput,
   pseudonymEntries,
   onDownloadPseudonymMap,
+  viewMode: controlledViewMode,
+  onViewModeChange,
+  photoFile = null,
+  onClearPhotoFile,
 }: DashboardSectionProps) {
-  const [viewMode, setViewMode] = useState<DashboardViewMode>('diff');
+  const [internalViewMode, setInternalViewMode] = useState<DashboardViewMode>('diff');
+  const viewMode = controlledViewMode ?? internalViewMode;
+  const setViewMode = (next: DashboardViewMode) => {
+    setInternalViewMode(next);
+    onViewModeChange?.(next);
+  };
   const [leftTab, setLeftTab] = useState<'edit' | 'inspect'>('edit');
   const [inspected, setInspected] = useState<InspectedItem | null>(null);
   const [showOriginalInTable, setShowOriginalInTable] = useState(false);
@@ -372,6 +388,7 @@ export function DashboardSection({
 
   const tabs: { id: DashboardViewMode; label: string; icon: typeof FileCode2 }[] = [
     { id: 'diff', label: 'Text Diff', icon: FileCode2 },
+    { id: 'photo', label: 'Photo / ID Shield', icon: ImageIcon },
     { id: 'graph', label: 'Charts', icon: BarChart3 },
     { id: 'table', label: isCsvMode ? 'CSV Table' : 'Table', icon: Table2 },
     { id: 'cards', label: 'By Type', icon: LayoutGrid },
@@ -1351,14 +1368,24 @@ export function DashboardSection({
               )}
             </div>
           )}
+          {/* VIEW 5: PHOTO & ID SHIELD */}
+          {viewMode === 'photo' && (
+            <PhotoShieldStudio
+              externalFile={photoFile}
+              onClearExternalFile={onClearPhotoFile}
+            />
+          )}
         </div>
       </div>
 
       {mode === 'pseudonymize' && (
-        <PseudonymTable
-          entries={pseudonymEntries}
-          onDownloadMap={onDownloadPseudonymMap}
-        />
+        <>
+          <AiRehydratorPanel entries={pseudonymEntries} />
+          <PseudonymTable
+            entries={pseudonymEntries}
+            onDownloadMap={onDownloadPseudonymMap}
+          />
+        </>
       )}
     </RevealSection>
   );

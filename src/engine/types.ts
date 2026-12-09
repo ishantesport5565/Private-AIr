@@ -4,6 +4,8 @@ export type PiiCategory =
   | 'CREDIT_CARD'
   | 'AADHAAR'
   | 'PAN'
+  | 'UPI'
+  | 'IFSC'
   | 'EMAIL'
   | 'IP'
   | 'PHONE';

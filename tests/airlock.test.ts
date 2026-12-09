@@ -5,6 +5,7 @@ import {
   filterDetectionByCategories,
   redactText,
   redactWithDetection,
+  rehydrateAiReply,
 } from '../src/engine/redactor';
 import { SAMPLE_PRESETS } from '../src/engine/samples';
 import {
@@ -281,5 +282,29 @@ describe('CSV Handler & Sample Presets', () => {
     });
     expect(pseudo.sanitizedText).toContain('TERM_01');
     expect(pseudo.sanitizedText).toContain('PAN_01');
+  });
+
+  it('detects Indian UPI handles & IFSC codes and supports AI Round-Trip re-hydration', () => {
+    const text =
+      'Pay to aarav@okicici or 9876543210@ybl | IFSC: SBIN0001234 | Email: dev@corp.in';
+    const full = redactText(text, { mode: 'full', useTypedBlocks: true });
+    expect(full.detection.counts.UPI).toBe(2);
+    expect(full.detection.counts.IFSC).toBe(1);
+    expect(full.detection.counts.EMAIL).toBe(1);
+    expect(full.sanitizedText).toContain('[REDACTED_UPI]');
+    expect(full.sanitizedText).toContain('[REDACTED_IFSC]');
+    expect(full.sanitizedText).toContain('[REDACTED_EMAIL]');
+
+    const pseudo = redactText(text, { mode: 'pseudonymize' });
+    expect(pseudo.sanitizedText).toContain('UPI_01');
+    expect(pseudo.sanitizedText).toContain('IFSC_01');
+    expect(pseudo.sanitizedText).toContain('USER_01');
+
+    const aiReply = 'Please settle invoice for USER_01 via UPI_01 (branch IFSC_01).';
+    const restored = rehydrateAiReply(aiReply, pseudo.pseudonymMap);
+    expect(restored.replacementsCount).toBe(3);
+    expect(restored.restoredText).toBe(
+      'Please settle invoice for dev@corp.in via aarav@okicici (branch SBIN0001234).',
+    );
   });
 });
