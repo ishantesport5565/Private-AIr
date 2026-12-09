@@ -20,7 +20,7 @@ interface WalkthroughScene {
   tag: string;
   title: string;
   durationMs: number;
-  narration: string;
+  lines: string[];
   visualType: 'security' | 'detection' | 'ai-roundtrip' | 'photo' | 'comparison';
 }
 
@@ -29,88 +29,182 @@ const SCENES: WalkthroughScene[] = [
     id: 'security',
     tag: '01 // ZERO-UPLOAD ARCHITECTURE',
     title: 'Every Byte Stays Inside Your Browser Tab',
-    durationMs: 9500,
-    narration:
-      'Welcome to Private-Air. Unlike normal websites that upload your files to a remote server, Private-Air runs completely inside your own browser memory. Before the app even loads, its egress guard blocks external fetch, X H R, and beacon requests so zero bytes leave your device.',
+    durationMs: 11000,
+    lines: [
+      'Hey there, welcome to Private-Air!',
+      'Normally, when you paste private text into an online tool, it gets sent straight to somebody else’s server.',
+      'Here, everything stays right inside your own browser tab — zero logins, zero database, and zero bytes uploaded.',
+    ],
     visualType: 'security',
   },
   {
     id: 'detection',
     tag: '02 // CHECKSUM PRECISION',
     title: 'Hides Real IDs While Keeping Order Numbers Safe',
-    durationMs: 9500,
-    narration:
-      'Paste any message, log, or CSV spreadsheet. Private-Air automatically detects credit cards, Aadhaar, PAN, UPI handles, bank IFSC codes, emails, phones, and API keys. Using Luhn and Verhoeff math checks, it masks real sensitive IDs while leaving normal order or tracking numbers untouched.',
+    durationMs: 11500,
+    lines: [
+      'Just drop a text file, a spreadsheet, or paste your message.',
+      'Private-Air spots credit cards, Aadhaar, PAN, UPI handles, bank IFSC codes, and secret keys automatically.',
+      'And because it runs real Luhn and Verhoeff math checks, your normal order numbers stay completely untouched!',
+    ],
     visualType: 'detection',
   },
   {
     id: 'ai-roundtrip',
     tag: '03 // SAFE AI ROUND-TRIP',
     title: 'Ask ChatGPT or Gemini Without Leaking Real Data',
-    durationMs: 9500,
-    narration:
-      'Want to use AI safely? Switch to Fake Labels to turn private details into safe tokens like USER 01 and PAN 01. Paste that safe text into ChatGPT or Gemini, then paste the AI reply back into Private-Air to restore your real details locally.',
+    durationMs: 11500,
+    lines: [
+      'Want to use ChatGPT or Gemini without worrying about privacy?',
+      'Switch to Fake Labels — Private-Air swaps real details for clean tags like USER 01 and PAN 01.',
+      'Then just paste the AI’s reply right back here, and we’ll quietly fill your real details back in locally.',
+    ],
     visualType: 'ai-roundtrip',
   },
   {
     id: 'photo',
     tag: '04 // OFFLINE PHOTO & ID SHIELD',
     title: 'Blur ID Photos, Add Watermarks & Strip GPS',
-    durationMs: 9000,
-    narration:
-      'Need to share an Aadhaar or PAN photo for rent, hostel, or job verification? Open Photo and ID Shield, drag to blur sensitive fields, stamp an anti-scam purpose watermark, and download a clean PNG with hidden GPS location metadata stripped out.',
+    durationMs: 11000,
+    lines: [
+      'Sharing an Aadhaar or PAN photo for rent, hostel, or a job application?',
+      'Open Photo and ID Shield, drag to blur out sensitive numbers, and stamp a custom watermark right across the card.',
+      'When you save the image, hidden GPS location data is automatically stripped out too.',
+    ],
     visualType: 'photo',
   },
   {
     id: 'comparison',
     tag: '05 // WHY PRIVATE-AIR WINS',
     title: 'Built for Everyday People & Strict Privacy',
-    durationMs: 9000,
-    narration:
-      'Other redaction sites upload your documents, break harmless invoice numbers, and lack photo watermarking or AI reply restoration. Private-Air gives everyone instant, verifiable zero-database privacy in one click.',
+    durationMs: 10500,
+    lines: [
+      'Most redaction websites ask you to trust their servers and often break harmless numbers.',
+      'Private-Air is built for everyday people — fast, honest, verifiable, and safe in a single click.',
+      'Go ahead and try it with your own text or photo!',
+    ],
     visualType: 'comparison',
   },
 ];
 
+const NATURAL_VOICE_PRIORITY = [
+  'natural',
+  'aria',
+  'jenny',
+  'sonia',
+  'libby',
+  'guy',
+  'samantha',
+  'ava',
+  'allison',
+  'google us english',
+  'google uk english',
+  'ravi',
+  'heera',
+  'zira',
+];
+
+function scoreVoice(voice: SpeechSynthesisVoice): number {
+  const name = voice.name.toLowerCase();
+  const lang = voice.lang.toLowerCase();
+  let score = lang.startsWith('en') ? 20 : 0;
+  for (let i = 0; i < NATURAL_VOICE_PRIORITY.length; i += 1) {
+    if (name.includes(NATURAL_VOICE_PRIORITY[i])) {
+      score += 100 - i * 4;
+      break;
+    }
+  }
+  if (name.includes('online') || name.includes('neural')) {
+    score += 35;
+  }
+  return score;
+}
+
+function pickBestHumanVoice(voices: SpeechSynthesisVoice[]): SpeechSynthesisVoice | null {
+  if (!voices || voices.length === 0) return null;
+  return [...voices].sort((a, b) => scoreVoice(b) - scoreVoice(a))[0] ?? null;
+}
+
+/**
+ * Warm, low-volume felt-piano style chord progression (Fmaj7 -> Em7 -> Dm7 -> Cmaj7)
+ * with soft lowpass filtering and subtle arpeggio chime, keeping total gain gentle (~0.04).
+ */
 function startAmbientMusic(audioCtx: AudioContext): () => void {
-  // Warm, low-volume ambient pad using gentle detuned sine oscillators + lowpass filter
+  let stopped = false;
+
   const masterGain = audioCtx.createGain();
   masterGain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
-  masterGain.gain.exponentialRampToValueAtTime(0.045, audioCtx.currentTime + 1.2);
+  masterGain.gain.exponentialRampToValueAtTime(0.042, audioCtx.currentTime + 1.1);
 
   const filter = audioCtx.createBiquadFilter();
   filter.type = 'lowpass';
-  filter.frequency.setValueAtTime(420, audioCtx.currentTime);
+  filter.frequency.setValueAtTime(540, audioCtx.currentTime);
+  filter.Q.setValueAtTime(0.7, audioCtx.currentTime);
 
   filter.connect(masterGain);
   masterGain.connect(audioCtx.destination);
 
-  const freqs = [110, 164.81, 220, 261.63]; // A2, E3, A3, C4 calm Am7 ambient chord
-  const oscs: OscillatorNode[] = freqs.map((freq, idx) => {
-    const osc = audioCtx.createOscillator();
-    osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
-    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-    osc.detune.setValueAtTime((idx - 1.5) * 4, audioCtx.currentTime);
-    const voiceGain = audioCtx.createGain();
-    voiceGain.gain.setValueAtTime(0.22 / freqs.length, audioCtx.currentTime);
-    osc.connect(voiceGain);
-    voiceGain.connect(filter);
-    osc.start();
-    return osc;
-  });
+  // Soft 4-chord progression (Hz)
+  const chords: number[][] = [
+    [174.61, 220.0, 261.63, 329.63], // Fmaj7
+    [164.81, 196.0, 246.94, 293.66], // Em7
+    [146.83, 174.61, 220.0, 261.63], // Dm7
+    [130.81, 164.81, 196.0, 246.94], // Cmaj7
+  ];
+
+  let step = 0;
+  const activeOscs = new Set<OscillatorNode>();
+
+  const playChordStep = () => {
+    if (stopped || audioCtx.state === 'closed') return;
+    const now = audioCtx.currentTime;
+    const chord = chords[step % chords.length];
+    step += 1;
+
+    chord.forEach((freq, idx) => {
+      const osc = audioCtx.createOscillator();
+      const noteGain = audioCtx.createGain();
+
+      osc.type = idx === 0 ? 'sine' : 'triangle';
+      osc.frequency.setValueAtTime(freq, now);
+      osc.detune.setValueAtTime((idx - 1.5) * 3, now);
+
+      const startOffset = idx * 0.08;
+      noteGain.gain.setValueAtTime(0.0001, now + startOffset);
+      noteGain.gain.exponentialRampToValueAtTime(
+        0.22 / chord.length,
+        now + startOffset + 0.45,
+      );
+      noteGain.gain.exponentialRampToValueAtTime(0.0001, now + 3.5);
+
+      osc.connect(noteGain);
+      noteGain.connect(filter);
+
+      activeOscs.add(osc);
+      osc.onended = () => activeOscs.delete(osc);
+      osc.start(now + startOffset);
+      osc.stop(now + 3.6);
+    });
+  };
+
+  playChordStep();
+  const intervalId = window.setInterval(playChordStep, 3500);
 
   return () => {
+    stopped = true;
+    window.clearInterval(intervalId);
     try {
-      masterGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.15);
+      masterGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.18);
       window.setTimeout(() => {
-        oscs.forEach((o) => {
+        activeOscs.forEach((o) => {
           try {
             o.stop();
           } catch {
             // already stopped
           }
         });
-      }, 220);
+        activeOscs.clear();
+      }, 240);
     } catch {
       // ignore closed context
     }
@@ -122,41 +216,73 @@ export function InteractiveGuidePlayer() {
   const [playing, setPlaying] = useState(false);
   const [voiceEnabled, setVoiceEnabled] = useState(true);
   const [musicEnabled, setMusicEnabled] = useState(true);
+  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
+  const [selectedVoiceUri, setSelectedVoiceUri] = useState<string>('');
 
   const sceneTimerRef = useRef<number | null>(null);
+  const breathTimerRef = useRef<number | null>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
   const stopMusicRef = useRef<(() => void) | null>(null);
 
   const activeScene = SCENES[sceneIdx];
 
-  const stopAudioAll = useCallback(() => {
+  // Discover natural browser voices cleanly
+  useEffect(() => {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    const syncVoices = () => {
+      try {
+        const list = window.speechSynthesis.getVoices() ?? [];
+        const english = list.filter((v) => v.lang.toLowerCase().startsWith('en'));
+        const pool = english.length > 0 ? english : list;
+        const sorted = [...pool].sort((a, b) => scoreVoice(b) - scoreVoice(a));
+        setVoices(sorted);
+        setSelectedVoiceUri((prev) => {
+          if (prev && sorted.some((v) => v.voiceURI === prev)) return prev;
+          return pickBestHumanVoice(sorted)?.voiceURI ?? '';
+        });
+      } catch {
+        // ignore unsupported browser
+      }
+    };
+    syncVoices();
+    window.speechSynthesis.addEventListener?.('voiceschanged', syncVoices);
+    return () => {
+      window.speechSynthesis.removeEventListener?.('voiceschanged', syncVoices);
+    };
+  }, []);
+
+  const cancelSpeechAndTimers = useCallback(() => {
     if (sceneTimerRef.current) {
       window.clearTimeout(sceneTimerRef.current);
       sceneTimerRef.current = null;
+    }
+    if (breathTimerRef.current) {
+      window.clearTimeout(breathTimerRef.current);
+      breathTimerRef.current = null;
     }
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       try {
         window.speechSynthesis.cancel();
       } catch {
-        // ignore in unsupported env
+        // ignore
       }
-    }
-    if (stopMusicRef.current) {
-      stopMusicRef.current();
-      stopMusicRef.current = null;
     }
   }, []);
 
   useEffect(() => {
     return () => {
-      stopAudioAll();
+      cancelSpeechAndTimers();
+      if (stopMusicRef.current) {
+        stopMusicRef.current();
+        stopMusicRef.current = null;
+      }
       if (audioCtxRef.current && audioCtxRef.current.state !== 'closed') {
         void audioCtxRef.current.close().catch(() => {});
       }
     };
-  }, [stopAudioAll]);
+  }, [cancelSpeechAndTimers]);
 
-  // Manage background ambient music when playing & musicEnabled
+  // Manage soft musical chord progression while playing
   useEffect(() => {
     if (playing && musicEnabled) {
       const AudioContextCtor =
@@ -177,7 +303,7 @@ export function InteractiveGuidePlayer() {
             stopMusicRef.current = startAmbientMusic(audioCtxRef.current);
           }
         } catch {
-          // AudioContext unavailable in restricted headless context
+          // AudioContext unavailable in headless contexts
         }
       }
     } else if (stopMusicRef.current) {
@@ -186,53 +312,85 @@ export function InteractiveGuidePlayer() {
     }
   }, [playing, musicEnabled]);
 
-  // Speak active scene narration & auto-advance while playing
+  // Speak conversational lines one sentence at a time with gentle breathing cadence
   useEffect(() => {
     if (!playing) {
-      if (sceneTimerRef.current) {
-        window.clearTimeout(sceneTimerRef.current);
-        sceneTimerRef.current = null;
-      }
-      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-        try {
-          window.speechSynthesis.cancel();
-        } catch {
-          // ignore
-        }
-      }
+      cancelSpeechAndTimers();
       return;
     }
 
-    if (voiceEnabled && typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      try {
-        window.speechSynthesis.cancel();
-        if (typeof SpeechSynthesisUtterance !== 'undefined') {
-          const utterance = new SpeechSynthesisUtterance(activeScene.narration);
-          utterance.rate = 1.0;
-          utterance.pitch = 1.0;
-          utterance.volume = 1.0;
-          window.speechSynthesis.speak(utterance);
-        }
-      } catch {
-        // Ignore speech synthesis errors on headless hosts
-      }
-    }
+    let cancelled = false;
+    const chosenVoice =
+      voices.find((v) => v.voiceURI === selectedVoiceUri) ??
+      pickBestHumanVoice(voices);
 
-    sceneTimerRef.current = window.setTimeout(() => {
+    const advanceScene = () => {
+      if (cancelled) return;
       if (sceneIdx < SCENES.length - 1) {
         setSceneIdx((prev) => prev + 1);
       } else {
         setPlaying(false);
       }
-    }, activeScene.durationMs);
+    };
+
+    const hasSpeech =
+      voiceEnabled &&
+      typeof window !== 'undefined' &&
+      'speechSynthesis' in window &&
+      typeof SpeechSynthesisUtterance !== 'undefined';
+
+    if (hasSpeech) {
+      try {
+        window.speechSynthesis.cancel();
+        let lineIndex = 0;
+
+        const speakNextLine = () => {
+          if (cancelled || lineIndex >= activeScene.lines.length) {
+            if (!cancelled) {
+              breathTimerRef.current = window.setTimeout(advanceScene, 480);
+            }
+            return;
+          }
+
+          const utterance = new SpeechSynthesisUtterance(
+            activeScene.lines[lineIndex],
+          );
+          if (chosenVoice) {
+            utterance.voice = chosenVoice;
+          }
+          utterance.rate = 0.95; // Relaxed human conversational cadence
+          utterance.pitch = lineIndex === 0 ? 1.05 : 1.01; // Warm welcoming opening inflection
+          utterance.volume = 1.0;
+
+          utterance.onend = () => {
+            if (cancelled) return;
+            lineIndex += 1;
+            breathTimerRef.current = window.setTimeout(speakNextLine, 210);
+          };
+          utterance.onerror = () => {
+            // Fallback timer handles advancement if speech errors
+          };
+
+          window.speechSynthesis.speak(utterance);
+        };
+
+        speakNextLine();
+      } catch {
+        // Ignore speech errors on headless hosts
+      }
+    }
+
+    // Safety timer in case voice is muted or browser TTS events don't fire
+    sceneTimerRef.current = window.setTimeout(
+      advanceScene,
+      hasSpeech ? activeScene.durationMs + 4000 : activeScene.durationMs,
+    );
 
     return () => {
-      if (sceneTimerRef.current) {
-        window.clearTimeout(sceneTimerRef.current);
-        sceneTimerRef.current = null;
-      }
+      cancelled = true;
+      cancelSpeechAndTimers();
     };
-  }, [playing, sceneIdx, voiceEnabled, activeScene]);
+  }, [playing, sceneIdx, voiceEnabled, activeScene, voices, selectedVoiceUri, cancelSpeechAndTimers]);
 
   const handleTogglePlay = () => {
     if (!playing && sceneIdx === SCENES.length - 1) {
@@ -256,10 +414,27 @@ export function InteractiveGuidePlayer() {
               playing ? 'animate-pulse bg-[#ff2d2d]' : 'bg-[#00e5a0]'
             }`}
           />
-          <span>Interactive Audio-Visual Walkthrough ({sceneIdx + 1}/{SCENES.length})</span>
+          <span>
+            Interactive Audio-Visual Walkthrough ({sceneIdx + 1}/{SCENES.length})
+          </span>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          {voices.length > 0 && (
+            <select
+              aria-label="Narrator voice"
+              value={selectedVoiceUri}
+              onChange={(e) => setSelectedVoiceUri(e.target.value)}
+              className="max-w-[165px] truncate border border-white/15 bg-black px-2 py-1 font-mono text-[10px] text-[#e4e4e7] outline-none focus:border-[#ff2d2d]"
+            >
+              {voices.slice(0, 8).map((v) => (
+                <option key={v.voiceURI} value={v.voiceURI}>
+                  {v.name.replace(/Microsoft |Google /g, '')}
+                </option>
+              ))}
+            </select>
+          )}
+
           <button
             type="button"
             onClick={() => setVoiceEnabled((v) => !v)}
@@ -275,7 +450,7 @@ export function InteractiveGuidePlayer() {
             ) : (
               <VolumeX className="h-3 w-3" />
             )}
-            <span>{voiceEnabled ? 'AI Voice ON' : 'Voice Muted'}</span>
+            <span>{voiceEnabled ? 'Human Voice ON' : 'Voice Muted'}</span>
           </button>
 
           <button
@@ -289,7 +464,7 @@ export function InteractiveGuidePlayer() {
             }`}
           >
             <Music className="h-3 w-3 text-[#ff2d2d]" />
-            <span>{musicEnabled ? 'Low Music ON' : 'Music Muted'}</span>
+            <span>{musicEnabled ? 'Warm Music ON' : 'Music Muted'}</span>
           </button>
         </div>
       </div>
@@ -305,7 +480,7 @@ export function InteractiveGuidePlayer() {
             transition={{ duration: 0.25 }}
             className="grid items-center gap-5 md:grid-cols-12"
           >
-            {/* Left Narration Summary */}
+            {/* Left Conversational Narration */}
             <div className="md:col-span-7">
               <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#ff2d2d]">
                 {activeScene.tag}
@@ -314,7 +489,7 @@ export function InteractiveGuidePlayer() {
                 {activeScene.title}
               </h3>
               <p className="mt-2 font-sans text-sm leading-relaxed text-[#d4d4d8]">
-                {activeScene.narration}
+                {activeScene.lines.join(' ')}
               </p>
             </div>
 
@@ -369,7 +544,7 @@ export function InteractiveGuidePlayer() {
                 <div className="space-y-2 text-center text-[11px]">
                   <div className="relative mx-auto flex h-24 flex-col items-center justify-center border border-white/20 bg-[#09090d] p-2">
                     <ImageIcon className="h-5 w-5 text-[#ff2d2d]" />
-                    <div className="mt-1 h-3 w-28 bg-black border border-[#ff2d2d]/70" />
+                    <div className="mt-1 h-3 w-28 border border-[#ff2d2d]/70 bg-black" />
                     <span className="mt-1 rotate-[-8deg] text-[10px] font-bold text-[#ff2d2d]/85">
                       FOR RENT KYC ONLY
                     </span>
