@@ -243,6 +243,16 @@ export function useVoiceGuide({
 
       const voice = pickBestVoiceForLang(voicesRef.current, lang);
 
+      // Flush any previous step's speech once at step start with a tiny 40ms Chrome queue breather
+      if (hasSpeech) {
+        try {
+          window.speechSynthesis.cancel();
+        } catch {
+          // ignore
+        }
+        await new Promise<void>((r) => window.setTimeout(r, 40));
+      }
+
       for (let i = 0; i < sentences.length; i += 1) {
         if (isCancelled()) return;
         if (pausedRef.current) {
@@ -256,7 +266,6 @@ export function useVoiceGuide({
         if (hasSpeech) {
           await new Promise<void>((resolve) => {
             try {
-              window.speechSynthesis.cancel();
               const utterance = new SpeechSynthesisUtterance(sentence);
               activeUtteranceRef.current = utterance;
               utterance.lang = getSpeechLangCode(lang);
