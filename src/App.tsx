@@ -32,11 +32,6 @@ const HowToUseModal = lazy(() =>
     default: m.HowToUseModal,
   })),
 );
-const PromptLogModal = lazy(() =>
-  import('./components/PromptLogModal').then((m) => ({
-    default: m.PromptLogModal,
-  })),
-);
 import { sanitizeCsv } from './engine/csvHandler';
 import { detectPii } from './engine/detector';
 import {
@@ -86,7 +81,6 @@ export function App() {
   );
   const [copied, setCopied] = useState<boolean>(false);
   const [howToUseOpen, setHowToUseOpen] = useState<boolean>(false);
-  const [promptLogOpen, setPromptLogOpen] = useState<boolean>(false);
   const [disabledCategories, setDisabledCategories] = useState<Set<PiiCategory>>(
     () => new Set(),
   );
@@ -413,10 +407,7 @@ export function App() {
           </Suspense>
         </main>
 
-        <Footer
-          bytesSentExternally={telemetry.bytesSentExternally}
-          onOpenPromptLog={() => setPromptLogOpen(true)}
-        />
+        <Footer bytesSentExternally={telemetry.bytesSentExternally} />
       </div>
 
       {/* Tiny Bottom-Right Copied Toast */}
@@ -443,11 +434,6 @@ export function App() {
           open={howToUseOpen}
           onClose={() => setHowToUseOpen(false)}
           onStartUsing={() => scrollToElement('workbench', 'raw-input-textarea')}
-        />
-
-        <PromptLogModal
-          open={promptLogOpen}
-          onClose={() => setPromptLogOpen(false)}
         />
       </Suspense>
     </div>

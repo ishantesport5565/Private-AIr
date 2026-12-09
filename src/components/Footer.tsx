@@ -1,12 +1,10 @@
-import { FileText, Lock } from 'lucide-react';
-import { CyberButton } from './CyberButton';
+import { Lock, ShieldCheck } from 'lucide-react';
 
 interface FooterProps {
   bytesSentExternally: number;
-  onOpenPromptLog: () => void;
 }
 
-export function Footer({ bytesSentExternally, onOpenPromptLog }: FooterProps) {
+export function Footer({ bytesSentExternally }: FooterProps) {
   return (
     <footer className="mt-10 border-t border-white/10 bg-[#060608]/90 px-4 py-6 backdrop-blur-md sm:px-8">
       <div className="mx-auto flex max-w-[1280px] flex-col items-center justify-between gap-4 sm:flex-row">
@@ -17,14 +15,10 @@ export function Footer({ bytesSentExternally, onOpenPromptLog }: FooterProps) {
           </span>
         </div>
 
-        <CyberButton
-          variant="ghost"
-          size="sm"
-          onClick={onOpenPromptLog}
-          leftIcon={<FileText className="h-3.5 w-3.5 text-[#ff2d2d]" />}
-        >
-          Build Prompt Log
-        </CyberButton>
+        <span className="inline-flex items-center gap-1.5 border border-[#00e5a0]/35 bg-[#00e5a0]/10 px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-[#00e5a0]">
+          <ShieldCheck className="h-3.5 w-3.5" />
+          100% Zero-Database Privacy
+        </span>
       </div>
     </footer>
   );

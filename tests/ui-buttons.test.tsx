@@ -94,6 +94,17 @@ describe('Private-Air UI Buttons & Real File Upload Verification', () => {
         { timeout: 4000 },
       ),
     ).toBeTruthy();
+
+    // Verify Interactive Audio-Visual Walkthrough inside Guide
+    expect(screen.getByText(/Interactive Audio-Visual Walkthrough/i)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Play Walkthrough/i }));
+    expect(screen.getByRole('button', { name: /^Pause$/i })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Next scene/i }));
+    expect(await screen.findByText(/02 \/\/ CHECKSUM PRECISION/i)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Mute Voice/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Mute Music/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Pause$/i }));
+
     fireEvent.click(screen.getByRole('button', { name: /Close instructions/i }));
     expect(screen.queryByRole('dialog', { name: /How to Use Private-Air/i })).toBeNull();
 
@@ -108,12 +119,8 @@ describe('Private-Air UI Buttons & Real File Upload Verification', () => {
     fireEvent.click(offlineToggle);
     expect(offlineToggle.textContent).toContain('OFF');
 
-    // 3. Build Prompt Log modal
-    fireEvent.click(screen.getByRole('button', { name: /Build Prompt Log/i }));
-    expect(
-      await screen.findByRole('dialog', { name: /Prompt Log/i }, { timeout: 4000 }),
-    ).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: /Close Prompt Log/i }));
+    // 3. Prompt Log removed
+    expect(screen.queryByRole('button', { name: /Build Prompt Log/i })).toBeNull();
 
     // 4. Open Live Dashboard CTA button & Validators Load Subsystem Sample button
     fireEvent.click(screen.getByRole('button', { name: /Open Live Dashboard/i }));

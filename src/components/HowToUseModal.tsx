@@ -12,6 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import { CyberButton } from './CyberButton';
+import { InteractiveGuidePlayer } from './InteractiveGuidePlayer';
 
 interface HowToUseModalProps {
   open: boolean;
@@ -75,6 +76,8 @@ export function HowToUseModal({
 
         {/* Scrollable Content */}
         <div className="space-y-6 overflow-auto p-6">
+          <InteractiveGuidePlayer />
+
           <div className="border border-white/15 bg-black/80 p-4">
             <div className="flex items-start gap-3">
               <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#ff2d2d]" />
