@@ -154,6 +154,12 @@ describe('Private-Air UI Buttons & Real File Upload Verification', () => {
     fireEvent.click(screen.getByRole('radio', { name: /Fake Labels/i }));
     expect(screen.getByText(/Local Deterministic Pseudonym Map/i)).toBeTruthy();
     expect(screen.getByText(/Paste AI Reply to Restore Real Details Locally/i)).toBeTruthy();
+
+    // Test AI Round-Trip Re-Hydrator swaps USER_01 back to Sincere@april.biz locally
+    const aiReplyBox = screen.getByLabelText(/Paste AI Response/i) as HTMLTextAreaElement;
+    fireEvent.change(aiReplyBox, { target: { value: 'Contact USER_01 directly.' } });
+    expect(screen.getByText('Contact Sincere@april.biz directly.')).toBeTruthy();
+    expect(screen.getByText('1 restored')).toBeTruthy();
     const downloadMapBtn = screen.getByRole('button', { name: /Download pseudonym-map\.json/i });
     fireEvent.click(downloadMapBtn);
     await waitFor(() => {
@@ -309,5 +315,36 @@ describe('Private-Air UI Buttons & Real File Upload Verification', () => {
     const pdfFile = new File(['%PDF-1.4'], 'sample-scan.pdf', { type: 'application/pdf' });
     fireEvent.change(fileInput, { target: { files: [pdfFile] } });
     expect(screen.getByRole('alert').textContent).toContain('binary file');
+  });
+
+  it('verifies UPI/IFSC live masking, Hero Protect Photo / ID CTA, and .png image routing', async () => {
+    render(<App />);
+
+    // 1. Live UI UPI + IFSC detection & masking
+    const textarea = screen.getByPlaceholderText(/Paste raw logs/i) as HTMLTextAreaElement;
+    fireEvent.change(textarea, {
+      target: { value: 'Send payment to aarav@okicici via SBIN0001234' },
+    });
+    expect(screen.getByRole('button', { name: /UPI\s*1/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /IFSC\s*1/i })).toBeTruthy();
+
+    fireEvent.click(screen.getAllByRole('button', { name: /Copy Safe Text/i })[0]);
+    await waitFor(() => {
+      expect(clipboardText).toBe('Send payment to [REDACTED_UPI] via [REDACTED_IFSC]');
+    });
+
+    // 2. Hero Protect Photo / ID button opens Photo / ID Shield
+    fireEvent.click(screen.getByRole('button', { name: /Protect Photo \/ ID/i }));
+    expect(screen.getByText(/Offline Photo & ID Shield/i)).toBeTruthy();
+
+    // 3. Dropping/selecting a PNG routes straight to Photo / ID Shield without binary error
+    fireEvent.click(screen.getByRole('tab', { name: /Text Diff/i }));
+    const fileInput = screen.getByLabelText(/Upload text or CSV file/i) as HTMLInputElement;
+    const pngFile = new File(['fake-png-bytes'], 'id-card-photo.png', { type: 'image/png' });
+    fireEvent.change(fileInput, { target: { files: [pngFile] } });
+    await waitFor(() => {
+      expect(screen.getByText(/Offline Photo & ID Shield/i)).toBeTruthy();
+    });
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 });
